@@ -1,0 +1,2482 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>HIHU.IO Mobile — Smooth Inertia Arena</title>
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --panel-bg: rgba(16, 24, 42, 0.92);
+      --panel-border: rgba(255, 255, 255, 0.12);
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --gold: #fbbf24;
+      --danger: #f43f5e;
+      --success: #22c55e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-dark);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      touch-action: none;
+    }
+
+    /* ================= LOBBY SCREEN ================= */
+    #lobby-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.16), transparent 45%),
+                  radial-gradient(circle at 85% 80%, rgba(168, 85, 247, 0.18), transparent 50%),
+                  var(--bg-dark);
+      overflow-y: auto;
+      padding: 14px;
+      gap: 12px;
+    }
+
+    .lobby-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      backdrop-filter: blur(12px);
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .user-stats-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-weight: 600;
+    }
+
+    .pill.gold { color: var(--gold); border-color: rgba(251, 191, 36, 0.35); }
+    .pill.accent { color: var(--accent); border-color: rgba(56, 189, 248, 0.35); }
+
+    .lobby-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .nav-btn {
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--panel-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(168, 85, 247, 0.25));
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 24px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      padding: 14px;
+      backdrop-filter: blur(12px);
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .grid-items {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 10px;
+    }
+
+    .shop-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      text-align: center;
+    }
+
+    .shop-item.equipped {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.1);
+    }
+
+    .skin-preview {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+      border: 2px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .theme-preview {
+      width: 100%;
+      height: 40px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(7, 11, 20, 0.85);
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #0284c7);
+      color: #04101d;
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #facc15, #ea580c);
+      color: #180c00;
+    }
+    .btn-success {
+      background: var(--success);
+      color: #052e16;
+    }
+    .btn-google {
+      background: #ffffff;
+      color: #1f2937;
+    }
+    .btn-tiktok {
+      background: #111827;
+      color: #ffffff;
+      border: 1px solid #22d3ee;
+    }
+    .btn-play {
+      width: 100%;
+      padding: 14px;
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #22c55e, #06b6d4);
+      color: #031514;
+      border-radius: 12px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+
+    .row-flex {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .friend-item, .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 0.84rem;
+      margin-bottom: 6px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 5px;
+    }
+    .online { background: var(--success); }
+    .ingame { background: var(--accent); }
+    .offline { background: #64748b; }
+
+    /* ================= GAMEPLAY HUD (ANTI-OVERLAP) ================= */
+    #game-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      background: #050811;
+    }
+
+    #game-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Top-left: Back + Mass/Rank */
+    .hud-top-left {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: max(10px, env(safe-area-inset-left));
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .btn-back-hud {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .hud-stat-box {
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.76rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    /* Top-center: Compact Live Chat (Non-blocking for left joystick) */
+    .hud-top-center {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 16;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: auto;
+      max-width: 250px;
+      width: 42vw;
+    }
+
+    .chat-toggle-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .chat-drawer {
+      display: none;
+      flex-direction: column;
+      width: 260px;
+      max-width: 58vw;
+      margin-top: 6px;
+      background: rgba(10, 16, 30, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 8px;
+      gap: 6px;
+    }
+
+    .chat-drawer.open {
+      display: flex;
+    }
+
+    .chat-messages {
+      max-height: 92px;
+      overflow-y: auto;
+      font-size: 0.72rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .chat-msg-line {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px 7px;
+      border-radius: 7px;
+      word-break: break-word;
+    }
+
+    .chat-msg-nick {
+      color: var(--accent);
+      font-weight: 800;
+      margin-right: 4px;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 4px;
+    }
+
+    .chat-form input {
+      padding: 6px 8px;
+      font-size: 0.74rem;
+      border-radius: 8px;
+    }
+
+    .chat-form button {
+      padding: 6px 9px;
+      font-size: 0.74rem;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: #031324;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Top-right: Daily Mission + Leaderboard */
+    .hud-top-right {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      right: max(10px, env(safe-area-inset-right));
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 156px;
+      pointer-events: none;
+    }
+
+    .mission-box, .lb-box {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 0.71rem;
+    }
+
+    .mission-title {
+      color: var(--gold);
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .mission-bar-wrap {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .mission-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--success));
+      transition: width 0.2s ease;
+    }
+
+    .lb-title {
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    .lb-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Spawn Shield Indicator */
+    #shield-banner {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 16;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.22);
+      border: 1px solid var(--accent);
+      color: #e0f2fe;
+      font-size: 0.75rem;
+      font-weight: 800;
+      pointer-events: none;
+      display: none;
+    }
+
+    /* Bottom-Left Joystick Zone (Strictly isolated) */
+    #joystick-zone {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 46vw;
+      height: 56vh;
+      z-index: 12;
+      pointer-events: auto;
+    }
+
+    #joystick-base {
+      position: absolute;
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      transform: translate(-50%, -50%);
+      display: none;
+      pointer-events: none;
+    }
+
+    #joystick-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #7dd3fc, #0284c7);
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.55);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    /* Bottom-Right Action Icons (Split & Eject SVG Icons) */
+    .hud-bottom-right {
+      position: fixed;
+      right: max(18px, env(safe-area-inset-right));
+      bottom: max(18px, env(safe-area-inset-bottom));
+      z-index: 16;
+      display: flex;
+      flex-direction: row;
+      gap: 14px;
+      pointer-events: auto;
+    }
+
+    .action-icon-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      background: rgba(15, 23, 42, 0.84);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .action-icon-btn:active {
+      transform: scale(0.9);
+      border-color: var(--accent);
+    }
+
+    /* Match End / Achievement Modal */
+    #summary-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(4, 7, 15, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .summary-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--panel-bg);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rank-badge-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 900;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.35);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: none;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= LOBBY SCREEN ================= -->
+  <div id="lobby-screen">
+    <div class="lobby-top-bar">
+      <div class="brand-box">
+        <div class="brand-logo">HIHU.IO</div>
+        <span class="pill accent" id="lobby-rank-pill">Rank I</span>
+      </div>
+      <div class="user-stats-strip">
+        <span class="pill" id="lobby-level-pill">Lv. 1 (0 XP)</span>
+        <span class="pill gold" id="lobby-coin-pill">🪙 250</span>
+        <span class="pill" id="lobby-id-pill">ID: -</span>
+      </div>
+    </div>
+
+    <div class="lobby-nav">
+      <button class="nav-btn active" data-tab="play">Main</button>
+      <button class="nav-btn" data-tab="shop">Skin & Map</button>
+      <button class="nav-btn" data-tab="account">Akun & ID</button>
+      <button class="nav-btn" data-tab="friends">Teman</button>
+      <button class="nav-btn" data-tab="rankboard">Rank Board</button>
+    </div>
+
+    <!-- TAB 1: PLAY -->
+    <div id="tab-play" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Pengaturan Masuk Arena</div>
+          <label class="field-label" for="nickname-input">Nickname Pemain</label>
+          <input type="text" id="nickname-input" maxlength="16" placeholder="Masukkan nickname..." />
+
+          <div style="margin-top: 10px;" class="grid-2">
+            <div>
+              <label class="field-label" for="mode-select">Mode Permainan</label>
+              <select id="mode-select">
+                <option value="classic">Classic</option>
+                <option value="ranked">Ranked (I - VII)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="room-type-select">Tipe Room</label>
+              <select id="room-type-select">
+                <option value="public">Room Public</option>
+                <option value="private">Room Private</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="private-room-box" style="display: none; margin-top: 10px;">
+            <label class="field-label" for="private-code-input">Kode Room Private</label>
+            <input type="text" id="private-code-input" maxlength="16" placeholder="ID Room" />
+            <label class="field-label" for="private-password-input" style="margin-top:8px;">Password Room</label>
+            <input type="text" id="private-password-input" maxlength="32" placeholder="Buat password room" />
+          </div>
+
+          <div style="margin-top: 10px;">
+            <div class="toggle-row">
+              <span>Bermain Dengan Bot</span>
+              <input type="checkbox" id="bot-toggle" checked />
+            </div>
+            <div class="toggle-row" style="margin-bottom: 0;">
+              <span>Auto Horizontal & Fullscreen</span>
+              <input type="checkbox" id="landscape-toggle" checked />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Info Room & Misi Aktif</div>
+          <div class="toggle-row">
+            <span>ID Room Public</span>
+            <div class="row-flex">
+              <strong id="public-room-id" style="color: var(--accent);">PUB-7042</strong>
+              <button class="btn btn-secondary" style="padding: 5px 9px; font-size: 0.74rem;" id="copy-room-btn">Salin ID</button>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <span>Misi Harian</span>
+            <strong style="color: var(--gold);" id="lobby-mission-text">0 / 30 Partikel</strong>
+          </div>
+
+          <div class="toggle-row" style="margin-bottom: 12px;">
+            <span>Jebakan Blackhole</span>
+            <span style="color: var(--muted); font-size: 0.76rem;">Acak 30s • Menyedot & Mengecilkan</span>
+          </div>
+
+          <button class="btn btn-play" id="start-game-btn">▶ PLAY (MODE HORIZONTAL)</button>
+        </div>
+      </div>
+
+      <div class="card" id="room-finder-card">
+        <div class="card-title">Multiplayer Room</div>
+        <div class="grid-2">
+          <button class="btn btn-primary" id="find-room-btn">🔎 Cari Room Public</button>
+          <button class="btn btn-success" id="create-room-btn">＋ Buat Room</button>
+        </div>
+        <div style="margin-top:12px;">
+          <label class="field-label" for="join-room-id-input">Gabung menggunakan ID Room</label>
+          <div class="row-flex">
+            <input type="text" id="join-room-id-input" maxlength="16" placeholder="Contoh: HIHU-8K92" />
+          </div>
+          <label class="field-label" for="join-room-password-input" style="margin-top:8px;">Password Room</label>
+          <div class="row-flex">
+            <input type="password" id="join-room-password-input" maxlength="32" placeholder="Masukkan password room" />
+            <button class="btn btn-secondary" id="join-room-btn">Gabung</button>
+          </div>
+        </div>
+        <div class="toggle-row" style="margin-top:10px;margin-bottom:0;">
+          <span>Room aktif</span><strong id="active-room-label" style="color:var(--accent)">PUBLIC</strong>
+        </div>
+        <div id="room-search-results" style="margin-top:10px;font-size:.82rem;color:var(--muted);">Tekan Cari Room Public untuk melihat room yang tersedia.</div>
+      </div>
+    </div>
+
+    <!-- TAB 2: SKIN SHOP & THEME/MAP -->
+    <div id="tab-shop" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>Skin Shop (Dimiliki & Pasang)</span>
+          <span class="pill gold" id="shop-coin-badge">🪙 250</span>
+        </div>
+        <div class="grid-items" id="skin-shop-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Theme & Map Shop (Dimiliki & Pasang)</div>
+        <div class="grid-items" id="theme-shop-grid"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: ACCOUNT & ID -->
+    <div id="tab-account" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Akun & ID Pengguna</div>
+        <div class="toggle-row">
+          <span>Status Akun</span>
+          <strong id="account-provider-label">Guest Account</strong>
+        </div>
+        <div class="toggle-row">
+          <span>ID Pengguna Kamu</span>
+          <div class="row-flex">
+            <strong id="user-id-display" style="color: var(--accent);">USR-100001</strong>
+            <button class="btn btn-secondary" style="padding: 5px 9px; font-size: 0.74rem;" id="copy-user-id-btn">Salin</button>
+          </div>
+        </div>
+        <div class="row-flex" style="flex-wrap: wrap; margin-top: 10px;">
+          <button class="btn btn-secondary" id="login-guest-btn">Guest Account</button>
+          <button class="btn btn-google" id="login-google-btn">Login with Google</button>
+          <button class="btn btn-tiktok" id="login-tiktok-btn">Login with TikTok</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: FRIENDLIST -->
+    <div id="tab-friends" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Add Friend via ID Pengguna</div>
+        <div class="row-flex">
+          <input type="text" id="add-friend-id-input" placeholder="Masukkan ID Pengguna (mis. USR-204910)" />
+          <button class="btn btn-primary" id="add-friend-btn">Tambah</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Permintaan Pertemanan</div>
+        <div id="friend-requests-container" style="font-size:.82rem;color:var(--muted);">Memuat permintaan...</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Friendlist <span style="font-size:.7rem;color:var(--muted)">Akun asli</span></div>
+        <div id="friendlist-container"></div>
+      </div>
+    </div>
+
+    <!-- TAB 5: RANK BOARD & TIER I-VII -->
+    <div id="tab-rankboard" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Tier Rank I – VII & Aura</div>
+        <div id="tier-list-container"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Rank Board & Level</div>
+        <div id="rankboard-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRIVATE ROOM WAITING LOBBY -->
+  <div id="private-room-lobby" style="display:none;position:fixed;inset:0;z-index:25;background:var(--bg-dark);padding:18px;overflow:auto;">
+    <div class="card" style="max-width:520px;margin:8vh auto 0;">
+      <div class="card-title">🔒 Room Private</div>
+      <p style="color:var(--muted);font-size:.84rem;margin-bottom:12px;">Bagikan ID dan password kepada teman agar mereka bisa masuk.</p>
+      <div class="toggle-row"><span>ID Room</span><div class="row-flex"><strong id="private-lobby-id" style="color:var(--accent)">-</strong><button class="btn btn-secondary" id="copy-private-lobby-id">Salin ID</button></div></div>
+      <div class="toggle-row"><span>Password</span><div class="row-flex"><strong id="private-lobby-password">-</strong><button class="btn btn-secondary" id="copy-private-lobby-password">Salin</button></div></div>
+      <div class="toggle-row"><span>Pemain di room</span><strong id="private-lobby-count">1 / 20</strong></div>
+      <div id="private-lobby-players" style="margin:10px 0;color:var(--muted);font-size:.85rem;">Menunggu pemain...</div>
+      <div class="row-flex">
+        <button class="btn btn-secondary" style="flex:1" id="leave-private-room">Kembali</button>
+        <button class="btn btn-play" style="flex:1" id="start-private-room">Mulai Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= GAMEPLAY SCREEN ================= -->
+  <div id="game-screen">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Top-left: Back + Mass/Rank -->
+    <div class="hud-top-left">
+      <button class="btn-back-hud" id="hud-back-btn">← Back</button>
+      <div class="hud-stat-box">
+        <div id="hud-mass-label">Mass: 60</div>
+        <div id="hud-rank-label" style="color: var(--gold);">Rank I • Lv.1</div>
+      </div>
+    </div>
+
+    <!-- Top-center: Compact Live Chat (Non-blocking for left joystick) -->
+    <div class="hud-top-center">
+      <button class="chat-toggle-chip" id="chat-toggle-btn">💬 Live Chat</button>
+      <div class="chat-drawer" id="chat-drawer">
+        <div class="chat-messages" id="chat-messages"></div>
+        <form class="chat-form" id="chat-form">
+          <input type="text" id="chat-input" maxlength="60" placeholder="Kirim pesan..." autocomplete="off" />
+          <button type="submit">Kirim</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Top-right: Daily Mission & Leaderboard -->
+    <div class="hud-top-right">
+      <div class="mission-box">
+        <div class="mission-title" id="hud-mission-title">Misi: Kumpulkan 30 Partikel</div>
+        <div id="hud-mission-progress">0 / 30 (+80 Koin)</div>
+        <div class="mission-bar-wrap">
+          <div class="mission-bar-fill" id="hud-mission-bar"></div>
+        </div>
+      </div>
+      <div class="lb-box">
+        <div class="lb-title">Top Arena</div>
+        <div id="hud-leaderboard"></div>
+      </div>
+    </div>
+
+    <!-- Spawn Shield Banner -->
+    <div id="shield-banner">🛡️ Perisai Aktif — Gerakkan joystick untuk mulai</div>
+
+    <!-- Left Joystick Zone -->
+    <div id="joystick-zone">
+      <div id="joystick-base">
+        <div id="joystick-knob"></div>
+      </div>
+    </div>
+
+    <!-- Right Action Icons: Split Cell (SVG) & Eject Mass (SVG) -->
+    <div class="hud-bottom-right">
+      <button class="action-icon-btn" id="split-btn" aria-label="Membelah Dua IO">
+        <!-- SVG Icon: Membelah Dua IO -->
+        <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+          <circle cx="10.5" cy="16" r="6.5" stroke="#38bdf8" stroke-width="2.4" fill="rgba(56,189,248,0.22)" />
+          <circle cx="21.5" cy="16" r="6.5" stroke="#a855f7" stroke-width="2.4" fill="rgba(168,85,247,0.22)" />
+          <path d="M16 4V28" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="3 2.5" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <button class="action-icon-btn" id="eject-btn" aria-label="Membuang Partikel">
+        <!-- SVG Icon: Membuang Partikel -->
+        <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+          <circle cx="12" cy="16" r="7" stroke="#22c55e" stroke-width="2.4" fill="rgba(34,197,94,0.2)" />
+          <path d="M18 16H27M24 12.5L27.5 16L24 19.5" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="29" cy="9" r="2" fill="#38bdf8" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= ACHIEVEMENT / MATCH SUMMARY MODAL ================= -->
+  <div id="summary-modal">
+    <div class="summary-card">
+      <div class="rank-badge-icon" id="summary-rank-badge">I</div>
+      <h3 id="summary-title">Pencapaian Match</h3>
+      <p id="summary-sub" style="font-size: 0.84rem; color: var(--muted);"></p>
+      <div class="toggle-row" style="margin-bottom: 0;">
+        <span>XP & Koin Didapat</span>
+        <strong id="summary-rewards" style="color: var(--gold);">+0 XP • +0 Koin</strong>
+      </div>
+      <div class="row-flex">
+        <button class="btn btn-secondary" style="flex: 1;" id="summary-lobby-btn">Ke Lobi</button>
+        <button class="btn btn-play" style="flex: 1; padding: 11px;" id="summary-replay-btn">Main Lagi</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast-msg"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script>
+    (() => {
+      // Firebase connection for HIHU.IO
+      const firebaseConfig = {
+        apiKey: "AIzaSyA_ZYM9xql9E2tlU67fN4nGX2dHWDtQZNs",
+        authDomain: "hihuuu-1b964.firebaseapp.com",
+        databaseURL: "https://hihuuu-1b964-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "hihuuu-1b964",
+        storageBucket: "hihuuu-1b964.firebasestorage.app",
+        messagingSenderId: "34444688763",
+        appId: "1:34444688763:web:d51cf0476ec35728a911de",
+        measurementId: "G-0N6FCYNLCV"
+      };
+      let fbAuth = null, fbDb = null, fbUser = null, playerRoomRef = null;
+      let remotePlayers = {};
+      let activeRoomId = "PUBLIC";
+      let lastPresenceWrite = 0;
+      let firebaseReady = false;
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        fbAuth = firebase.auth();
+        fbDb = firebase.database();
+        firebaseReady = true;
+      } catch (err) {
+        console.error("Firebase init error:", err);
+      }
+
+      async function ensureGuestLogin() {
+        if (!firebaseReady) throw new Error("Firebase belum siap dimuat.");
+        if (fbAuth.currentUser) return fbAuth.currentUser;
+        const result = await fbAuth.signInAnonymously();
+        return result.user;
+      }
+
+      function makeRoomId() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let code = "HIHU-";
+        for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        return code;
+      }
+
+      function showRoomResult(message) {
+        const el = document.getElementById("room-search-results");
+        if (el) el.textContent = message;
+      }
+
+      async function ensureRoomAuth() {
+        if (!firebaseReady) throw new Error("Firebase belum terhubung.");
+        if (!fbAuth.currentUser) await ensureGuestLogin();
+        fbUser = fbAuth.currentUser;
+      }
+
+      async function hashRoomPassword(password) {
+        const data = new TextEncoder().encode(String(password));
+        const digest = await crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2,"0")).join("");
+      }
+
+      let privateRoomPassword = "";
+      function showPrivateRoomLobby(roomId, password, isHost) {
+        document.getElementById("private-lobby-id").textContent = roomId;
+        document.getElementById("private-lobby-password").textContent = password || "••••••••";
+        document.getElementById("private-lobby-count").textContent = "Menunggu pemain...";
+        document.getElementById("private-room-lobby").style.display = "block";
+        document.getElementById("lobby-screen").style.display = "none";
+        document.getElementById("start-private-room").style.display = isHost ? "inline-flex" : "none";
+        document.getElementById("private-lobby-players").textContent = isHost ? "Kamu adalah host room." : "Kamu berhasil bergabung.";
+      }
+
+      let roomInfoListener = null;
+      let friendListenersStarted = false;
+      let realFriends = {};
+      let incomingRequests = {};
+      let roomPlayersRef = null;
+      let remoteRoomInfoRef = null;
+      let gameStarting = false;
+
+      async function publishMyProfile() {
+        await ensureRoomAuth();
+        const uid = fbUser.uid;
+        const userId = (fbUser.isAnonymous ? "GST-" : "GGL-") + uid.slice(0, 8).toUpperCase();
+        profile.userId = userId;
+        const publicData = { uid, userId, name: (profile.nickname || fbUser.displayName || "Player").slice(0,16), provider: fbUser.isAnonymous ? "Guest" : "Google", updatedAt: firebase.database.ServerValue.TIMESTAMP };
+        await fbDb.ref("userDirectory/" + userId).set(publicData);
+        await fbDb.ref("users/" + uid).update({ ...publicData, online: true, lastSeen: firebase.database.ServerValue.TIMESTAMP });
+        fbDb.ref("users/" + uid + "/online").onDisconnect().set(false);
+        fbDb.ref("users/" + uid + "/inGame").onDisconnect().set(false);
+        saveProfile();
+      }
+
+      function listenToSocialData() {
+        if (!fbUser || !fbDb || friendListenersStarted) return;
+        friendListenersStarted = true;
+        fbDb.ref("friends/" + fbUser.uid).on("value", async snap => {
+          const ids = snap.val() || {};
+          const next = {};
+          for (const uid of Object.keys(ids)) {
+            const userSnap = await fbDb.ref("users/" + uid).once("value");
+            const u = userSnap.val();
+            if (u && u.uid) next[uid] = u;
+          }
+          realFriends = next; renderFriends();
+        });
+        fbDb.ref("friendRequests/" + fbUser.uid).on("value", async snap => {
+          incomingRequests = snap.val() || {};
+          renderFriendRequests();
+        });
+      }
+
+      function renderFriendRequests() {
+        const box = document.getElementById("friend-requests-container");
+        if (!box) return;
+        box.innerHTML = "";
+        const entries = Object.entries(incomingRequests || {});
+        if (!entries.length) { box.textContent = "Tidak ada permintaan pertemanan."; return; }
+        entries.forEach(([fromUid, req]) => {
+          const row = document.createElement("div"); row.className = "friend-item";
+          const label = document.createElement("span"); label.textContent = `${req.name || "Player"} · ${req.userId || ""}`;
+          const actions = document.createElement("div"); actions.className = "row-flex";
+          const accept = document.createElement("button"); accept.className = "btn btn-success"; accept.textContent = "Terima";
+          accept.onclick = () => acceptFriendRequest(fromUid);
+          const reject = document.createElement("button"); reject.className = "btn btn-secondary"; reject.textContent = "Tolak";
+          reject.onclick = () => fbDb.ref(`friendRequests/${fbUser.uid}/${fromUid}`).remove();
+          actions.append(accept,reject); row.append(label,actions); box.append(row);
+        });
+      }
+
+      async function acceptFriendRequest(fromUid) {
+        try {
+          const reqSnap = await fbDb.ref(`friendRequests/${fbUser.uid}/${fromUid}`).once("value");
+          if (!reqSnap.exists()) return;
+          const req = reqSnap.val();
+          const mine = { uid: fbUser.uid, userId: profile.userId, name: profile.nickname || "Player", since: firebase.database.ServerValue.TIMESTAMP };
+          const theirs = { uid: fromUid, userId: req.userId, name: req.name || "Player", since: firebase.database.ServerValue.TIMESTAMP };
+          const updates = {};
+          updates[`friends/${fbUser.uid}/${fromUid}`] = theirs;
+          updates[`friends/${fromUid}/${fbUser.uid}`] = mine;
+          updates[`friendRequests/${fbUser.uid}/${fromUid}`] = null;
+          await fbDb.ref().update(updates);
+          showToast("Permintaan teman diterima.");
+        } catch(e) { showToast("Gagal menerima: " + (e.code || e.message)); }
+      }
+
+      async function addRealFriend() {
+        const input = document.getElementById("add-friend-id-input");
+        const targetId = input.value.trim().toUpperCase();
+        if (!targetId) return showToast("Masukkan ID pengguna.");
+        try {
+          await ensureRoomAuth(); await publishMyProfile();
+          const snap = await fbDb.ref("userDirectory/" + targetId).once("value");
+          const target = snap.val();
+          if (!target || !target.uid) return showToast("ID tidak ditemukan. Pastikan pemain sudah pernah login.");
+          if (target.uid === fbUser.uid) return showToast("Tidak bisa menambahkan akun sendiri.");
+          const existing = await fbDb.ref(`friends/${fbUser.uid}/${target.uid}`).once("value");
+          if (existing.exists()) return showToast("Kalian sudah berteman.");
+          await fbDb.ref(`friendRequests/${target.uid}/${fbUser.uid}`).set({ uid: fbUser.uid, userId: profile.userId, name: profile.nickname || "Player", createdAt: firebase.database.ServerValue.TIMESTAMP });
+          input.value = ""; showToast("Permintaan pertemanan terkirim.");
+        } catch(e) { console.error(e); showToast("Gagal tambah teman: " + (e.code || e.message)); }
+      }
+
+      function renderFriends() {
+        const container = document.getElementById("friendlist-container");
+        if (!container) return;
+        container.innerHTML = "";
+        const friends = Object.values(realFriends || {});
+        if (!friends.length) { container.textContent = "Belum ada teman asli yang terhubung."; return; }
+        friends.forEach(f => {
+          const row = document.createElement("div"); row.className = "friend-item";
+          const dotClass = f.inGame ? "ingame" : f.online ? "online" : "offline";
+          const info = document.createElement("div");
+          const title = document.createElement("strong"); title.textContent = f.name || "Player";
+          const meta = document.createElement("div"); meta.style.cssText = "font-size:.72rem;color:var(--muted)"; meta.textContent = `${f.userId || ""} · ${f.inGame ? "Dalam game" : f.online ? "Online" : "Offline"}`;
+          info.append(title,meta);
+          const invite = document.createElement("button"); invite.className = "btn btn-primary"; invite.textContent = "Ajak ke room";
+          invite.onclick = () => showToast("Bagikan ID room kepada teman agar dia bisa bergabung.");
+          row.append(info,invite); container.append(row);
+        });
+      }
+
+      async function createOnlineRoom() {
+        try {
+          await ensureRoomAuth(); await publishMyProfile();
+          const visibility = document.getElementById("room-type-select").value;
+          const password = document.getElementById("private-password-input").value.trim();
+          if (visibility === "private" && password.length < 4) return showToast("Password room minimal 4 karakter.");
+          let roomId, roomRef;
+          for (let i=0;i<8;i++) { roomId = makeRoomId(); roomRef = fbDb.ref("rooms/" + roomId); const old = await roomRef.once("value"); if (!old.exists()) break; roomId = null; }
+          if (!roomId) throw new Error("Tidak bisa membuat ID room. Coba lagi.");
+          const info = { roomId, visibility, status:"waiting", hostUid:fbUser.uid, hostName:(profile.nickname || "Player").slice(0,16), maxPlayers:20, withBots:document.getElementById("bot-toggle").checked, createdAt:firebase.database.ServerValue.TIMESTAMP };
+          if (visibility === "private") info.passwordHash = await hashRoomPassword(password);
+          await roomRef.set({ info });
+          activeRoomId = roomId; privateRoomPassword = password;
+          gameConfig.roomType = visibility; gameConfig.roomCode = roomId;
+          document.getElementById("private-code-input").value = roomId;
+          document.getElementById("active-room-label").textContent = roomId;
+          await setPresenceStatus(false);
+          if (visibility === "private") showPrivateRoomLobby(roomId,password,true);
+          else { showRoomResult(`Room public ${roomId} berhasil dibuat. Bagikan ID ini kepada teman.`); showToast("Room public dibuat."); }
+        } catch (err) { console.error(err); showToast("Gagal membuat room: " + (err.code || err.message)); }
+      }
+
+      async function joinOnlineRoom(roomId) {
+        roomId = String(roomId || "").trim().toUpperCase();
+        const enteredPassword = document.getElementById("join-room-password-input").value;
+        if (!/^HIHU-[A-HJ-NP-Z2-9]{4}$/.test(roomId)) return showToast("Format ID room tidak valid.");
+        try {
+          await ensureRoomAuth(); await publishMyProfile();
+          const roomRef = fbDb.ref("rooms/" + roomId);
+          const snap = await roomRef.once("value"); const room = snap.val(); const info = room && room.info;
+          if (!info || info.status === "closed") return showToast("Room tidak ditemukan atau sudah ditutup.");
+          if (info.visibility === "private") {
+            const hash = await hashRoomPassword(enteredPassword);
+            if (!enteredPassword || hash !== info.passwordHash) return showToast("Password room salah.");
+          }
+          const players = room.players || {};
+          if (!players[fbUser.uid] && Object.keys(players).length >= (info.maxPlayers || 20)) return showToast("Room sudah penuh.");
+          activeRoomId = roomId; gameConfig.roomType = info.visibility; gameConfig.roomCode = roomId;
+          document.getElementById("room-type-select").value = info.visibility;
+          document.getElementById("private-code-input").value = roomId;
+          document.getElementById("active-room-label").textContent = roomId;
+          await setPresenceStatus(false);
+          if (info.visibility === "private") showPrivateRoomLobby(roomId,"",info.hostUid === fbUser.uid);
+          else showToast("Berhasil masuk room public " + roomId);
+          listenForRoomStart(roomId, info.hostUid);
+        } catch (err) { console.error(err); showToast("Gagal bergabung: " + (err.code || err.message)); }
+      }
+
+      async function findPublicRooms() {
+        try {
+          await ensureRoomAuth(); showRoomResult("Sedang mencari room public...");
+          const snap = await fbDb.ref("rooms").once("value"); const all = snap.val() || {}; const available=[];
+          for (const [id,room] of Object.entries(all)) {
+            if (!room?.info || room.info.visibility !== "public" || room.info.status !== "waiting") continue;
+            const count = Object.keys(room.players || {}).length;
+            if (count < (room.info.maxPlayers || 20)) available.push({id,name:room.info.hostName || "Host",count});
+          }
+          const results = document.getElementById("room-search-results"); results.innerHTML = "";
+          if (!available.length) { showRoomResult("Belum ada room public aktif. Tekan Buat Room untuk membuat room baru."); return; }
+          available.slice(0,15).forEach(room => {
+            const row=document.createElement("div"); row.className="friend-item";
+            const label=document.createElement("span"); label.textContent=`${room.id} · ${room.name} · ${room.count}/20`;
+            const btn=document.createElement("button"); btn.className="btn btn-primary"; btn.textContent="Gabung"; btn.onclick=()=>joinOnlineRoom(room.id);
+            row.append(label,btn); results.append(row);
+          });
+        } catch(err) { console.error(err); showRoomResult("Pencarian gagal: " + (err.code || err.message) + ". Periksa Database Rules."); }
+      }
+
+      async function setPresenceStatus(inGame) {
+        if (!fbUser || !fbDb || !activeRoomId || activeRoomId === "PUBLIC") return;
+        const roomId = activeRoomId.replace(/[.#$\[\]]/g, "_");
+        if (playerRoomRef) { try { await playerRoomRef.remove(); } catch (_) {} }
+        playerRoomRef = fbDb.ref(`rooms/${roomId}/players/${fbUser.uid}`);
+        const skin = getCurrentSkin(); const cell = playerCells && playerCells[0];
+        const payload = { uid:fbUser.uid, userId:profile.userId, name:(profile.nickname || "Player").slice(0,16), x:cell?.x ?? 1400, y:cell?.y ?? 1400, mass:cell?.mass ?? 75, color:skin.bg || "#0284c7", emoji:skin.emoji || "●", inGame:!!inGame, updatedAt:firebase.database.ServerValue.TIMESTAMP };
+        await playerRoomRef.onDisconnect().remove(); await playerRoomRef.set(payload);
+        if (roomPlayersRef) roomPlayersRef.off("value");
+        roomPlayersRef = fbDb.ref(`rooms/${roomId}/players`);
+        roomPlayersRef.on("value", snap => {
+          const all=snap.val() || {}; remotePlayers={...all}; delete remotePlayers[fbUser.uid];
+          const countEl=document.getElementById("private-lobby-count");
+          const listEl=document.getElementById("private-lobby-players");
+          if (countEl && activeRoomId !== "PUBLIC") countEl.textContent=`${Object.keys(all).length} / 20`;
+          if (listEl && activeRoomId !== "PUBLIC" && document.getElementById("private-room-lobby").style.display === "block") {
+            listEl.textContent=Object.values(all).map(p=>p.name || "Player").join(" · ") || "Menunggu pemain...";
+          }
+        });
+        const chatRef = fbDb.ref(`rooms/${roomId}/chat`); chatRef.off("child_added");
+        chatRef.limitToLast(30).on("child_added", snap => { const m=snap.val(); if(m) { chatMessages.push({nick:m.nick || "Player",text:m.text || ""}); chatMessages=chatMessages.slice(-30); renderChatMessages(); } });
+        if (roomInfoListener) roomInfoListener.off("value");
+        if (roomId !== "PUBLIC") listenForRoomStart(roomId);
+      }
+
+      function listenForRoomStart(roomId) {
+        if (remoteRoomInfoRef) remoteRoomInfoRef.off("value");
+        remoteRoomInfoRef = fbDb.ref(`rooms/${roomId}/info`);
+        remoteRoomInfoRef.on("value", snap => {
+          const info=snap.val();
+          if (info && info.status === "playing" && !gameRunning && activeRoomId === roomId) startGameFromRoom();
+        });
+      }
+
+      async function startGameFromRoom() {
+        if (gameRunning || gameStarting) return;
+        gameStarting = true;
+        if (activeRoomId !== "PUBLIC") {
+          const infoSnap = await fbDb.ref(`rooms/${activeRoomId}/info`).once("value");
+          const info = infoSnap.val();
+          if (info && info.hostUid === fbUser.uid && info.status !== "playing") await fbDb.ref(`rooms/${activeRoomId}/info`).update({ status:"playing", startedAt:firebase.database.ServerValue.TIMESTAMP });
+        }
+        initMatch(); document.getElementById("private-room-lobby").style.display="none";
+        document.getElementById("lobby-screen").style.display="none"; document.getElementById("game-screen").style.display="block";
+        await enterLandscapeFullscreen(); gameRunning=true;
+        if (fbUser) await fbDb.ref(`users/${fbUser.uid}`).update({ inGame:true, online:true });
+        await setPresenceStatus(true); lastTime=performance.now(); loop(lastTime);
+        gameStarting = false;
+      }
+
+      async function updateOnlinePosition(now) {
+        if (!fbUser || !playerRoomRef || !gameRunning || now - lastPresenceWrite < 180) return;
+        lastPresenceWrite = now;
+        const c = playerCells && playerCells[0];
+        if (!c) return;
+        const skin = getCurrentSkin();
+        playerRoomRef.update({
+          name: (profile.nickname || "PlayerMobile").slice(0,16), userId: profile.userId,
+          x: c.x, y: c.y, mass: c.mass,
+          color: skin.bg, emoji: skin.emoji,
+          inGame: true, updatedAt: firebase.database.ServerValue.TIMESTAMP
+        }).catch(err => console.warn("Presence update:", err));
+      }
+
+      async function firebaseGoogleLogin() {
+        if (!firebaseReady) return showToast("Firebase belum siap. Muat ulang halaman.");
+        try {
+          const provider = new firebase.auth.GoogleAuthProvider();
+          const result = await fbAuth.signInWithPopup(provider);
+          fbUser = result.user;
+          profile.provider = "Google Account";
+          profile.userId = "GGL-" + fbUser.uid.slice(0, 8).toUpperCase();
+          if (fbUser.displayName) profile.nickname = fbUser.displayName.slice(0,16);
+          saveProfile(); refreshLobbyUI();
+          await publishMyProfile(); listenToSocialData();
+          showToast("Berhasil login dengan Google");
+        } catch (err) {
+          console.error(err);
+          showToast("Login Google gagal: " + (err.code || err.message));
+        }
+      }
+
+      async function firebaseGuestLogin() {
+        if (!firebaseReady) return showToast("Firebase belum siap. Muat ulang halaman.");
+        try {
+          fbUser = await ensureGuestLogin();
+          profile.provider = "Guest Account";
+          profile.userId = "GST-" + fbUser.uid.slice(0, 8).toUpperCase();
+          saveProfile(); refreshLobbyUI();
+          await publishMyProfile(); listenToSocialData();
+          showToast("Masuk sebagai Guest");
+        } catch (err) {
+          console.error(err);
+          showToast("Guest gagal masuk: " + (err.code || err.message));
+        }
+      }
+
+      if (firebaseReady) {
+        fbAuth.onAuthStateChanged(async user => {
+          if (user) {
+            fbUser = user;
+            if (user.isAnonymous) {
+              profile.provider = "Guest Account";
+              profile.userId = "GST-" + user.uid.slice(0, 8).toUpperCase();
+            } else {
+              profile.provider = "Google Account";
+              profile.userId = "GGL-" + user.uid.slice(0, 8).toUpperCase();
+              if (user.displayName) profile.nickname = user.displayName.slice(0,16);
+            }
+            saveProfile();
+            if (typeof refreshLobbyUI === "function") refreshLobbyUI();
+            try { await publishMyProfile(); listenToSocialData(); } catch (err) { console.warn("Presence/profile:", err); }
+          } else {
+            ensureGuestLogin().catch(err => console.warn("Guest auth:", err));
+          }
+        });
+        window.addEventListener("pagehide", () => {
+          if (playerRoomRef) playerRoomRef.remove();
+        });
+      }
+
+      // ================= CONSTANTS & TIERS =================
+      const RANK_TIERS = [
+        { tier: 1, roman: "I", name: "Bronze I", minXp: 0, auraColor: "#cd7f32", glow: "rgba(205,127,50,0.45)" },
+        { tier: 2, roman: "II", name: "Silver II", minXp: 150, auraColor: "#cbd5e1", glow: "rgba(203,213,225,0.5)" },
+        { tier: 3, roman: "III", name: "Gold III", minXp: 350, auraColor: "#fbbf24", glow: "rgba(251,191,36,0.55)" },
+        { tier: 4, roman: "IV", name: "Platinum IV", minXp: 650, auraColor: "#2dd4bf", glow: "rgba(45,212,191,0.6)" },
+        { tier: 5, roman: "V", name: "Diamond V", minXp: 1050, auraColor: "#38bdf8", glow: "rgba(56,189,248,0.65)" },
+        { tier: 6, roman: "VI", name: "Master VI", minXp: 1550, auraColor: "#c084fc", glow: "rgba(192,132,252,0.72)" },
+        { tier: 7, roman: "VII", name: "Mythic VII", minXp: 2200, auraColor: "#f43f5e", glow: "rgba(244,63,94,0.8)" }
+      ];
+
+      const SKINS = [
+        { id: "classic_blue", name: "Ocean Core", price: 0, bg: "#0284c7", emoji: "💧" },
+        { id: "neon_cyber", name: "Cyber Pulse", price: 120, bg: "#7c3aed", emoji: "⚡" },
+        { id: "solar_flare", name: "Solar Flare", price: 220, bg: "#ea580c", emoji: "🔥" },
+        { id: "jade_dragon", name: "Jade Orb", price: 350, bg: "#059669", emoji: "🐉" },
+        { id: "crimson_star", name: "Crimson Nova", price: 500, bg: "#e11d48", emoji: "✦" }
+      ];
+
+      const THEMES = [
+        { id: "deep_space", name: "Deep Grid", price: 0, bg: "#070c18", grid: "rgba(148, 163, 184, 0.11)", border: "#38bdf8" },
+        { id: "emerald_void", name: "Emerald Matrix", price: 150, bg: "#041612", grid: "rgba(52, 211, 153, 0.13)", border: "#10b981" },
+        { id: "sunset_dunes", name: "Amber Horizon", price: 280, bg: "#1a0d08", grid: "rgba(251, 146, 60, 0.14)", border: "#fb923c" },
+        { id: "violet_nebula", name: "Violet Rift", price: 420, bg: "#130824", grid: "rgba(192, 132, 252, 0.15)", border: "#c084fc" }
+      ];
+
+      const BOT_NAMES = ["Vortex", "Kuro", "Neko", "RiftX", "Nova", "Zed", "Mochi", "Aether", "Titan", "Lynx"];
+      const WORLD_SIZE = 2800;
+      const PELLET_COUNT = 260;
+      const FRICTION_COAST = 0.945; // Smooth deceleration when stopping abruptly
+
+      // ================= PERSISTENT PLAYER STATE =================
+      const DEFAULT_STATE = {
+        nickname: "PlayerMobile",
+        provider: "Guest Account",
+        userId: "USR-" + Math.floor(100000 + Math.random() * 900000),
+        coins: 250,
+        xp: 0,
+        ownedSkins: ["classic_blue"],
+        equippedSkin: "classic_blue",
+        ownedThemes: ["deep_space"],
+        equippedTheme: "deep_space",
+        missionCount: 0,
+        missionTarget: 30,
+        missionCompleted: false,
+        friends: []
+      };
+
+      let profile = loadProfile();
+
+      function loadProfile() {
+        try {
+          const raw = localStorage.getItem("hihu_io_mobile_profile_v1");
+          if (!raw) return { ...DEFAULT_STATE };
+          const loaded = { ...DEFAULT_STATE, ...JSON.parse(raw) };
+          loaded.friends = [];
+          return loaded;
+        } catch {
+          return { ...DEFAULT_STATE };
+        }
+      }
+
+      function saveProfile() {
+        try {
+          localStorage.setItem("hihu_io_mobile_profile_v1", JSON.stringify(profile));
+        } catch {}
+      }
+
+      function getRankTier(xp = profile.xp) {
+        let current = RANK_TIERS[0];
+        for (const t of RANK_TIERS) {
+          if (xp >= t.minXp) current = t;
+        }
+        return current;
+      }
+
+      function getLevel(xp = profile.xp) {
+        return Math.floor(xp / 100) + 1;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast-msg");
+        el.textContent = msg;
+        el.style.display = "block";
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          el.style.display = "none";
+        }, 2000);
+      }
+
+      // ================= LOBBY UI RENDERING =================
+      function refreshLobbyUI() {
+        const rank = getRankTier();
+        const level = getLevel();
+        document.getElementById("nickname-input").value = profile.nickname;
+        document.getElementById("lobby-rank-pill").textContent = `Rank ${rank.roman} • ${rank.name}`;
+        document.getElementById("lobby-rank-pill").style.borderColor = rank.auraColor;
+        document.getElementById("lobby-rank-pill").style.color = rank.auraColor;
+        document.getElementById("lobby-level-pill").textContent = `Lv. ${level} (${profile.xp} XP)`;
+        document.getElementById("lobby-coin-pill").textContent = `🪙 ${profile.coins}`;
+        document.getElementById("shop-coin-badge").textContent = `🪙 ${profile.coins}`;
+        document.getElementById("lobby-id-pill").textContent = `ID: ${profile.userId}`;
+        document.getElementById("user-id-display").textContent = profile.userId;
+        document.getElementById("account-provider-label").textContent = profile.provider;
+        document.getElementById("lobby-mission-text").textContent = profile.missionCompleted
+          ? "Selesai (+80 Koin)"
+          : `${profile.missionCount} / ${profile.missionTarget} Partikel`;
+
+        renderShop();
+        renderFriends();
+        renderRankBoard();
+      }
+
+      function renderShop() {
+        const skinGrid = document.getElementById("skin-shop-grid");
+        skinGrid.innerHTML = "";
+        SKINS.forEach((skin) => {
+          const owned = profile.ownedSkins.includes(skin.id);
+          const equipped = profile.equippedSkin === skin.id;
+          const div = document.createElement("div");
+          div.className = `shop-item ${equipped ? "equipped" : ""}`;
+          div.innerHTML = `
+            <div class="skin-preview" style="background:${skin.bg}">${skin.emoji}</div>
+            <div style="font-weight:700;font-size:0.8rem">${skin.name}</div>
+            <div style="font-size:0.74rem;color:${owned ? "var(--success)" : "var(--gold)"}">
+              ${equipped ? "Terpasang" : owned ? "Dimiliki" : `🪙 ${skin.price}`}
+            </div>
+          `;
+          const btn = document.createElement("button");
+          btn.className = `btn ${equipped ? "btn-success" : owned ? "btn-secondary" : "btn-gold"}`;
+          btn.style.width = "100%";
+          btn.style.padding = "6px";
+          btn.style.fontSize = "0.74rem";
+          btn.textContent = equipped ? "Dipakai" : owned ? "Pasang" : "Beli";
+          btn.onclick = () => {
+            if (owned) {
+              profile.equippedSkin = skin.id;
+              saveProfile();
+              refreshLobbyUI();
+              showToast(`Skin ${skin.name} dipasang`);
+            } else if (profile.coins >= skin.price) {
+              profile.coins -= skin.price;
+              profile.ownedSkins.push(skin.id);
+              profile.equippedSkin = skin.id;
+              saveProfile();
+              refreshLobbyUI();
+              showToast(`Membeli ${skin.name}!`);
+            } else {
+              showToast("Koin tidak cukup!");
+            }
+          };
+          div.appendChild(btn);
+          skinGrid.appendChild(div);
+        });
+
+        const themeGrid = document.getElementById("theme-shop-grid");
+        themeGrid.innerHTML = "";
+        THEMES.forEach((th) => {
+          const owned = profile.ownedThemes.includes(th.id);
+          const equipped = profile.equippedTheme === th.id;
+          const div = document.createElement("div");
+          div.className = `shop-item ${equipped ? "equipped" : ""}`;
+          div.innerHTML = `
+            <div class="theme-preview" style="background:${th.bg};border-color:${th.border}"></div>
+            <div style="font-weight:700;font-size:0.8rem">${th.name}</div>
+            <div style="font-size:0.74rem;color:${owned ? "var(--success)" : "var(--gold)"}">
+              ${equipped ? "Terpasang" : owned ? "Dimiliki" : `🪙 ${th.price}`}
+            </div>
+          `;
+          const btn = document.createElement("button");
+          btn.className = `btn ${equipped ? "btn-success" : owned ? "btn-secondary" : "btn-gold"}`;
+          btn.style.width = "100%";
+          btn.style.padding = "6px";
+          btn.style.fontSize = "0.74rem";
+          btn.textContent = equipped ? "Dipakai" : owned ? "Pasang" : "Beli";
+          btn.onclick = () => {
+            if (owned) {
+              profile.equippedTheme = th.id;
+              saveProfile();
+              refreshLobbyUI();
+              showToast(`Map ${th.name} dipasang`);
+            } else if (profile.coins >= th.price) {
+              profile.coins -= th.price;
+              profile.ownedThemes.push(th.id);
+              profile.equippedTheme = th.id;
+              saveProfile();
+              refreshLobbyUI();
+              showToast(`Membeli Map ${th.name}!`);
+            } else {
+              showToast("Koin tidak cukup!");
+            }
+          };
+          div.appendChild(btn);
+          themeGrid.appendChild(div);
+        });
+      }
+
+      function renderFriends() {
+        const container = document.getElementById("friendlist-container");
+        if (!container) return;
+        container.innerHTML = "";
+        const friends = Object.values(realFriends || {});
+        if (!friends.length) { container.textContent = "Belum ada teman asli yang terhubung."; return; }
+        friends.forEach(f => {
+          const row = document.createElement("div"); row.className = "friend-item";
+          const info = document.createElement("div");
+          const title = document.createElement("strong"); title.textContent = f.name || "Player";
+          const meta = document.createElement("div"); meta.style.cssText = "font-size:.72rem;color:var(--muted)"; meta.textContent = `${f.userId || ""} · ${f.inGame ? "Dalam game" : f.online ? "Online" : "Offline"}`;
+          info.append(title,meta);
+          const invite = document.createElement("button"); invite.className = "btn btn-primary"; invite.textContent = "Salin ID room";
+          invite.onclick = async () => { const id = activeRoomId !== "PUBLIC" ? activeRoomId : "Belum ada room"; try { await navigator.clipboard.writeText(id); showToast("ID room: " + id); } catch(_) { showToast("ID room: " + id); } };
+          row.append(info,invite); container.append(row);
+        });
+      }
+
+      function renderRankBoard() {
+        const tierContainer = document.getElementById("tier-list-container");
+        tierContainer.innerHTML = "";
+        const myTier = getRankTier();
+        RANK_TIERS.forEach((t) => {
+          const isCurrent = t.tier === myTier.tier;
+          const row = document.createElement("div");
+          row.className = "rank-row";
+          row.style.borderColor = isCurrent ? t.auraColor : "rgba(255,255,255,0.07)";
+          row.innerHTML = `
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="width:32px;height:32px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-weight:900;background:${t.glow};color:#fff;border:1px solid ${t.auraColor}">${t.roman}</span>
+              <div>
+                <strong>${t.name}</strong>
+                <div style="font-size:0.72rem;color:var(--muted);">Min ${t.minXp} XP • Aura ${t.name.split(" ")[0]}</div>
+              </div>
+            </div>
+            <span style="font-size:0.75rem;color:${isCurrent ? t.auraColor : "var(--muted)"}">${isCurrent ? "Tier Aktif" : ""}</span>
+          `;
+          tierContainer.appendChild(row);
+        });
+
+        const boardContainer = document.getElementById("rankboard-container");
+        boardContainer.innerHTML = "";
+        const entries = [
+          { name: profile.nickname, xp: profile.xp, isMe: true },
+          { name: "MythicViper", xp: 2450 },
+          { name: "AstraQueen", xp: 1720 },
+          { name: "ZenithCore", xp: 1140 },
+          { name: "NovaPulse", xp: 520 }
+        ].sort((a, b) => b.xp - a.xp);
+
+        entries.forEach((e, idx) => {
+          const t = getRankTier(e.xp);
+          const lv = getLevel(e.xp);
+          const row = document.createElement("div");
+          row.className = "rank-row";
+          row.style.background = e.isMe ? "rgba(56,189,248,0.14)" : "rgba(255,255,255,0.04)";
+          row.innerHTML = `
+            <div><strong>#${idx + 1} ${e.name}</strong> ${e.isMe ? "(Kamu)" : ""}</div>
+            <div style="color:${t.auraColor};font-weight:700;">Rank ${t.roman} • Lv.${lv} • ${e.xp} XP</div>
+          `;
+          boardContainer.appendChild(row);
+        });
+      }
+
+      // ================= LOBBY INTERACTIONS =================
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+        });
+      });
+
+      document.getElementById("nickname-input").addEventListener("input", (e) => {
+        profile.nickname = e.target.value.trim() || "PlayerMobile";
+        saveProfile();
+        if (fbUser && fbDb) publishMyProfile().catch(()=>{});
+      });
+
+      document.getElementById("room-type-select").addEventListener("change", (e) => {
+        document.getElementById("private-room-box").style.display = e.target.value === "private" ? "block" : "none";
+      });
+
+      document.getElementById("find-room-btn").addEventListener("click", findPublicRooms);
+      document.getElementById("create-room-btn").addEventListener("click", createOnlineRoom);
+      document.getElementById("join-room-btn").addEventListener("click", () => {
+        joinOnlineRoom(document.getElementById("join-room-id-input").value);
+      });
+      document.getElementById("copy-private-lobby-id").addEventListener("click", async () => {
+        await navigator.clipboard?.writeText(document.getElementById("private-lobby-id").textContent);
+        showToast("ID room disalin.");
+      });
+      document.getElementById("copy-private-lobby-password").addEventListener("click", async () => {
+        await navigator.clipboard?.writeText(document.getElementById("private-lobby-password").textContent);
+        showToast("Password room disalin.");
+      });
+      document.getElementById("start-private-room").addEventListener("click", async () => {
+        try {
+          if (activeRoomId !== "PUBLIC") await fbDb.ref(`rooms/${activeRoomId}/info`).update({ status:"playing", startedAt:firebase.database.ServerValue.TIMESTAMP });
+          await startGameFromRoom();
+        } catch(e) { showToast("Gagal mulai room: " + (e.code || e.message)); }
+      });
+      document.getElementById("leave-private-room").addEventListener("click", async () => {
+        try { if (playerRoomRef) await playerRoomRef.remove(); } catch(_) {}
+        if (roomPlayersRef) roomPlayersRef.off("value");
+        if (remoteRoomInfoRef) remoteRoomInfoRef.off("value");
+        playerRoomRef=null; roomPlayersRef=null; remoteRoomInfoRef=null; remotePlayers={};
+        document.getElementById("private-room-lobby").style.display = "none";
+        document.getElementById("lobby-screen").style.display = "flex";
+        activeRoomId = "PUBLIC"; document.getElementById("active-room-label").textContent="PUBLIC";
+      });
+      document.getElementById("join-room-id-input").addEventListener("keydown", e => {
+        if (e.key === "Enter") joinOnlineRoom(e.target.value);
+      });
+
+      document.getElementById("copy-room-btn").addEventListener("click", () => {
+        const roomId = document.getElementById("public-room-id").textContent;
+        navigator.clipboard?.writeText(roomId).catch(() => {});
+        showToast(`ID Room ${roomId} disalin`);
+      });
+
+      document.getElementById("copy-user-id-btn").addEventListener("click", () => {
+        navigator.clipboard?.writeText(profile.userId).catch(() => {});
+        showToast(`ID ${profile.userId} disalin`);
+      });
+
+      function switchAccount(providerName, prefix) {
+        profile.provider = providerName;
+        profile.userId = `${prefix}-${Math.floor(100000 + Math.random() * 900000)}`;
+        saveProfile();
+        refreshLobbyUI();
+        showToast(`Masuk sebagai ${providerName}`);
+      }
+
+      document.getElementById("login-guest-btn").addEventListener("click", firebaseGuestLogin);
+      document.getElementById("login-google-btn").addEventListener("click", firebaseGoogleLogin);
+      document.getElementById("login-tiktok-btn").style.display = "none";
+
+      document.getElementById("add-friend-btn").addEventListener("click", addRealFriend);
+
+      // ================= ORIENTATION & FULLSCREEN =================
+      async function enterLandscapeFullscreen() {
+        const autoHoriz = document.getElementById("landscape-toggle").checked;
+        if (!autoHoriz) return;
+        try {
+          if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+          }
+        } catch {}
+        try {
+          if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock("landscape");
+          }
+        } catch {}
+      }
+
+      async function exitLandscapeFullscreen() {
+        try {
+          if (screen.orientation && screen.orientation.unlock) {
+            screen.orientation.unlock();
+          }
+        } catch {}
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen();
+          }
+        } catch {}
+      }
+
+      // ================= GAME ENGINE =================
+      const canvas = document.getElementById("game-canvas");
+      const ctx = canvas.getContext("2d");
+
+      let gameRunning = false;
+      let animFrameId = null;
+      let lastTime = 0;
+
+      let gameConfig = {
+        mode: "classic",
+        roomType: "public",
+        roomCode: "PUB-7042",
+        withBots: true
+      };
+
+      let camera = { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, zoom: 1 };
+      let joy = { active: false, pointerId: null, originX: 0, originY: 0, dx: 0, dy: 0 };
+      let playerMovedOnce = false; // Spawn protection until player moves
+      let matchParticlesCollected = 0;
+      let matchStartTime = 0;
+
+      let pellets = [];
+      let ejectedMass = [];
+      let playerCells = [];
+      let bots = [];
+      let blackholes = [];
+      let blackholeSpawnTimer = 4; // First blackhole spawns quickly so user can experience it
+      let chatMessages = [
+        { nick: "System", text: "Selamat datang! Gerakkan joystick untuk melepas perisai spawn." },
+        { nick: "Raka_ID", text: "Hati-hati blackhole 30 detik di tengah map!" }
+      ];
+
+      function massToRadius(mass) {
+        return Math.max(12, Math.sqrt(mass) * 3.1);
+      }
+
+      function getCurrentSkin() {
+        return SKINS.find((s) => s.id === profile.equippedSkin) || SKINS[0];
+      }
+
+      function getCurrentTheme() {
+        return THEMES.find((t) => t.id === profile.equippedTheme) || THEMES[0];
+      }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+
+      function spawnPellet() {
+        const colors = ["#38bdf8", "#f472b6", "#4ade80", "#facc15", "#c084fc", "#fb7185"];
+        return {
+          x: 80 + Math.random() * (WORLD_SIZE - 160),
+          y: 80 + Math.random() * (WORLD_SIZE - 160),
+          mass: 4 + Math.random() * 4,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        };
+      }
+
+      function createBot(index) {
+        const name = BOT_NAMES[index % BOT_NAMES.length] + "_" + (10 + index);
+        const skin = SKINS[(index + 1) % SKINS.length];
+        const tier = RANK_TIERS[index % RANK_TIERS.length];
+        return {
+          id: "bot_" + index,
+          name,
+          isBot: true,
+          x: 240 + Math.random() * (WORLD_SIZE - 480),
+          y: 240 + Math.random() * (WORLD_SIZE - 480),
+          vx: 0,
+          vy: 0,
+          mass: 55 + Math.random() * 75,
+          color: skin.bg,
+          emoji: skin.emoji,
+          tier,
+          aiTimer: 0,
+          aiAngle: Math.random() * Math.PI * 2
+        };
+      }
+
+      function spawnBlackhole() {
+        // Limit to 2 active blackholes at once
+        if (blackholes.length >= 2) return;
+        blackholes.push({
+          x: 360 + Math.random() * (WORLD_SIZE - 720),
+          y: 360 + Math.random() * (WORLD_SIZE - 720),
+          radius: 56,
+          pullRadius: 230,
+          remaining: 30, // 30 seconds duration
+          spin: 0
+        });
+        showToast("🕳️ Blackhole muncul (durasi 30 detik)!");
+      }
+
+      function initMatch() {
+        resizeCanvas();
+        const nick = (document.getElementById("nickname-input").value.trim() || profile.nickname || "PlayerMobile");
+        profile.nickname = nick;
+        saveProfile();
+
+        gameConfig.mode = document.getElementById("mode-select").value;
+        gameConfig.roomType = document.getElementById("room-type-select").value;
+        gameConfig.roomCode = gameConfig.roomType === "private"
+          ? (document.getElementById("private-code-input").value.trim().toUpperCase() || activeRoomId)
+          : "PUBLIC";
+        if (gameConfig.roomType === "public") activeRoomId = "PUBLIC";
+        gameConfig.withBots = document.getElementById("bot-toggle").checked;
+
+        pellets = Array.from({ length: PELLET_COUNT }, spawnPellet);
+        ejectedMass = [];
+        blackholes = [];
+        blackholeSpawnTimer = 3.5;
+        playerMovedOnce = false;
+        matchParticlesCollected = 0;
+        matchStartTime = performance.now();
+
+        const skin = getCurrentSkin();
+        const rank = getRankTier();
+        const startX = WORLD_SIZE / 2 + (Math.random() - 0.5) * 300;
+        const startY = WORLD_SIZE / 2 + (Math.random() - 0.5) * 300;
+
+        playerCells = [{
+          x: startX,
+          y: startY,
+          vx: 0,
+          vy: 0,
+          mass: 75,
+          name: nick,
+          color: skin.bg,
+          emoji: skin.emoji,
+          tier: rank,
+          mergeCooldown: 0
+        }];
+
+        bots = gameConfig.withBots ? Array.from({ length: 12 }, (_, i) => createBot(i)) : [];
+        camera.x = startX;
+        camera.y = startY;
+        camera.zoom = 1;
+
+        document.getElementById("shield-banner").style.display = "block";
+        document.getElementById("summary-modal").style.display = "none";
+        renderChatMessages();
+      }
+
+      async function startGame() {
+        if (firebaseReady && !fbAuth.currentUser) {
+          try { fbUser = await ensureGuestLogin(); } catch (err) {
+            showToast("Tidak bisa masuk server: " + (err.code || err.message));
+            return;
+          }
+        }
+        initMatch();
+        document.getElementById("lobby-screen").style.display = "none";
+        document.getElementById("game-screen").style.display = "block";
+        await enterLandscapeFullscreen();
+        gameRunning = true;
+        try { await setPresenceStatus(true); } catch (err) {
+          console.warn("Presence setup:", err);
+          showToast("Gagal masuk room online. Periksa Database Rules.");
+        }
+        lastTime = performance.now();
+        loop(lastTime);
+      }
+
+      async function exitGameToLobby() {
+        gameRunning = false;
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        document.getElementById("game-screen").style.display = "none";
+        document.getElementById("summary-modal").style.display = "none";
+        document.getElementById("lobby-screen").style.display = "flex";
+        await exitLandscapeFullscreen();
+        try {
+          await setPresenceStatus(false);
+          if (fbUser) {
+            await fbDb.ref(`users/${fbUser.uid}`).update({ inGame:false, online:true });
+            if (activeRoomId !== "PUBLIC") {
+              const roomInfo = await fbDb.ref(`rooms/${activeRoomId}/info`).once("value");
+              if (roomInfo.val()?.hostUid === fbUser.uid) await fbDb.ref(`rooms/${activeRoomId}/info`).update({ status:"waiting" });
+            }
+          }
+        } catch (_) {}
+        refreshLobbyUI();
+      }
+
+      document.getElementById("start-game-btn").addEventListener("click", async () => {
+        try {
+          if (activeRoomId === "PUBLIC") {
+            if (document.getElementById("room-type-select").value !== "public") return showToast("Buat atau gabung room private dulu.");
+            const found = await fbDb.ref("rooms").once("value");
+            let chosen = null;
+            for (const [id,r] of Object.entries(found.val() || {})) if (r?.info?.visibility === "public" && r.info.status === "waiting" && Object.keys(r.players || {}).length < (r.info.maxPlayers || 20)) { chosen=id; break; }
+            if (chosen) await joinOnlineRoom(chosen); else await createOnlineRoom();
+          }
+          const snap = await fbDb.ref(`rooms/${activeRoomId}/info`).once("value");
+          const info = snap.val();
+          if (!info) return showToast("Room tidak ditemukan.");
+          if (info.hostUid !== fbUser.uid) return showToast("Menunggu host memulai permainan.");
+          await startGameFromRoom();
+        } catch(e) { showToast("Gagal masuk game: " + (e.code || e.message)); }
+      });
+      document.getElementById("hud-back-btn").addEventListener("click", exitGameToLobby);
+      document.getElementById("summary-lobby-btn").addEventListener("click", exitGameToLobby);
+      document.getElementById("summary-replay-btn").addEventListener("click", startGame);
+
+      // ================= JOYSTICK (LEFT ZONE) =================
+      const joyZone = document.getElementById("joystick-zone");
+      const joyBase = document.getElementById("joystick-base");
+      const joyKnob = document.getElementById("joystick-knob");
+      const MAX_JOY_RADIUS = 44;
+
+      joyZone.addEventListener("pointerdown", (e) => {
+        if (!gameRunning) return;
+        e.stopPropagation();
+        joy.active = true;
+        joy.pointerId = e.pointerId;
+        joy.originX = e.clientX;
+        joy.originY = e.clientY;
+        joy.dx = 0;
+        joy.dy = 0;
+
+        joyBase.style.left = `${e.clientX}px`;
+        joyBase.style.top = `${e.clientY}px`;
+        joyBase.style.display = "block";
+        joyKnob.style.transform = `translate(-50%, -50%)`;
+        joyZone.setPointerCapture(e.pointerId);
+      });
+
+      joyZone.addEventListener("pointermove", (e) => {
+        if (!joy.active || e.pointerId !== joy.pointerId) return;
+        const rawDx = e.clientX - joy.originX;
+        const rawDy = e.clientY - joy.originY;
+        const dist = Math.hypot(rawDx, rawDy);
+        const clamped = Math.min(dist, MAX_JOY_RADIUS);
+        const angle = Math.atan2(rawDy, rawDx);
+
+        joy.dx = dist > 4 ? (Math.cos(angle) * clamped) / MAX_JOY_RADIUS : 0;
+        joy.dy = dist > 4 ? (Math.sin(angle) * clamped) / MAX_JOY_RADIUS : 0;
+
+        const kx = Math.cos(angle) * clamped;
+        const ky = Math.sin(angle) * clamped;
+        joyKnob.style.transform = `translate(calc(-50% + ${kx}px), calc(-50% + ${ky}px))`;
+
+        if (!playerMovedOnce && (Math.abs(joy.dx) > 0.08 || Math.abs(joy.dy) > 0.08)) {
+          playerMovedOnce = true;
+          document.getElementById("shield-banner").style.display = "none";
+          showToast("Perisai dilepas — Arena aktif!");
+        }
+      });
+
+      function releaseJoystick(e) {
+        if (!joy.active || (e && e.pointerId !== joy.pointerId)) return;
+        joy.active = false;
+        joy.pointerId = null;
+        joy.dx = 0;
+        joy.dy = 0;
+        joyBase.style.display = "none";
+        // Notice: velocity (vx, vy) on playerCells is NOT zeroed out;
+        // FRICTION_COAST smoothly glides & slows down the cell!
+      }
+
+      joyZone.addEventListener("pointerup", releaseJoystick);
+      joyZone.addEventListener("pointercancel", releaseJoystick);
+
+      // ================= SPLIT & EJECT ACTIONS =================
+      document.getElementById("split-btn").addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        if (!gameRunning || !playerCells.length) return;
+        playerMovedOnce = true;
+        document.getElementById("shield-banner").style.display = "none";
+
+        const dirAngle = Math.hypot(joy.dx, joy.dy) > 0.05
+          ? Math.atan2(joy.dy, joy.dx)
+          : 0;
+
+        const newSplits = [];
+        for (const cell of playerCells) {
+          if (cell.mass >= 48 && playerCells.length + newSplits.length < 8) {
+            const halfMass = cell.mass * 0.5;
+            cell.mass = halfMass;
+            cell.mergeCooldown = 8;
+            const r = massToRadius(halfMass);
+            newSplits.push({
+              x: cell.x + Math.cos(dirAngle) * (r * 1.6),
+              y: cell.y + Math.sin(dirAngle) * (r * 1.6),
+              vx: cell.vx + Math.cos(dirAngle) * 11,
+              vy: cell.vy + Math.sin(dirAngle) * 11,
+              mass: halfMass,
+              name: cell.name,
+              color: cell.color,
+              emoji: cell.emoji,
+              tier: cell.tier,
+              mergeCooldown: 8
+            });
+          }
+        }
+        playerCells.push(...newSplits);
+      });
+
+      document.getElementById("eject-btn").addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        if (!gameRunning || !playerCells.length) return;
+        playerMovedOnce = true;
+        document.getElementById("shield-banner").style.display = "none";
+
+        const dirAngle = Math.hypot(joy.dx, joy.dy) > 0.05
+          ? Math.atan2(joy.dy, joy.dx)
+          : 0;
+
+        for (const cell of playerCells) {
+          if (cell.mass >= 28) {
+            const ejectMassAmt = 10;
+            cell.mass -= ejectMassAmt;
+            const r = massToRadius(cell.mass);
+            ejectedMass.push({
+              x: cell.x + Math.cos(dirAngle) * (r + 10),
+              y: cell.y + Math.sin(dirAngle) * (r + 10),
+              vx: Math.cos(dirAngle) * 13 + cell.vx * 0.3,
+              vy: Math.sin(dirAngle) * 13 + cell.vy * 0.3,
+              mass: ejectMassAmt,
+              color: cell.color
+            });
+          }
+        }
+      });
+
+      // ================= LIVE CHAT =================
+      const chatDrawer = document.getElementById("chat-drawer");
+      document.getElementById("chat-toggle-btn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        chatDrawer.classList.toggle("open");
+      });
+
+      function renderChatMessages() {
+        const box = document.getElementById("chat-messages");
+        box.innerHTML = chatMessages
+          .slice(-18)
+          .map((m) => `<div class="chat-msg-line"><span class="chat-msg-nick">${escapeHtml(m.nick)}:</span>${escapeHtml(m.text)}</div>`)
+          .join("");
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      document.getElementById("chat-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("chat-input");
+        const txt = input.value.trim();
+        if (!txt) return;
+        if (!fbUser || !fbDb || activeRoomId === "PUBLIC") return showToast("Masuk ke room online dulu untuk chat.");
+        fbDb.ref(`rooms/${activeRoomId}/chat`).push({ uid:fbUser.uid, nick:profile.nickname || "Player", text:txt, at:firebase.database.ServerValue.TIMESTAMP }).catch(err=>showToast("Chat gagal: " + (err.code || err.message)));
+        input.value = "";
+      });
+
+      // ================= UPDATE & PHYSICS LOOP =================
+      function update(dt) {
+        // Blackhole timer (spawns periodically, lasts 30s)
+        blackholeSpawnTimer -= dt;
+        if (blackholeSpawnTimer <= 0) {
+          spawnBlackhole();
+          blackholeSpawnTimer = 18;
+        }
+
+        for (let i = blackholes.length - 1; i >= 0; i--) {
+          const bh = blackholes[i];
+          bh.remaining -= dt;
+          bh.spin += dt * 3.6;
+          if (bh.remaining <= 0) {
+            blackholes.splice(i, 1);
+          }
+        }
+
+        // Ejected mass movement & coasting
+        for (let i = ejectedMass.length - 1; i >= 0; i--) {
+          const em = ejectedMass[i];
+          em.x += em.vx * dt * 60;
+          em.y += em.vy * dt * 60;
+          em.vx *= FRICTION_COAST;
+          em.vy *= FRICTION_COAST;
+          em.x = Math.max(30, Math.min(WORLD_SIZE - 30, em.x));
+          em.y = Math.max(30, Math.min(WORLD_SIZE - 30, em.y));
+        }
+
+        // Player cells movement (smooth acceleration + inertia coasting when stopping)
+        let totalPlayerMass = 0;
+        let centroidX = 0;
+        let centroidY = 0;
+
+        for (let i = playerCells.length - 1; i >= 0; i--) {
+          const c = playerCells[i];
+          if (c.mergeCooldown > 0) c.mergeCooldown -= dt;
+
+          const sizeSpeedFactor = Math.max(0.45, 1.35 - Math.sqrt(c.mass) * 0.032);
+          const targetVx = joy.dx * 5.2 * sizeSpeedFactor;
+          const targetVy = joy.dy * 5.2 * sizeSpeedFactor;
+
+          const hasInput = Math.hypot(joy.dx, joy.dy) > 0.04;
+          if (hasInput) {
+            // Smooth acceleration toward joystick vector
+            c.vx += (targetVx - c.vx) * Math.min(1, dt * 8.5);
+            c.vy += (targetVy - c.vy) * Math.min(1, dt * 8.5);
+          } else {
+            // Smooth gliding / slowing down when stopped abruptly
+            c.vx *= Math.pow(FRICTION_COAST, dt * 60);
+            c.vy *= Math.pow(FRICTION_COAST, dt * 60);
+          }
+
+          c.x += c.vx * dt * 60;
+          c.y += c.vy * dt * 60;
+
+          const r = massToRadius(c.mass);
+          c.x = Math.max(r, Math.min(WORLD_SIZE - r, c.x));
+          c.y = Math.max(r, Math.min(WORLD_SIZE - r, c.y));
+
+          // Blackhole pull, shrink & devour
+          for (const bh of blackholes) {
+            const dx = bh.x - c.x;
+            const dy = bh.y - c.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            if (dist < bh.pullRadius + r) {
+              playerMovedOnce = true;
+              document.getElementById("shield-banner").style.display = "none";
+              const pullStrength = (1 - dist / (bh.pullRadius + r)) * 0.65;
+              c.vx += (dx / dist) * pullStrength * dt * 60;
+              c.vy += (dy / dist) * pullStrength * dt * 60;
+            }
+            if (dist < bh.radius + r * 0.65) {
+              // Shrink cell & get devoured by blackhole
+              c.mass -= 28 * dt * 10;
+              if (c.mass < 14) {
+                playerCells.splice(i, 1);
+                break;
+              }
+            }
+          }
+
+          if (!playerCells[i]) continue;
+
+          // Eat pellets
+          for (let pIdx = pellets.length - 1; pIdx >= 0; pIdx--) {
+            const p = pellets[pIdx];
+            if (Math.hypot(c.x - p.x, c.y - p.y) < r + 5) {
+              c.mass += p.mass * 0.55;
+              pellets[pIdx] = spawnPellet();
+              matchParticlesCollected++;
+              if (!profile.missionCompleted) {
+                profile.missionCount++;
+                if (profile.missionCount >= profile.missionTarget) {
+                  profile.missionCompleted = true;
+                  profile.coins += 80;
+                  saveProfile();
+                  showToast("🎯 Misi Harian Selesai! +80 Koin");
+                }
+              }
+            }
+          }
+
+          // Eat ejected mass
+          for (let eIdx = ejectedMass.length - 1; eIdx >= 0; eIdx--) {
+            const em = ejectedMass[eIdx];
+            if (Math.hypot(c.x - em.x, c.y - em.y) < r + 6) {
+              c.mass += em.mass * 0.7;
+              ejectedMass.splice(eIdx, 1);
+            }
+          }
+
+          totalPlayerMass += c.mass;
+          centroidX += c.x * c.mass;
+          centroidY += c.y * c.mass;
+        }
+
+        // Recombine split player cells when cooldown finishes
+        for (let i = 0; i < playerCells.length; i++) {
+          for (let j = i + 1; j < playerCells.length; j++) {
+            const a = playerCells[i];
+            const b = playerCells[j];
+            if (a.mergeCooldown <= 0 && b.mergeCooldown <= 0) {
+              const dist = Math.hypot(a.x - b.x, a.y - b.y);
+              if (dist < massToRadius(a.mass) + massToRadius(b.mass) * 0.6) {
+                a.mass += b.mass;
+                playerCells.splice(j, 1);
+                j--;
+              }
+            }
+          }
+        }
+
+        // Update bots
+        for (let bIdx = bots.length - 1; bIdx >= 0; bIdx--) {
+          const bot = bots[bIdx];
+          bot.aiTimer -= dt;
+          if (bot.aiTimer <= 0) {
+            bot.aiTimer = 0.8 + Math.random() * 1.6;
+            bot.aiAngle = Math.random() * Math.PI * 2;
+          }
+          const bSpeed = Math.max(0.45, 1.25 - Math.sqrt(bot.mass) * 0.03) * 2.5;
+          bot.vx += (Math.cos(bot.aiAngle) * bSpeed - bot.vx) * Math.min(1, dt * 5);
+          bot.vy += (Math.sin(bot.aiAngle) * bSpeed - bot.vy) * Math.min(1, dt * 5);
+          bot.x += bot.vx * dt * 60;
+          bot.y += bot.vy * dt * 60;
+
+          const br = massToRadius(bot.mass);
+          bot.x = Math.max(br, Math.min(WORLD_SIZE - br, bot.x));
+          bot.y = Math.max(br, Math.min(WORLD_SIZE - br, bot.y));
+
+          // Bot eats pellets
+          for (let pIdx = 0; pIdx < pellets.length; pIdx++) {
+            const p = pellets[pIdx];
+            if (Math.hypot(bot.x - p.x, bot.y - p.y) < br + 4) {
+              bot.mass += p.mass * 0.4;
+              pellets[pIdx] = spawnPellet();
+            }
+          }
+
+          // Bot & Player cell-to-cell predation
+          // SPAWN PROTECTION: Before player moves (playerMovedOnce === false),
+          // bots CANNOT eat player cells, and player cannot eat them either!
+          for (let pCellIdx = playerCells.length - 1; pCellIdx >= 0; pCellIdx--) {
+            const pc = playerCells[pCellIdx];
+            const pr = massToRadius(pc.mass);
+            const dist = Math.hypot(bot.x - pc.x, bot.y - pc.y);
+            if (dist < Math.max(br, pr) * 0.85 && playerMovedOnce) {
+              if (pc.mass > bot.mass * 1.18) {
+                pc.mass += bot.mass * 0.65;
+                bots[bIdx] = createBot(bIdx + Math.floor(Math.random() * 50));
+                break;
+              } else if (bot.mass > pc.mass * 1.18) {
+                bot.mass += pc.mass * 0.5;
+                playerCells.splice(pCellIdx, 1);
+              }
+            }
+          }
+        }
+
+        // Check game over
+        if (playerCells.length === 0) {
+          finishMatch(Math.floor(totalPlayerMass));
+          return;
+        }
+
+        // Smooth camera follow & zoom
+        const targetCamX = centroidX / Math.max(1, totalPlayerMass);
+        const targetCamY = centroidY / Math.max(1, totalPlayerMass);
+        const targetZoom = Math.max(0.45, Math.min(1.15, 1.05 - Math.sqrt(totalPlayerMass) * 0.015));
+
+        camera.x += (targetCamX - camera.x) * Math.min(1, dt * 7);
+        camera.y += (targetCamY - camera.y) * Math.min(1, dt * 7);
+        camera.zoom += (targetZoom - camera.zoom) * Math.min(1, dt * 4);
+
+        updateHUD(Math.floor(totalPlayerMass));
+      }
+
+      function finishMatch(finalMass) {
+        gameRunning = false;
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+
+        const rank = getRankTier();
+        const modeMult = gameConfig.mode === "ranked" ? 1.5 : 1.0;
+        const earnedXp = Math.round((25 + matchParticlesCollected * 2 + finalMass * 0.15) * modeMult);
+        const earnedCoins = Math.round((15 + matchParticlesCollected * 1.5) * modeMult);
+
+        profile.xp += earnedXp;
+        profile.coins += earnedCoins;
+        saveProfile();
+
+        const newRank = getRankTier();
+        const badge = document.getElementById("summary-rank-badge");
+        badge.textContent = newRank.roman;
+        badge.style.background = newRank.glow;
+        badge.style.borderColor = newRank.auraColor;
+
+        document.getElementById("summary-title").textContent = `Pencapaian Rank ${newRank.roman} (${newRank.name})`;
+        document.getElementById("summary-sub").textContent =
+          `Mode ${gameConfig.mode.toUpperCase()} • Partikel dikumpulkan: ${matchParticlesCollected}`;
+        document.getElementById("summary-rewards").textContent = `+${earnedXp} XP • +${earnedCoins} Koin`;
+        document.getElementById("summary-modal").style.display = "flex";
+      }
+
+      function updateHUD(mass) {
+        const rank = getRankTier();
+        const lv = getLevel();
+        document.getElementById("hud-mass-label").textContent = `Mass: ${mass}`;
+        document.getElementById("hud-rank-label").textContent = `Rank ${rank.roman} • Lv.${lv}`;
+        document.getElementById("hud-rank-label").style.color = rank.auraColor;
+
+        const mCount = Math.min(profile.missionCount, profile.missionTarget);
+        document.getElementById("hud-mission-progress").textContent = profile.missionCompleted
+          ? "Selesai (+80 Koin)"
+          : `${mCount} / ${profile.missionTarget} (+80 Koin)`;
+        document.getElementById("hud-mission-bar").style.width = `${(mCount / profile.missionTarget) * 100}%`;
+
+        const board = [
+          { name: profile.nickname, mass, isMe: true },
+          ...bots.map((b) => ({ name: b.name, mass: Math.floor(b.mass), isMe: false }))
+        ]
+          .sort((a, b) => b.mass - a.mass)
+          .slice(0, 5);
+
+        document.getElementById("hud-leaderboard").innerHTML = board
+          .map((item, idx) => `<div class="lb-item" style="${item.isMe ? "color:var(--gold);font-weight:800" : ""}"><span>${idx + 1}. ${escapeHtml(item.name)}</span><span>${item.mass}</span></div>`)
+          .join("");
+      }
+
+      // ================= RENDER CANVAS =================
+      function draw() {
+        const theme = getCurrentTheme();
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+
+        ctx.fillStyle = theme.bg;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.translate(w / 2, h / 2);
+        ctx.scale(camera.zoom, camera.zoom);
+        ctx.translate(-camera.x, -camera.y);
+
+        // Grid
+        const gridStep = 70;
+        ctx.strokeStyle = theme.grid;
+        ctx.lineWidth = 1;
+        const startX = Math.max(0, Math.floor((camera.x - w / camera.zoom) / gridStep) * gridStep);
+        const endX = Math.min(WORLD_SIZE, Math.ceil((camera.x + w / camera.zoom) / gridStep) * gridStep);
+        const startY = Math.max(0, Math.floor((camera.y - h / camera.zoom) / gridStep) * gridStep);
+        const endY = Math.min(WORLD_SIZE, Math.ceil((camera.y + h / camera.zoom) / gridStep) * gridStep);
+
+        ctx.beginPath();
+        for (let x = startX; x <= endX; x += gridStep) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, WORLD_SIZE);
+        }
+        for (let y = startY; y <= endY; y += gridStep) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(WORLD_SIZE, y);
+        }
+        ctx.stroke();
+
+        // Arena boundary
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = 5;
+        ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+
+        // Pellets
+        for (const p of pellets) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 5.2, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+        }
+
+        // Ejected mass
+        for (const em of ejectedMass) {
+          ctx.beginPath();
+          ctx.arc(em.x, em.y, 8, 0, Math.PI * 2);
+          ctx.fillStyle = em.color;
+          ctx.fill();
+        }
+
+        // Blackholes (30s duration trap)
+        for (const bh of blackholes) {
+          ctx.save();
+          ctx.translate(bh.x, bh.y);
+
+          // Gravity pull indicator ring
+          ctx.beginPath();
+          ctx.arc(0, 0, bh.pullRadius, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(168, 85, 247, 0.25)";
+          ctx.setLineDash([8, 8]);
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Swirling accretion disk
+          ctx.rotate(bh.spin);
+          const grad = ctx.createRadialGradient(0, 0, 10, 0, 0, bh.radius);
+          grad.addColorStop(0, "#000000");
+          grad.addColorStop(0.65, "#3b0764");
+          grad.addColorStop(1, "#a855f7");
+          ctx.beginPath();
+          ctx.arc(0, 0, bh.radius, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          ctx.restore();
+
+          // Timer label above blackhole
+          ctx.fillStyle = "#f3e8ff";
+          ctx.font = "bold 12px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`🕳️ ${Math.ceil(bh.remaining)}s`, bh.x, bh.y - bh.radius - 8);
+        }
+
+        // Bots
+        for (const bot of bots) {
+          drawCell(bot.x, bot.y, massToRadius(bot.mass), bot.color, bot.emoji, bot.name, bot.tier, false);
+        }
+
+        // Other real players connected to this room (realtime position snapshots)
+        for (const other of Object.values(remotePlayers || {})) {
+          if (!other || !Number.isFinite(other.x) || !Number.isFinite(other.y)) continue;
+          const radius = Math.max(12, Math.sqrt(Math.max(1, Number(other.mass) || 75)) * 3.2);
+          drawCell(other.x, other.y, radius, other.color || "#a855f7",
+            other.emoji || "●", other.name || "Player", null, false);
+        }
+
+        // Player cells
+        for (const pc of playerCells) {
+          drawCell(pc.x, pc.y, massToRadius(pc.mass), pc.color, pc.emoji, pc.name, pc.tier, !playerMovedOnce);
+        }
+
+        ctx.restore();
+      }
+
+      function drawCell(x, y, r, color, emoji, name, tier, hasSpawnShield) {
+        // Tier Rank Aura (differs per tier I-VII)
+        ctx.save();
+        ctx.beginPath();
+        const safeTier = tier || { tier: 1, auraColor: "#38bdf8", glow: "rgba(56,189,248,.35)" };
+        ctx.arc(x, y, r + 6 + (safeTier.tier * 1.4), 0, Math.PI * 2);
+        ctx.strokeStyle = safeTier.auraColor;
+        ctx.lineWidth = 2 + safeTier.tier * 0.45;
+        ctx.shadowColor = safeTier.glow;
+        ctx.shadowBlur = 10 + safeTier.tier * 3;
+        ctx.stroke();
+        ctx.restore();
+
+        // Main cell body
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "rgba(255,255,255,0.55)";
+        ctx.stroke();
+
+        // Spawn shield ring before moving
+        if (hasSpawnShield) {
+          ctx.beginPath();
+          ctx.arc(x, y, r + 13, 0, Math.PI * 2);
+          ctx.strokeStyle = "#38bdf8";
+          ctx.setLineDash([6, 5]);
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Skin emoji & nickname
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        if (r > 18) {
+          ctx.font = `${Math.max(12, Math.floor(r * 0.55))}px sans-serif`;
+          ctx.fillText(emoji || "●", x, y - r * 0.14);
+          ctx.font = `bold ${Math.max(10, Math.floor(r * 0.34))}px sans-serif`;
+          ctx.fillText(name, x, y + r * 0.34);
+        } else {
+          ctx.font = "bold 10px sans-serif";
+          ctx.fillText(name, x, y);
+        }
+      }
+
+      function loop(now) {
+        if (!gameRunning) return;
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        update(dt);
+        updateOnlinePosition(now);
+        draw();
+        animFrameId = requestAnimationFrame(loop);
+      }
+
+      // Initial render
+      refreshLobbyUI();
+    })();
+  </script>
+</body>
+</html>
