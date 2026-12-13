@@ -216,7 +216,7 @@
       font-weight: 600;
     }
 
-    input[type="text"], select {
+    input[type="text"], input[type="password"], select {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
@@ -227,7 +227,7 @@
       outline: none;
     }
 
-    input[type="text"]:focus, select:focus {
+    input[type="text"]:focus, input[type="password"]:focus, select:focus {
       border-color: var(--accent);
     }
 
@@ -836,6 +836,8 @@
     </div>
   </div>
 
+  <input type="hidden" id="private-code-input" value="" />
+
   <!-- PRIVATE ROOM WAITING LOBBY -->
   <div id="private-room-lobby" style="display:none;position:fixed;inset:0;z-index:25;background:var(--bg-dark);padding:18px;overflow:auto;">
     <div class="card" style="max-width:520px;margin:8vh auto 0;">
@@ -1018,13 +1020,26 @@
       let gameStarting = false;
 
       async function publishMyProfile() {
-        await ensureRoomAuth();
+        if (!firebaseReady || !fbDb) throw new Error("Firebase belum terhubung.");
+        const current = fbAuth.currentUser;
+        if (!current || current.isAnonymous) throw new Error("Silakan login dengan Google terlebih dahulu.");
+        fbUser = current;
         const uid = fbUser.uid;
-        const userId = (fbUser.isAnonymous ? "GST-" : "GGL-") + uid.slice(0, 8).toUpperCase();
+        const userId = "GGL-" + uid.slice(0, 8).toUpperCase();
         profile.userId = userId;
-        const publicData = { uid, userId, name: (profile.nickname || fbUser.displayName || "Player").slice(0,16), provider: fbUser.isAnonymous ? "Guest" : "Google", updatedAt: firebase.database.ServerValue.TIMESTAMP };
+        const publicData = {
+          uid,
+          userId,
+          name: (profile.nickname || fbUser.displayName || "Player").slice(0, 16),
+          provider: "Google",
+          updatedAt: firebase.database.ServerValue.TIMESTAMP
+        };
         await fbDb.ref("userDirectory/" + userId).set(publicData);
-        await fbDb.ref("users/" + uid).update({ ...publicData, online: true, lastSeen: firebase.database.ServerValue.TIMESTAMP });
+        await fbDb.ref("users/" + uid).update({
+          ...publicData,
+          online: true,
+          lastSeen: firebase.database.ServerValue.TIMESTAMP
+        });
         fbDb.ref("users/" + uid + "/online").onDisconnect().set(false);
         fbDb.ref("users/" + uid + "/inGame").onDisconnect().set(false);
         saveProfile();
@@ -1078,18 +1093,37 @@
 
       async function acceptFriendRequest(fromUid) {
         try {
+          await ensureRoomAuth();
+          await publishMyProfile();
           const reqSnap = await fbDb.ref(`friendRequests/${fbUser.uid}/${fromUid}`).once("value");
-          if (!reqSnap.exists()) return;
-          const req = reqSnap.val();
-          const mine = { uid: fbUser.uid, userId: profile.userId, name: profile.nickname || "Player", since: firebase.database.ServerValue.TIMESTAMP };
-          const theirs = { uid: fromUid, userId: req.userId, name: req.name || "Player", since: firebase.database.ServerValue.TIMESTAMP };
+          if (!reqSnap.exists()) return showToast("Permintaan tidak ditemukan.");
+          const req = reqSnap.val() || {};
+          const targetSnap = await fbDb.ref(`users/${fromUid}`).once("value");
+          const targetUser = targetSnap.val() || {};
+          const resolvedTheirsId = req.userId || targetUser.userId || ("GGL-" + fromUid.slice(0, 8).toUpperCase());
+          const resolvedTheirsName = targetUser.name || req.name || "Player";
+          const mine = {
+            uid: fbUser.uid,
+            userId: profile.userId,
+            name: (profile.nickname || fbUser.displayName || "Player").slice(0, 16),
+            since: firebase.database.ServerValue.TIMESTAMP
+          };
+          const theirs = {
+            uid: fromUid,
+            userId: resolvedTheirsId,
+            name: resolvedTheirsName.slice(0, 16),
+            since: firebase.database.ServerValue.TIMESTAMP
+          };
           const updates = {};
           updates[`friends/${fbUser.uid}/${fromUid}`] = theirs;
           updates[`friends/${fromUid}/${fbUser.uid}`] = mine;
           updates[`friendRequests/${fbUser.uid}/${fromUid}`] = null;
           await fbDb.ref().update(updates);
           showToast("Permintaan teman diterima.");
-        } catch(e) { showToast("Gagal menerima: " + (e.code || e.message)); }
+        } catch (e) {
+          console.error(e);
+          showToast("Gagal menerima: " + (e.code || e.message));
+        }
       }
 
       async function addRealFriend() {
@@ -1097,18 +1131,28 @@
         const targetId = input.value.trim().toUpperCase();
         if (!targetId) return showToast("Masukkan ID pengguna.");
         try {
-          await ensureRoomAuth(); await publishMyProfile();
+          await ensureRoomAuth();
+          await publishMyProfile();
           const snap = await fbDb.ref("userDirectory/" + targetId).once("value");
           const target = snap.val();
-          if (!target || !target.uid) return showToast("ID tidak ditemukan. Pemain harus login setidaknya sekali.");
+          if (!target || !target.uid) return showToast("ID tidak ditemukan. Pemain harus login Google terlebih dahulu.");
           if (target.uid === fbUser.uid) return showToast("Tidak bisa menambahkan akun sendiri.");
           const existing = await fbDb.ref(`friends/${fbUser.uid}/${target.uid}`).once("value");
           if (existing.exists()) return showToast("Kalian sudah berteman.");
           const pending = await fbDb.ref(`friendRequests/${target.uid}/${fbUser.uid}`).once("value");
           if (pending.exists()) return showToast("Permintaan pertemanan sudah terkirim.");
-          await fbDb.ref(`friendRequests/${target.uid}/${fbUser.uid}`).set({ uid: fbUser.uid, userId: profile.userId, name: profile.nickname || "Player", createdAt: firebase.database.ServerValue.TIMESTAMP });
-          input.value = ""; showToast("Permintaan pertemanan terkirim.");
-        } catch(e) { console.error(e); showToast("Gagal tambah teman: " + (e.code || e.message)); }
+          await fbDb.ref(`friendRequests/${target.uid}/${fbUser.uid}`).set({
+            uid: fbUser.uid,
+            userId: profile.userId,
+            name: (profile.nickname || fbUser.displayName || "Player").slice(0, 16),
+            createdAt: firebase.database.ServerValue.TIMESTAMP
+          });
+          input.value = "";
+          showToast("Permintaan pertemanan terkirim.");
+        } catch (e) {
+          console.error(e);
+          showToast("Gagal tambah teman: " + (e.code || e.message));
+        }
       }
 
       function renderFriends() {
@@ -1121,8 +1165,12 @@
           const row = document.createElement("div"); row.className = "friend-item";
           const info = document.createElement("div");
           const title = document.createElement("strong"); title.textContent = f.name || "Player";
-          const meta = document.createElement("div"); meta.style.cssText = "font-size:.72rem;color:var(--muted)"; meta.textContent = `${f.userId || ""} · ${f.inGame ? "Dalam game" : f.online ? "Online" : "Offline"}`;
-          info.append(title,meta);
+          const dot = document.createElement("span");
+          dot.className = "status-dot " + (f.inGame ? "ingame" : f.online ? "online" : "offline");
+          const meta = document.createElement("div");
+          meta.style.cssText = "font-size:.72rem;color:var(--muted)";
+          meta.append(dot, document.createTextNode(`${f.userId || ""} · ${f.inGame ? "Dalam game" : f.online ? "Online" : "Offline"}`));
+          info.append(title, meta);
           const invite = document.createElement("button"); invite.className = "btn btn-primary"; invite.textContent = "Salin ID room";
           invite.onclick = async () => {
             const id = activeRoomId !== "PUBLIC" ? activeRoomId : "Belum ada room";
@@ -1289,11 +1337,22 @@
         const c = playerCells && playerCells[0];
         if (!c) return;
         const skin = getCurrentSkin();
+        const cellsSnapshot = (playerCells || []).slice(0, 8).map(cell => ({
+          x: Math.round(cell.x),
+          y: Math.round(cell.y),
+          mass: Math.round(cell.mass)
+        }));
         playerRoomRef.update({
-          name: (profile.nickname || "PlayerMobile").slice(0,16), userId: profile.userId,
-          x: c.x, y: c.y, mass: c.mass,
-          color: skin.bg, emoji: skin.emoji,
-          inGame: true, updatedAt: firebase.database.ServerValue.TIMESTAMP
+          name: (profile.nickname || "PlayerMobile").slice(0, 16),
+          userId: profile.userId,
+          x: c.x,
+          y: c.y,
+          mass: c.mass,
+          cells: cellsSnapshot,
+          color: skin.bg,
+          emoji: skin.emoji,
+          inGame: true,
+          updatedAt: firebase.database.ServerValue.TIMESTAMP
         }).catch(err => console.warn("Presence update:", err));
       }
 
@@ -1325,6 +1384,10 @@
           }
           try { await fbDb.ref(`users/${oldUser.uid}`).update({ online:false, inGame:false, lastSeen:firebase.database.ServerValue.TIMESTAMP }); } catch (_) {}
           await fbAuth.signOut();
+          profile.provider = "Belum login";
+          profile.userId = "";
+          saveProfile();
+          refreshLobbyUI();
           showToast("Berhasil logout.");
         } catch (err) {
           console.error(err); showToast("Logout gagal: " + (err.code || err.message));
@@ -1343,6 +1406,7 @@
           } else {
             profile.provider = "Belum login";
             profile.userId = "";
+            saveProfile();
             realFriends = {}; incomingRequests = {}; friendListenersStarted = false;
             Object.values(friendProfileRefs).forEach(ref => ref.off()); friendProfileRefs = {};
           }
@@ -1619,12 +1683,7 @@
         if (fbUser && fbDb) publishMyProfile().catch(()=>{});
       });
 
-      // Legacy room-code field retained for internal compatibility only.
-      if (!document.getElementById("private-code-input")) {
-        const legacyRoomCode = document.createElement("input");
-        legacyRoomCode.type = "hidden"; legacyRoomCode.id = "private-code-input";
-        document.body.appendChild(legacyRoomCode);
-      }
+
       document.getElementById("room-type-select").addEventListener("change", (e) => {
         document.getElementById("private-room-box").style.display = e.target.value === "private" ? "block" : "none";
       });
@@ -1679,8 +1738,31 @@
       document.getElementById("add-friend-btn").addEventListener("click", addRealFriend);
 
       // ================= ORIENTATION & FULLSCREEN =================
-      async function enterLandscapeFullscreen() { /* No forced horizontal mode or fullscreen. */ }
-      async function exitLandscapeFullscreen() { /* Keep the device orientation unchanged. */ }
+      let orientationLockedByGame = false;
+      async function enterLandscapeFullscreen() {
+        if (!window.screen || !screen.orientation || typeof screen.orientation.lock !== "function") {
+          showToast("Auto Horizontal tidak didukung di browser ini.");
+          return;
+        }
+        try {
+          await screen.orientation.lock("landscape");
+          orientationLockedByGame = true;
+        } catch (err) {
+          const msg = (err && (err.name === "NotSupportedError" || err.name === "SecurityError"))
+            ? "Browser tidak mengizinkan rotasi landscape otomatis."
+            : "Auto Horizontal tidak dapat diaktifkan di perangkat ini.";
+          showToast(msg);
+        }
+      }
+      async function exitLandscapeFullscreen() {
+        if (!orientationLockedByGame) return;
+        orientationLockedByGame = false;
+        try {
+          if (window.screen && screen.orientation && typeof screen.orientation.unlock === "function") {
+            screen.orientation.unlock();
+          }
+        } catch (_) {}
+      }
 
       // ================= GAME ENGINE =================
       const canvas = document.getElementById("game-canvas");
@@ -1883,9 +1965,24 @@
           }
           const snap = await fbDb.ref(`rooms/${activeRoomId}/info`).once("value");
           const info = snap.val();
-          if (!info) return showToast("Room tidak ditemukan.");
-          if (info.hostUid !== fbUser.uid) return showToast("Menunggu host memulai permainan.");
-          showPrivateRoomLobby(activeRoomId, privateRoomPassword || "••••••••", true);
+          if (!info) {
+            activeRoomId = "PUBLIC";
+            document.getElementById("active-room-label").textContent = "PUBLIC";
+            return showToast("Room sudah tidak aktif. Silakan tekan PLAY lagi.");
+          }
+          if (info.hostUid !== fbUser.uid) {
+            if (info.status === "playing") {
+              await startGameFromRoom();
+              return;
+            }
+            return showToast("Menunggu host memulai permainan.");
+          }
+          if (document.getElementById("private-room-lobby").style.display === "block") {
+            await fbDb.ref(`rooms/${activeRoomId}/info`).update({ status: "playing", startedAt: firebase.database.ServerValue.TIMESTAMP });
+            await startGameFromRoom();
+          } else {
+            showPrivateRoomLobby(activeRoomId, privateRoomPassword || "••••••••", true);
+          }
         } catch(e) { showToast("Gagal menyiapkan room: " + (e.code || e.message)); }
       });
       document.getElementById("hud-back-btn").addEventListener("click", exitGameToLobby);
@@ -2391,10 +2488,16 @@
 
         // Other real players connected to this room (realtime position snapshots)
         for (const other of Object.values(remotePlayers || {})) {
-          if (!other || !Number.isFinite(other.x) || !Number.isFinite(other.y)) continue;
-          const radius = Math.max(12, Math.sqrt(Math.max(1, Number(other.mass) || 75)) * 3.2);
-          drawCell(other.x, other.y, radius, other.color || "#a855f7",
-            other.emoji || "●", other.name || "Player", null, false);
+          if (!other) continue;
+          const remoteList = Array.isArray(other.cells) && other.cells.length
+            ? other.cells
+            : [{ x: other.x, y: other.y, mass: other.mass }];
+          for (const rc of remoteList) {
+            if (!rc || !Number.isFinite(rc.x) || !Number.isFinite(rc.y)) continue;
+            const radius = massToRadius(Math.max(14, Number(rc.mass) || 75));
+            drawCell(rc.x, rc.y, radius, other.color || "#a855f7",
+              other.emoji || "●", other.name || "Player", null, false);
+          }
         }
 
         // Player cells
