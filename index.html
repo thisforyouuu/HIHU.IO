@@ -1,620 +1,17 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>HIHU.IO — Real-Time Multiplayer Arena</title>
-<style>
-  :root {
-    --bg-0: #070b14;
-    --bg-1: #0e1628;
-    --bg-2: #152038;
-    --panel: rgba(14, 22, 40, 0.88);
-    --panel-border: rgba(148, 163, 184, 0.18);
-    --text-0: #f8fafc;
-    --text-1: #cbd5e1;
-    --text-2: #94a3b8;
-    --accent: #38bdf8;
-    --accent-2: #818cf8;
-    --ok: #22c55e;
-    --warn: #f59e0b;
-    --danger: #ef4444;
-    --safe-top: env(safe-area-inset-top, 0px);
-    --safe-bottom: env(safe-area-inset-bottom, 0px);
-    --safe-left: env(safe-area-inset-left, 0px);
-    --safe-right: env(safe-area-inset-right, 0px);
-  }
-  [data-theme="ember"] {
-    --bg-0: #13080c;
-    --bg-1: #220e15;
-    --bg-2: #331420;
-    --panel: rgba(34, 14, 21, 0.9);
-    --panel-border: rgba(251, 113, 133, 0.22);
-    --accent: #fb7185;
-    --accent-2: #fbbf24;
-  }
-  [data-theme="emerald"] {
-    --bg-0: #061210;
-    --bg-1: #0b211d;
-    --bg-2: #12332c;
-    --panel: rgba(11, 33, 29, 0.9);
-    --panel-border: rgba(52, 211, 153, 0.22);
-    --accent: #34d399;
-    --accent-2: #2dd4bf;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    width: 100%; height: 100%; overflow: hidden;
-    background: radial-gradient(circle at 50% 15%, var(--bg-2), var(--bg-0) 75%);
-    color: var(--text-0);
-    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    user-select: none; touch-action: none;
-  }
-
-  /* Main Menu (No Loading Screen) */
-  #menuScreen {
-    position: fixed; inset: 0;
-    display: flex; flex-direction: column;
-    padding: calc(10px + var(--safe-top)) calc(14px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(14px + var(--safe-left));
-    overflow-y: auto; touch-action: pan-y;
-    z-index: 10;
-  }
-  .top-bar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-    background: var(--panel); border: 1px solid var(--panel-border); border-radius: 14px;
-    padding: 10px 14px; backdrop-filter: blur(12px);
-  }
-  .brand-group { display: flex; align-items: center; gap: 10px; }
-  .logo {
-    font-weight: 900; font-size: 1.35rem; letter-spacing: 0.06em;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  }
-  .sync-pill {
-    font-size: 0.72rem; padding: 3px 8px; border-radius: 999px;
-    background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35);
-    color: var(--text-1); display: inline-flex; align-items: center; gap: 6px;
-  }
-  .sync-pill.error { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.45); color: #fecaca; }
-  .btn-retry {
-    border: none; background: var(--danger); color: #fff; font-size: 0.7rem;
-    padding: 2px 7px; border-radius: 6px; cursor: pointer;
-  }
-  .player-hud { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .hud-chip {
-    background: rgba(255,255,255,0.05); border: 1px solid var(--panel-border);
-    border-radius: 10px; padding: 5px 10px; font-size: 0.78rem;
-    display: inline-flex; align-items: center; gap: 6px;
-  }
-  .avatar-badge {
-    width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
-    font-weight: 800; font-size: 0.78rem; background: var(--accent); color: #05101c;
-  }
-  .btn {
-    border: 1px solid var(--panel-border); background: rgba(255,255,255,0.06);
-    color: var(--text-0); border-radius: 10px; padding: 7px 12px; font-size: 0.82rem;
-    font-weight: 600; cursor: pointer; transition: transform 0.12s, background 0.15s;
-  }
-  .btn:hover { background: rgba(255,255,255,0.12); transform: translateY(-1px); }
-  .btn:active { transform: scale(0.98); }
-  .btn-primary {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #04101f; border: none; font-weight: 800;
-  }
-  .btn-play {
-    width: 100%; max-width: 440px; padding: 16px 24px; font-size: 1.25rem;
-    letter-spacing: 0.08em; border-radius: 16px;
-    box-shadow: 0 10px 30px rgba(56,189,248,0.28);
-  }
-
-  .menu-grid {
-    display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px;
-  }
-  @media (min-width: 900px) {
-    .menu-grid { grid-template-columns: 280px 1fr 280px; align-items: start; }
-  }
-
-  .card {
-    background: var(--panel); border: 1px solid var(--panel-border); border-radius: 14px;
-    padding: 12px; backdrop-filter: blur(10px);
-  }
-  .card-title { font-size: 0.88rem; font-weight: 700; margin-bottom: 8px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
-
-  .play-center { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-  .mode-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-  .mode-btn.active { border-color: var(--accent); background: rgba(56,189,248,0.18); color: var(--accent); }
-
-  .nav-pills {
-    display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
-  }
-  .nav-pills .btn { padding: 6px 10px; font-size: 0.76rem; }
-
-  .stats-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; font-size: 0.75rem;
-  }
-  .stat-box {
-    background: rgba(255,255,255,0.04); border: 1px solid rgba(148,163,184,0.12);
-    border-radius: 8px; padding: 7px 8px;
-  }
-  .stat-box .val { font-weight: 800; font-size: 0.95rem; color: var(--text-0); margin-top: 2px; }
-  .stat-box .lbl { color: var(--text-2); font-size: 0.69rem; }
-
-  .lb-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.03);
-    margin-bottom: 5px; font-size: 0.76rem;
-  }
-  .lb-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .lb-pos { font-weight: 800; width: 20px; color: var(--accent); }
-  .lb-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 115px; }
-  .lb-sub { font-size: 0.68rem; color: var(--text-2); }
-  .prog-bar { height: 4px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; margin-top: 3px; width: 70px; }
-  .prog-fill { height: 100%; background: var(--accent); }
-
-  /* Modals / Drawers */
-  .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(2,6,14,0.72);
-    display: none; align-items: center; justify-content: center;
-    padding: 14px; z-index: 40;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal-box {
-    width: 100%; max-width: 720px; max-height: 86vh; overflow-y: auto;
-    background: var(--bg-1); border: 1px solid var(--panel-border); border-radius: 16px;
-    padding: 16px;
-  }
-  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-  .input, select {
-    background: rgba(0,0,0,0.35); border: 1px solid var(--panel-border); color: var(--text-0);
-    border-radius: 8px; padding: 7px 10px; font-size: 0.82rem; outline: none;
-  }
-  .input:focus { border-color: var(--accent); }
-  .room-item {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-    background: rgba(255,255,255,0.04); border: 1px solid rgba(148,163,184,0.14);
-    border-radius: 10px; padding: 9px 11px; margin-bottom: 8px; font-size: 0.78rem;
-  }
-  .grid-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 8px; }
-  .item-card {
-    background: rgba(255,255,255,0.04); border: 1px solid var(--panel-border);
-    border-radius: 10px; padding: 9px; font-size: 0.76rem; display: flex; flex-direction: column; gap: 6px;
-  }
-  .skin-swatch { width: 32px; height: 32px; border-radius: 50%; margin: 0 auto; border: 2px solid rgba(255,255,255,0.4); }
-
-  /* Gameplay Screen */
-  #gameScreen {
-    position: fixed; inset: 0; display: none; z-index: 20;
-  }
-  #gameScreen.active { display: block; }
-  #gameCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-
-  /* Compact Gameplay HUD */
-  .g-btn-icon {
-    position: fixed; width: 34px; height: 34px; border-radius: 9px;
-    background: rgba(10,16,30,0.78); border: 1px solid rgba(148,163,184,0.28);
-    color: var(--text-0); font-weight: 800; font-size: 0.85rem;
-    display: grid; place-items: center; cursor: pointer; z-index: 32;
-  }
-  #btnExitX { top: calc(8px + var(--safe-top)); left: calc(8px + var(--safe-left)); }
-  #btnFullscreen { top: calc(8px + var(--safe-top)); right: calc(8px + var(--safe-right)); }
-
-  .g-top-mass {
-    position: fixed; top: calc(8px + var(--safe-top)); left: calc(50px + var(--safe-left));
-    background: rgba(10,16,30,0.74); border: 1px solid rgba(148,163,184,0.22);
-    border-radius: 9px; padding: 5px 10px; font-size: 0.72rem; line-height: 1.25; z-index: 30;
-  }
-  .g-top-room {
-    position: fixed; top: calc(8px + var(--safe-top)); right: calc(50px + var(--safe-right));
-    background: rgba(10,16,30,0.74); border: 1px solid rgba(148,163,184,0.22);
-    border-radius: 9px; padding: 5px 10px; font-size: 0.72rem; line-height: 1.25; text-align: right; z-index: 30;
-  }
-
-  /* Minimap (non-obstructive) */
-  #minimapCanvas {
-    position: fixed; bottom: calc(10px + var(--safe-bottom)); right: calc(10px + var(--safe-right));
-    width: 88px; height: 88px; border-radius: 10px;
-    background: rgba(8,13,24,0.72); border: 1px solid rgba(148,163,184,0.25); z-index: 28;
-  }
-
-  /* Virtual Joystick & Action Buttons */
-  #joystickZone {
-    position: fixed; bottom: calc(18px + var(--safe-bottom)); left: calc(18px + var(--safe-left));
-    width: 112px; height: 112px; border-radius: 50%;
-    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.2);
-    z-index: 31;
-  }
-  #joystickKnob {
-    position: absolute; width: 42px; height: 42px; border-radius: 50%;
-    left: 35px; top: 35px;
-    background: radial-gradient(circle at 30% 30%, #7dd3fc, #0284c7);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.45); pointer-events: none;
-  }
-  .action-cluster {
-    position: fixed; bottom: calc(110px + var(--safe-bottom)); right: calc(14px + var(--safe-right));
-    display: flex; gap: 8px; z-index: 31;
-  }
-  .act-btn {
-    width: 44px; height: 44px; border-radius: 50%; font-size: 0.68rem; font-weight: 800;
-    background: rgba(15,23,42,0.82); border: 1px solid rgba(148,163,184,0.35);
-    color: var(--text-0); cursor: pointer;
-  }
-
-  /* Notifications (compact, non-blocking) */
-  #notifStack {
-    position: fixed; top: calc(50px + var(--safe-top)); left: 50%; transform: translateX(-50%);
-    display: flex; flex-direction: column; gap: 4px; width: min(90vw, 310px);
-    pointer-events: none; z-index: 33;
-  }
-  .notif-pill {
-    background: rgba(15,23,42,0.88); border-left: 3px solid var(--accent);
-    border-radius: 7px; padding: 4px 8px; font-size: 0.7rem; color: var(--text-0);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
-  }
-
-  /* Live Event Feed & Live Chat */
-  .feed-panel {
-    position: fixed; top: calc(50px + var(--safe-top)); left: calc(8px + var(--safe-left));
-    width: 175px; max-height: 92px; overflow-y: auto;
-    background: rgba(8,13,24,0.62); border: 1px solid rgba(148,163,184,0.16);
-    border-radius: 8px; padding: 5px 7px; font-size: 0.65rem; color: var(--text-1); z-index: 28;
-  }
-  #chatToggleBtn {
-    position: fixed; bottom: calc(18px + var(--safe-bottom)); left: calc(142px + var(--safe-left));
-    padding: 5px 9px; border-radius: 8px; font-size: 0.7rem; font-weight: 700;
-    background: rgba(15,23,42,0.84); border: 1px solid rgba(148,163,184,0.28);
-    color: var(--text-0); cursor: pointer; z-index: 31;
-  }
-  .chat-badge {
-    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
-    background: var(--ok); margin-left: 4px; vertical-align: middle;
-  }
-  #chatPanel {
-    position: fixed; bottom: calc(50px + var(--safe-bottom)); left: calc(142px + var(--safe-left));
-    width: min(230px, calc(100vw - 250px)); max-height: 150px;
-    background: rgba(10,16,30,0.9); border: 1px solid rgba(148,163,184,0.26);
-    border-radius: 10px; padding: 6px; display: none; flex-direction: column; gap: 5px; z-index: 32;
-  }
-  #chatPanel.open { display: flex; }
-  #chatMessages { flex: 1; overflow-y: auto; font-size: 0.68rem; display: flex; flex-direction: column; gap: 3px; max-height: 92px; }
-  .chat-form { display: flex; gap: 4px; }
-  .chat-form input { flex: 1; min-width: 0; padding: 4px 6px; font-size: 0.7rem; }
-  .chat-form button { padding: 4px 8px; font-size: 0.7rem; }
-
-  @media (orientation: landscape) and (max-height: 520px) {
-    #joystickZone { width: 92px; height: 92px; bottom: calc(10px + var(--safe-bottom)); }
-    #joystickKnob { width: 34px; height: 34px; left: 29px; top: 29px; }
-    .action-cluster { bottom: calc(106px + var(--safe-bottom)); }
-    #minimapCanvas { width: 72px; height: 72px; }
-  }
-</style>
-</head>
-<body>
-
-<!-- ==================== MAIN MENU (OPENS IMMEDIATELY, NO LOADING SCREEN) ==================== -->
-<div id="menuScreen">
-  <div class="top-bar">
-    <div class="brand-group">
-      <div class="logo">HIHU.IO</div>
-      <div id="syncIndicator" class="sync-pill">
-        <span id="syncText">Menyinkronkan Firebase...</span>
-        <button id="btnRetrySync" class="btn-retry" style="display:none;">Coba Lagi</button>
-      </div>
-    </div>
-    <div class="player-hud">
-      <div class="hud-chip" id="hudProfileBtn" style="cursor:pointer;">
-        <div class="avatar-badge" id="hudAvatar">H</div>
-        <div>
-          <div id="hudUsername" style="font-weight:700;">Guest</div>
-          <div id="hudUid" style="font-size:0.65rem;color:var(--text-2);">UID: -</div>
-        </div>
-      </div>
-      <div class="hud-chip">Lv.<strong id="hudLevel">1</strong> <span id="hudXpLbl" style="color:var(--text-2);font-size:0.7rem;">(0 XP)</span></div>
-      <div class="hud-chip">Rank: <strong id="hudRank">Wood</strong> <span id="hudRpLbl" style="color:var(--accent);font-size:0.7rem;">(0 RP)</span></div>
-      <div class="hud-chip">Coin: <strong id="hudCoin" style="color:#fbbf24;">0</strong></div>
-      <button class="btn" id="btnOpenAccount">Akun</button>
-    </div>
-  </div>
-
-  <div class="menu-grid">
-    <!-- Left Column: Top Rank & Realtime Room Stats -->
-    <div style="display:flex;flex-direction:column;gap:12px;">
-      <div class="card">
-        <div class="card-title">
-          <span>Top Rank</span>
-          <button class="btn" style="padding:2px 7px;font-size:0.68rem;" onclick="openModal('leaderboardModal')">Lengkap</button>
-        </div>
-        <div id="topRankList"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title"><span>Statistik Realtime</span><span id="mpStatusBadge" style="font-size:0.7rem;color:var(--ok);">● Online</span></div>
-        <div class="stats-grid">
-          <div class="stat-box"><div class="lbl">Permanent Public</div><div class="val" id="stPermPub">7</div></div>
-          <div class="stat-box"><div class="lbl">Player Public</div><div class="val" id="stPlayerPub">0</div></div>
-          <div class="stat-box"><div class="lbl">Discoverable Private</div><div class="val" id="stDiscPriv">0</div></div>
-          <div class="stat-box"><div class="lbl">Total Active Public</div><div class="val" id="stTotPub">7</div></div>
-          <div class="stat-box"><div class="lbl">Total Active Private</div><div class="val" id="stTotPriv">0</div></div>
-          <div class="stat-box"><div class="lbl">Total Active Rooms</div><div class="val" id="stTotRooms">7</div></div>
-          <div class="stat-box"><div class="lbl">Active Bots</div><div class="val" id="stBots">0</div></div>
-          <div class="stat-box"><div class="lbl">Online / Active IO</div><div class="val"><span id="stOnline">1</span> / <span id="stActiveIo">0</span></div></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Center Column: Big PLAY Button + Quick Join + Feature Navigation -->
-    <div class="play-center">
-      <div class="card" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px;">
-        <div class="mode-row">
-          <button class="btn mode-btn active" id="modeClassicBtn" onclick="setGameMode('classic')">Classic / Public</button>
-          <button class="btn mode-btn" id="modeRankedBtn" onclick="setGameMode('ranked')">Ranked Arena</button>
-        </div>
-        <button class="btn btn-primary btn-play" id="btnMainPlay" onclick="quickPlay()">PLAY NOW</button>
-        <div style="font-size:0.75rem;color:var(--text-2);" id="selectedRoomHint">Room otomatis terbaik (Maks 50 penghuni / Public Room)</div>
-
-        <div style="display:flex;flex-wrap:wrap;gap:6px;width:100%;justify-content:center;margin-top:4px;">
-          <input id="quickJoinIdInput" class="input" placeholder="Masukkan ID Room (paste)" style="width:170px;" />
-          <input id="quickJoinPassInput" class="input" type="password" placeholder="Password (jika ada)" style="width:130px;" />
-          <button class="btn btn-primary" onclick="joinByIdInput()">Join Room</button>
-        </div>
-      </div>
-
-      <div class="card" style="width:100%;">
-        <div class="card-title">Menu & Fitur</div>
-        <div class="nav-pills">
-          <button class="btn" onclick="openModal('roomsModal')">Public & Private Rooms</button>
-          <button class="btn" onclick="openModal('createRoomModal')">+ Buat Room</button>
-          <button class="btn" onclick="openModal('socialModal')">Friendlist & Add Friend</button>
-          <button class="btn" onclick="openModal('profileModal')">Profile</button>
-          <button class="btn" onclick="openModal('skinsModal')">Skin Shop & My Skin</button>
-          <button class="btn" onclick="openModal('themesMapsModal')">Themes & Maps</button>
-          <button class="btn" onclick="openModal('spinModal')">Lucky Spin</button>
-          <button class="btn" onclick="openModal('leaderboardModal')">Leaderboard</button>
-          <button class="btn" onclick="openModal('settingsModal')">Settings & Language</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Right Column: Top Level -->
-    <div class="card">
-      <div class="card-title">
-        <span>Top Level</span>
-        <button class="btn" style="padding:2px 7px;font-size:0.68rem;" onclick="openModal('leaderboardModal')">Lengkap</button>
-      </div>
-      <div id="topLevelList"></div>
-    </div>
-  </div>
-</div>
-
-<!-- ==================== GAMEPLAY SCREEN ==================== -->
-<div id="gameScreen">
-  <canvas id="gameCanvas"></canvas>
-
-  <button class="g-btn-icon" id="btnExitX" title="Keluar ke Menu" onclick="exitToMenu()">✕</button>
-  <button class="g-btn-icon" id="btnFullscreen" title="Fullscreen" onclick="toggleFullscreen()">⛶</button>
-
-  <div class="g-top-mass" id="topMassHud">
-    <div>Massa: <strong id="hudMass">25</strong></div>
-    <div style="color:var(--text-2);" id="hudSpawnProt"></div>
-  </div>
-
-  <div class="g-top-room" id="topRoomHud">
-    <div style="font-weight:700;" id="hudRoomName">Room</div>
-    <div style="color:var(--text-2);font-size:0.66rem;" id="hudRoomMeta">ID: - | 0/50</div>
-  </div>
-
-  <div id="notifStack"></div>
-  <div class="feed-panel" id="liveEventFeed"></div>
-
-  <button id="chatToggleBtn" onclick="toggleChatPanel()">Chat<span class="chat-badge" id="chatUnreadDot" style="display:none;"></span></button>
-  <div id="chatPanel">
-    <div id="chatMessages"></div>
-    <form class="chat-form" onsubmit="sendChatMessage(event)">
-      <input id="chatInput" class="input" maxlength="140" placeholder="Ketik pesan..." />
-      <button class="btn btn-primary" type="submit">Kirim</button>
-    </form>
-  </div>
-
-  <div id="joystickZone">
-    <div id="joystickKnob"></div>
-  </div>
-
-  <div class="action-cluster">
-    <button class="act-btn" id="btnSplit" onclick="triggerSplit()">SPLIT</button>
-    <button class="act-btn" id="btnEject">EJECT</button>
-  </div>
-
-  <canvas id="minimapCanvas" width="88" height="88"></canvas>
-</div>
-
-<!-- ==================== MODALS ==================== -->
-<!-- Account Modal -->
-<div class="modal-backdrop" id="accountModal">
-  <div class="modal-box" style="max-width:460px;">
-    <div class="modal-head"><h3>Akun & Autentikasi HIHU.IO</h3><button class="btn" onclick="closeModal('accountModal')">✕</button></div>
-    <div id="accountStatusBox" style="font-size:0.8rem;margin-bottom:12px;padding:10px;border-radius:10px;background:rgba(255,255,255,0.04);"></div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-      <button class="btn btn-primary" onclick="loginWithGoogle()">Login Google</button>
-      <button class="btn" onclick="linkGuestToGoogle()">Kaitkan Guest ke Google</button>
-      <button class="btn" onclick="loginGuestAnonymous()">Login Guest</button>
-      <button class="btn" onclick="logoutAccount()">Logout</button>
-    </div>
-    <hr style="border-color:var(--panel-border);margin:12px 0;" />
-    <div style="font-size:0.82rem;font-weight:700;margin-bottom:6px;">Registrasi / Login Email HIHU.IO</div>
-    <div style="display:flex;flex-direction:column;gap:8px;">
-      <input id="authEmail" class="input" type="email" placeholder="Email" />
-      <input id="authPass" class="input" type="password" placeholder="Password (min 6 karakter)" />
-      <div style="display:flex;gap:8px;">
-        <button class="btn btn-primary" onclick="registerEmailAccount()">Daftar Akun</button>
-        <button class="btn" onclick="loginEmailAccount()">Login Email</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Profile Modal -->
-<div class="modal-backdrop" id="profileModal">
-  <div class="modal-box" style="max-width:480px;">
-    <div class="modal-head"><h3>Profil Pemain</h3><button class="btn" onclick="closeModal('profileModal')">✕</button></div>
-    <div style="display:flex;gap:10px;margin-bottom:12px;">
-      <input id="editUsernameInput" class="input" maxlength="20" placeholder="Username baru" style="flex:1;" />
-      <button class="btn btn-primary" onclick="saveUsername()">Simpan Nama</button>
-    </div>
-    <div id="profileDetailsGrid" class="stats-grid"></div>
-  </div>
-</div>
-
-<!-- Rooms Browser & Search Modal -->
-<div class="modal-backdrop" id="roomsModal">
-  <div class="modal-box">
-    <div class="modal-head"><h3>Room Search (Realtime 3 Kategori)</h3><button class="btn" onclick="closeModal('roomsModal')">✕</button></div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-      <input id="roomSearchInput" class="input" placeholder="Cari nama atau ID room..." oninput="renderRoomsModal()" style="flex:1;min-width:180px;" />
-      <button class="btn btn-primary" onclick="closeModal('roomsModal');openModal('createRoomModal')">+ Buat Room</button>
-    </div>
-    <h4 style="font-size:0.84rem;color:var(--accent);margin-bottom:6px;">1. Permanent Public Rooms (Tepat 7)</h4>
-    <div id="permRoomsList" style="margin-bottom:14px;"></div>
-
-    <h4 style="font-size:0.84rem;color:var(--accent);margin-bottom:6px;">2. Player-Created Public Rooms</h4>
-    <div id="playerPubRoomsList" style="margin-bottom:14px;"></div>
-
-    <h4 style="font-size:0.84rem;color:var(--accent);margin-bottom:6px;">3. Discoverable Private Rooms</h4>
-    <div id="discPrivRoomsList"></div>
-  </div>
-</div>
-
-<!-- Create Room Modal -->
-<div class="modal-backdrop" id="createRoomModal">
-  <div class="modal-box" style="max-width:460px;">
-    <div class="modal-head"><h3>Buat Room Baru</h3><button class="btn" onclick="closeModal('createRoomModal')">✕</button></div>
-    <div style="display:flex;flex-direction:column;gap:10px;">
-      <label style="font-size:0.78rem;">Nama Room
-        <input id="newRoomName" class="input" maxlength="28" placeholder="Contoh: Arena Seru HIHU" style="width:100%;margin-top:4px;" />
-      </label>
-      <label style="font-size:0.78rem;">Kategori
-        <select id="newRoomCategory" class="input" style="width:100%;margin-top:4px;" onchange="togglePrivateOptions()">
-          <option value="player_public">Player-Created Public Room (Max 50 gabungan)</option>
-          <option value="private">Private Room (Target 50 bot + pemain)</option>
-        </select>
-      </label>
-      <div id="privateRoomOpts" style="display:none;flex-direction:column;gap:8px;">
-        <label style="font-size:0.78rem;">Password (opsional)
-          <input id="newRoomPass" class="input" type="password" placeholder="Kosongkan jika tanpa password" style="width:100%;margin-top:4px;" />
-        </label>
-        <label style="font-size:0.78rem;display:flex;align-items:center;gap:6px;">
-          <input id="newRoomDiscoverable" type="checkbox" checked /> Izinkan tampil di Discoverable Private Rooms
-        </label>
-      </div>
-      <button class="btn btn-primary" onclick="createNewRoom()">Buat & Masuk Room</button>
-    </div>
-  </div>
-</div>
-
-<!-- Social / Friendlist Modal -->
-<div class="modal-backdrop" id="socialModal">
-  <div class="modal-box" style="max-width:520px;">
-    <div class="modal-head"><h3>Friendlist & Add Friend</h3><button class="btn" onclick="closeModal('socialModal')">✕</button></div>
-    <div style="display:flex;gap:8px;margin-bottom:12px;">
-      <input id="addFriendUidInput" class="input" placeholder="Masukkan UID Firebase asli teman..." style="flex:1;" />
-      <button class="btn btn-primary" onclick="sendFriendRequest()">Kirim Request</button>
-    </div>
-    <h4 style="font-size:0.82rem;color:var(--warn);margin-bottom:6px;">Permintaan Masuk</h4>
-    <div id="incomingRequestsList" style="margin-bottom:12px;"></div>
-    <h4 style="font-size:0.82rem;color:var(--accent);margin-bottom:6px;">Daftar Teman</h4>
-    <div id="friendsListBox"></div>
-  </div>
-</div>
-
-<!-- Skins Modal (34 Skins) -->
-<div class="modal-backdrop" id="skinsModal">
-  <div class="modal-box">
-    <div class="modal-head"><h3>Skin Shop & My Skin (34 Skins)</h3><button class="btn" onclick="closeModal('skinsModal')">✕</button></div>
-    <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
-      <button class="btn" onclick="setSkinFilter('all')">Semua (34)</button>
-      <button class="btn" onclick="setSkinFilter('free')">Gratis (7)</button>
-      <button class="btn" onclick="setSkinFilter('coin')">Coin (18)</button>
-      <button class="btn" onclick="setSkinFilter('rank')">Rank (9)</button>
-      <button class="btn" onclick="setSkinFilter('owned')">My Skin</button>
-    </div>
-    <div id="skinsGrid" class="grid-items"></div>
-  </div>
-</div>
-
-<!-- Themes & Maps Modal -->
-<div class="modal-backdrop" id="themesMapsModal">
-  <div class="modal-box">
-    <div class="modal-head"><h3>Themes & Maps (My Theme / My Map)</h3><button class="btn" onclick="closeModal('themesMapsModal')">✕</button></div>
-    <h4 style="font-size:0.84rem;color:var(--accent);margin-bottom:6px;">3 Tema Menu</h4>
-    <div id="themesGrid" class="grid-items" style="margin-bottom:14px;"></div>
-    <h4 style="font-size:0.84rem;color:var(--accent);margin-bottom:6px;">3 Map Gameplay (Disinkronkan per Room)</h4>
-    <div id="mapsGrid" class="grid-items"></div>
-  </div>
-</div>
-
-<!-- Lucky Spin Modal -->
-<div class="modal-backdrop" id="spinModal">
-  <div class="modal-box" style="max-width:440px;text-align:center;">
-    <div class="modal-head"><h3>Lucky Spin Harian</h3><button class="btn" onclick="closeModal('spinModal')">✕</button></div>
-    <p style="font-size:0.8rem;color:var(--text-2);margin-bottom:12px;">1x kesempatan per hari (reset waktu server). Hadiah langsung masuk Coin atau Inventory (Skin/Theme/Map permanen atau trial).</p>
-    <div id="spinWheelDisplay" style="font-size:1.1rem;font-weight:800;padding:18px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid var(--accent);margin-bottom:12px;">Siap Diputar</div>
-    <button class="btn btn-primary" id="btnDoSpin" onclick="runLuckySpin()">Putar Lucky Spin</button>
-    <div id="spinCooldownText" style="font-size:0.75rem;color:var(--text-2);margin-top:8px;"></div>
-  </div>
-</div>
-
-<!-- Full Leaderboard Modal -->
-<div class="modal-backdrop" id="leaderboardModal">
-  <div class="modal-box">
-    <div class="modal-head"><h3>Leaderboard Lengkap (Rank & Level)</h3><button class="btn" onclick="closeModal('leaderboardModal')">✕</button></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;">
-      <div>
-        <h4 style="font-size:0.84rem;color:var(--accent);margin-bottom:6px;">Rank (Urutan Rank Points)</h4>
-        <div id="fullRankLb"></div>
-      </div>
-      <div>
-        <h4 style="font-size:0.84rem;color:var(--accent);margin-bottom:6px;">Level (Urutan Level & XP)</h4>
-        <div id="fullLevelLb"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Settings & Language Modal -->
-<div class="modal-backdrop" id="settingsModal">
-  <div class="modal-box" style="max-width:420px;">
-    <div class="modal-head"><h3>Settings & Language</h3><button class="btn" onclick="closeModal('settingsModal')">✕</button></div>
-    <div style="display:flex;flex-direction:column;gap:10px;font-size:0.82rem;">
-      <label>Bahasa / Language
-        <select id="langSelect" class="input" style="width:100%;margin-top:4px;" onchange="applyLanguage(this.value)">
-          <option value="id">Bahasa Indonesia</option>
-          <option value="en">English</option>
-        </select>
-      </label>
-      <label style="display:flex;align-items:center;gap:8px;">
-        <input type="checkbox" id="optParticles" checked onchange="saveSettingsPref()" /> Efek Partikel & Aura Rank
-      </label>
-      <label style="display:flex;align-items:center;gap:8px;">
-        <input type="checkbox" id="optMinimap" checked onchange="saveSettingsPref()" /> Tampilkan Minimap
-      </label>
-    </div>
-  </div>
-</div>
-
-<script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
-  getAuth, onAuthStateChanged, signInAnonymously, signInWithPopup,
-  GoogleAuthProvider, linkWithPopup, createUserWithEmailAndPassword,
-  signInWithEmailAndPassword, signOut
+  getAuth, signInAnonymously, GoogleAuthProvider, signInWithPopup,
+  createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  linkWithPopup, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
-  getDatabase, ref, set, get, update, push, remove, onValue,
-  serverTimestamp, onDisconnect, runTransaction
+  getDatabase, ref, set, update, onValue, push, remove, get,
+  serverTimestamp, onDisconnect
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
 
-// ==================== 2. FIREBASE CONFIGURATION ====================
 const firebaseConfig = {
-  apiKey: "AIzaSyByzPJWFWFCdvKiZhA3jnD8PwZAcIdbiQw",
+  apiKey: "AIzaSyByzPJWFWFCdvKiZhA3jnD8PwZAcIdbiQ",
   authDomain: "ioio-d7e78.firebaseapp.com",
   databaseURL: "https://ioio-d7e78-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "ioio-d7e78",
@@ -627,1675 +24,1149 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
+const functions = getFunctions(app, "asia-southeast1");
 
-// ==================== CONSTANTS & CATALOGS ====================
-const RANKS = ["Wood", "Stone", "Bronze", "Silver", "Gold", "Platinum", "Diamond"];
-const RANK_THRESHOLDS = { Wood: 0, Stone: 250, Bronze: 600, Silver: 1100, Gold: 1800, Platinum: 2700, Diamond: 4000 };
-const RANK_AURA_COLORS = {
-  Wood: "#a16207", Stone: "#94a3b8", Bronze: "#d97706",
-  Silver: "#e2e8f0", Gold: "#facc15", Platinum: "#67e8f9", Diamond: "#c084fc"
-};
-
-const PERMANENT_ROOM_DEFS = [
-  { id: "perm_room_01", baseName: "Nexus Alpha" },
-  { id: "perm_room_02", baseName: "Vortex Beta" },
-  { id: "perm_room_03", baseName: "Orbit Gamma" },
-  { id: "perm_room_04", baseName: "Pulse Delta" },
-  { id: "perm_room_05", baseName: "Nova Epsilon" },
-  { id: "perm_room_06", baseName: "Zenith Zeta" },
-  { id: "perm_room_07", baseName: "Apex Omega" }
+// 34 Skin: 7 Gratis, 18 Coin, 9 Rank
+const SKINS_CATALOG = [
+  ...Array.from({ length: 7 }, (_, i) => ({
+    id: `skin_free_${i + 1}`, name: `Starter #${i + 1}`, type: "free", cost: 0, rankReq: null,
+    color: ["#38bdf8", "#22c55e", "#f97316", "#eab308", "#ec4899", "#06b6d4", "#a3e635"][i]
+  })),
+  ...Array.from({ length: 18 }, (_, i) => ({
+    id: `skin_coin_${i + 1}`, name: `Neon Core #${i + 1}`, type: "coin", cost: 100 + i * 25, rankReq: null,
+    color: `hsl(${(i * 29) % 360}, 85%, 56%)`
+  })),
+  ...[
+    { id: "skin_rank_wood", name: "Wood Bark", rankReq: "Wood", color: "#b45309" },
+    { id: "skin_rank_stone", name: "Granite Shell", rankReq: "Stone", color: "#94a3b8" },
+    { id: "skin_rank_bronze", name: "Bronze Forge", rankReq: "Bronze", color: "#c2410c" },
+    { id: "skin_rank_silver", name: "Silver Frost", rankReq: "Silver", color: "#e2e8f0" },
+    { id: "skin_rank_gold", name: "Solar Gold", rankReq: "Gold", color: "#eab308" },
+    { id: "skin_rank_plat", name: "Platinum Pulse", rankReq: "Platinum", color: "#22d3ee" },
+    { id: "skin_rank_dia_1", name: "Diamond Prism", rankReq: "Diamond", color: "#c084fc" },
+    { id: "skin_rank_dia_2", name: "Diamond Nova", rankReq: "Diamond", color: "#e879f9" },
+    { id: "skin_rank_dia_3", name: "Diamond Sovereign", rankReq: "Diamond", color: "#818cf8" }
+  ].map(s => ({ ...s, type: "rank", cost: 0 }))
 ];
 
-const ROOM_NAME_ROTATION_POOL = [
-  "Sky Arena", "Neon Clash", "Core Sector", "Pulse Zone", "Starlight Ring",
-  "Titan Basin", "Hyper Grid", "Drift Meadow", "Prism Field", "Solaris Hub",
-  "Echo Valley", "Quantum Pit", "cobalt Ring", "Breeze Bay", "Magma Vault"
+const THEMES_CATALOG = [
+  { id: "theme_default", name: "Midnight Ocean", cssClass: "theme-default", cost: 0 },
+  { id: "theme_neon", name: "Cyber Crimson", cssClass: "theme-neon", cost: 200 },
+  { id: "theme_emerald", name: "Emerald Sanctuary", cssClass: "theme-emerald", cost: 200 }
 ];
 
-const BOT_NAME_BANKS = {
-  id: ["Rizky", "Dimas", "Fajar", "Reza", "Bagas", "Andi", "Budi", "Raka", "Arif", "Putra", "Nanda", "Aldi", "Cahya", "Agung"],
-  intl: ["Alex", "Daniel", "Michael", "Kevin", "David", "Lucas", "Oliver", "Ethan", "Ryan", "Adrian", "Gabriel", "Noah"],
-  eu: ["Matteo", "Lorenzo", "Giovanni", "Aleksander", "Viktor", "Nikolai", "Pierre", "Antoine", "Sebastian", "Emil", "Leon", "Henrik"],
-  asia: ["Haruto", "Ren", "Yuki", "Kenji", "Akira", "Minho", "Jiho", "Hyun", "Wei", "Chen", "Jun", "Arjun"],
-  gaming: ["ShadowX", "DarkWolf", "Ghost", "Zero", "Phantom", "NightFox", "SkyRider", "RedDragon", "BlueFire", "XLegend", "NoMercy"],
-  funny: ["MakanDulu", "TukangBakso", "BocilPro", "NasiPadang", "AyamGeprek", "CilokMaster", "SultanKentang", "RajaTidur", "KucingOren", "JanganDimakan", "AkuLapar", "CumaLewat", "SiPalingJago", "KentangRebus", "BangJago", "Wkwkwk", "MieAyam", "EsTehManis"],
-  combo: ["Rizky_07", "Alex99", "Ghost_21", "RakaX", "KevinPro", "NasiGoreng88", "Haruto_9", "DarkFajar", "SiBocilXD"]
-};
-
-// 34 Skins: 7 free, 18 coin, 9 rank
-const SKINS = (() => {
-  const list = [];
-  const palette = ["#38bdf8","#f43f5e","#22c55e","#eab308","#a855f7","#ec4899","#14b8a6","#f97316","#6366f1","#84cc16"];
-  for (let i = 1; i <= 7; i++) {
-    list.push({ id: `skin_free_${i}`, name: `Starter #${i}`, type: "free", cost: 0, rankReq: null, color: palette[i % palette.length] });
-  }
-  for (let i = 1; i <= 18; i++) {
-    list.push({ id: `skin_coin_${i}`, name: `Cyber Cell #${i}`, type: "coin", cost: 150 + i * 35, rankReq: null, color: palette[(i + 2) % palette.length] });
-  }
-  const rankPool = ["Wood","Stone","Bronze","Silver","Gold","Platinum","Diamond","Gold","Platinum"];
-  for (let i = 1; i <= 9; i++) {
-    const req = rankPool[i - 1];
-    list.push({ id: `skin_rank_${i}`, name: `${req} Crest #${i}`, type: "rank", cost: 0, rankReq: req, color: RANK_AURA_COLORS[req] });
-  }
-  return list;
-})();
-
-const THEMES = [
-  { id: "theme_ocean", name: "Deep Ocean", dataTheme: "ocean" },
-  { id: "theme_ember", name: "Crimson Ember", dataTheme: "ember" },
-  { id: "theme_emerald", name: "Emerald Forest", dataTheme: "emerald" }
+const MAPS_CATALOG = [
+  { id: "map_classic_grid", name: "Classic Grid", bg: "#0d152a", grid: "#1e293b", cost: 0 },
+  { id: "map_nebula_arena", name: "Nebula Void", bg: "#120826", grid: "#31105f", cost: 250 },
+  { id: "map_solar_sand", name: "Solar Dunes", bg: "#1e1608", grid: "#422e0c", cost: 250 }
 ];
 
-const MAPS = [
-  { id: "map_grid", name: "Classic Grid Arena", bg: "#091120", grid: "rgba(148,163,184,0.12)" },
-  { id: "map_nebula", name: "Nebula Void", bg: "#12091f", grid: "rgba(192,132,252,0.13)" },
-  { id: "map_sand", name: "Solar Dunes", bg: "#1c1509", grid: "rgba(251,191,36,0.12)" }
-];
+const RANK_ORDER = ["Wood", "Stone", "Bronze", "Silver", "Gold", "Platinum", "Diamond"];
 
-// ==================== APPLICATION STATE ====================
 const state = {
   user: null,
   profile: {
-    username: "Guest",
-    level: 1,
-    xp: 0,
-    rank: "Wood",
-    rankPoints: 0,
-    coins: 250,
-    matches: 0,
-    wins: 0,
-    bestMass: 25,
-    activeSkin: "skin_free_1",
-    activeTheme: "theme_ocean",
-    activeMap: "map_grid",
-    inventory: { skins: { skin_free_1: true }, themes: { theme_ocean: true }, maps: { map_grid: true }, trials: {} },
-    friends: {},
-    friendRequests: {},
-    lastSpinDay: "",
-    settings: { lang: "id", particles: true, minimap: true }
+    uid: "", username: "Tamu", level: 1, xp: 0, rank: "Wood", rankPoints: 0, coins: 100,
+    stats: { matches: 0, wins: 0, bestMass: 0 }
   },
-  serverTimeOffset: 0,
+  inventory: { skins: {}, themes: {}, maps: {} },
+  equipped: { skin: "skin_free_1", theme: "theme_default", map: "map_classic_grid" },
+  settings: { lang: "id", particles: true, sound: true },
   rooms: {},
-  playersGlobal: {},
-  botsGlobal: {},
-  selectedMode: "classic",
+  presence: {},
   currentRoomId: null,
-  currentSessionId: null,
   inGame: false,
-  skinFilter: "all",
+  heartbeatTimer: null,
+  gameLoopId: null,
+  // Gameplay state
+  joyDir: { x: 0, y: 0, active: false },
+  ejectHeld: false,
+  lastEjectAt: 0,
+  spawnProtectedUntil: 0,
+  cells: [], // { id, x, y, vx, vy, mass, splitAt, mergeReadyAt }
+  foods: [], // { id, x, y, mass, color }
+  traps: [], // { x, y, r }
+  anomalies: {},
+  remoteEntities: {},
+  camera: { x: 0, y: 0, zoom: 1 },
+  lastChatSentAt: 0,
   chatOpen: false,
-  seenEventIds: new Set(),
-  lastChatCount: 0
+  unreadChat: 0
 };
 
-// ==================== LOCAL CACHE PREFERENCES ====================
-try {
-  const cachedPref = JSON.parse(localStorage.getItem("hihu_prefs_cache") || "null");
-  if (cachedPref?.activeTheme) document.documentElement.setAttribute("data-theme", cachedPref.activeTheme.replace("theme_", ""));
-} catch (_) {}
+const $ = (id) => document.getElementById(id);
 
-// ==================== TIME & RANK HELPERS ====================
-function nowServer() {
-  return Date.now() + state.serverTimeOffset;
+function setSyncBadge(text, showRetry = false) {
+  $("sync-indicator").textContent = text;
+  $("btn-retry-sync").classList.toggle("hidden", !showRetry);
 }
 
-function xpNeededForLevel(lvl) {
-  return Math.floor(120 * Math.pow(1.18, Math.max(0, lvl - 1)));
-}
-
-function computeRankFromPoints(rp, isBot = false) {
-  let chosen = "Wood";
-  for (const r of RANKS) {
-    if (isBot && r === "Diamond") continue;
-    if ((rp || 0) >= RANK_THRESHOLDS[r]) chosen = r;
+function showToast(msg) {
+  const stack = $("toast-stack");
+  if (!stack) return;
+  // Gabungkan pesan identik yang baru muncul
+  const existing = [...stack.children].find(el => el.dataset.msg === msg);
+  if (existing) {
+    const cnt = Number(existing.dataset.cnt || 1) + 1;
+    existing.dataset.cnt = String(cnt);
+    existing.textContent = `${msg} (x${cnt})`;
+    return;
   }
-  return chosen;
+  if (stack.children.length >= 4) stack.firstElementChild.remove();
+  const el = document.createElement("div");
+  el.className = "toast-item";
+  el.dataset.msg = msg;
+  el.dataset.cnt = "1";
+  el.textContent = msg;
+  stack.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
 }
 
-function getDailyBotWave() {
-  const dayIndex = Math.floor(nowServer() / 86400000);
-  const cycleDay = ((dayIndex % 3) + 3) % 3; // 0: Wave A, 1: Wave B, 2: Wave C
-  const cycleNum = Math.floor(dayIndex / 3);
-  const flat = Object.values(BOT_NAME_BANKS).flat();
-  const pickWave = (waveSeed) => {
-    const out = [];
-    for (let i = 0; i < flat.length; i++) {
-      const idx = (i * 7 + waveSeed * 13 + cycleNum * 5) % flat.length;
-      if (!out.includes(flat[idx])) out.push(flat[idx]);
+function hasItem(category, id) {
+  if (id.startsWith("skin_free_") || id === "theme_default" || id === "map_classic_grid") return true;
+  const entry = state.inventory?.[category]?.[id];
+  if (!entry) return false;
+  if (entry.owned) return true;
+  if (entry.expiresAt && Date.now() < entry.expiresAt) return true;
+  return false;
+}
+
+// --- AUTH & USER DATA SYNC ---
+async function initAuthAndData() {
+  setSyncBadge("Sinkronisasi...");
+  $("btn-retry-sync").classList.add("hidden");
+  onAuthStateChanged(auth, async (user) => {
+    try {
+      if (!user) {
+        await signInAnonymously(auth);
+        return;
+      }
+      state.user = user;
+      const uid = user.uid;
+      const userRef = ref(db, `users/${uid}`);
+      const snap = await get(userRef);
+
+      if (!snap.exists()) {
+        await set(userRef, {
+          profile: {
+            uid,
+            username: `Player_${uid.slice(0, 5)}`,
+            level: 1,
+            xp: 0,
+            rank: "Wood",
+            rankPoints: 0,
+            coins: 100,
+            stats: { matches: 0, wins: 0, bestMass: 0 }
+          },
+          inventory: {
+            skins: { skin_free_1: { owned: true } },
+            themes: { theme_default: { owned: true } },
+            maps: { map_classic_grid: { owned: true } }
+          },
+          equipped: { skin: "skin_free_1", theme: "theme_default", map: "map_classic_grid" },
+          settings: { lang: "id", particles: true, sound: true }
+        });
+      }
+
+      onValue(userRef, (s) => {
+        const val = s.val() || {};
+        state.profile = { ...state.profile, ...(val.profile || {}), uid };
+        state.inventory = val.inventory || { skins: {}, themes: {}, maps: {} };
+        state.equipped = { ...state.equipped, ...(val.equipped || {}) };
+        state.settings = { ...state.settings, ...(val.settings || {}) };
+        applyThemeClass();
+        renderHeaderAndCatalogs();
+      });
+
+      const presRef = ref(db, `presence/${uid}`);
+      await set(presRef, { online: true, lastSeen: serverTimestamp(), uid });
+      onDisconnect(presRef).set({ online: false, lastSeen: serverTimestamp(), uid });
+
+      setSyncBadge("Online");
+    } catch (err) {
+      setSyncBadge("Gagal Sync", true);
+      console.error(err);
     }
-    return out;
-  };
-  return { dayIndex, cycleDay, cycleNum, names: pickWave(cycleDay) };
+  });
 }
 
-function getHourlyRotatedRoomId() {
-  const hourIndex = Math.floor(nowServer() / 3600000);
-  return PERMANENT_ROOM_DEFS[((hourIndex % 7) + 7) % 7].id;
+function applyThemeClass() {
+  const themeObj = THEMES_CATALOG.find(t => t.id === state.equipped.theme) || THEMES_CATALOG[0];
+  document.body.className = themeObj.cssClass;
 }
 
-function getRotatedRoomName(roomId, fallbackName) {
-  const blockIndex = Math.floor(nowServer() / 7200000); // every 2h name rotation
-  const hash = roomId.split("").reduce((a, c) => a + c.charCodeAt(0), 0);
-  const candidate = ROOM_NAME_ROTATION_POOL[(blockIndex + hash) % ROOM_NAME_ROTATION_POOL.length];
-  return candidate || fallbackName;
+function renderHeaderAndCatalogs() {
+  const p = state.profile;
+  $("hud-avatar").textContent = (p.username || "P").slice(0, 1).toUpperCase();
+  $("hud-username").textContent = p.username || "Player";
+  $("hud-level").textContent = `Lv.${p.level || 1}`;
+  $("hud-rank").textContent = p.rank || "Wood";
+  $("hud-rank").className = `rank-${p.rank || "Wood"}`;
+  $("hud-coins").textContent = `${p.coins || 0} Coin`;
+  $("active-skin-label").textContent = `Skin Aktif: ${state.equipped.skin}`;
+
+  renderSkins();
+  renderThemesAndMaps();
+  renderFriendlist();
 }
 
-// ==================== FIREBASE AUTH & SYNC ====================
-function setSyncBanner(text, isError = false) {
-  const el = document.getElementById("syncIndicator");
-  const txt = document.getElementById("syncText");
-  const retry = document.getElementById("btnRetrySync");
-  txt.textContent = text;
-  el.classList.toggle("error", isError);
-  retry.style.display = isError ? "inline-block" : "none";
-}
-
-document.getElementById("btnRetrySync").addEventListener("click", () => {
-  setSyncBanner("Menghubungkan ulang ke Firebase...", false);
-  if (state.user) attachUserListeners(state.user.uid);
-  else signInAnonymously(auth).catch(err => setSyncBanner("Error Auth: " + err.message, true));
-});
-
-onValue(ref(db, ".info/serverTimeOffset"), (snap) => {
-  if (typeof snap.val() === "number") state.serverTimeOffset = snap.val();
-});
-
-onAuthStateChanged(auth, async (user) => {
-  try {
-    if (!user) {
-      setSyncBanner("Masuk sebagai Guest...", false);
-      await signInAnonymously(auth);
-      return;
-    }
-    state.user = user;
-    setSyncBanner("Terhubung (Realtime)", false);
-    await ensureUserProfile(user);
-    attachUserListeners(user.uid);
-    ensureSeededWorld();
-  } catch (err) {
-    setSyncBanner("Sync error: " + err.message, true);
-  }
-});
-
-async function ensureUserProfile(user) {
-  const userRef = ref(db, `users/${user.uid}`);
-  const snap = await get(userRef);
-  if (!snap.exists()) {
-    const defaultProfile = {
-      username: user.displayName || `Player_${user.uid.slice(0, 5)}`,
-      level: 1,
-      xp: 0,
-      rank: "Wood",
-      rankPoints: 0,
-      coins: 250,
-      matches: 0,
-      wins: 0,
-      bestMass: 25,
-      activeSkin: "skin_free_1",
-      activeTheme: "theme_ocean",
-      activeMap: "map_grid",
-      inventory: {
-        skins: { skin_free_1: true },
-        themes: { theme_ocean: true },
-        maps: { map_grid: true },
-        trials: {}
-      },
-      friends: {},
-      friendRequests: {},
-      lastSpinDay: "",
-      settings: { lang: "id", particles: true, minimap: true },
-      updatedAt: serverTimestamp()
-    };
-    await set(userRef, defaultProfile);
-  }
-}
-
-function attachUserListeners(uid) {
-  const userRef = ref(db, `users/${uid}`);
-  const presRef = ref(db, `presence/${uid}`);
-  set(presRef, { online: true, lastSeen: serverTimestamp() });
-  onDisconnect(presRef).set({ online: false, lastSeen: serverTimestamp() });
-
-  onValue(userRef, (snap) => {
-    const val = snap.val();
-    if (!val) return;
-    state.profile = {
-      ...state.profile,
-      ...val,
-      inventory: {
-        skins: { skin_free_1: true, ...(val.inventory?.skins || {}) },
-        themes: { theme_ocean: true, ...(val.inventory?.themes || {}) },
-        maps: { map_grid: true, ...(val.inventory?.maps || {}) },
-        trials: val.inventory?.trials || {}
-      },
-      settings: { lang: "id", particles: true, minimap: true, ...(val.settings || {}) }
-    };
-    applyTheme(state.profile.activeTheme || "theme_ocean");
-    applyLanguage(state.profile.settings.lang || "id", false);
-    renderMenuHud();
-    renderSocialModal();
-    renderSkinsModal();
-    renderThemesMapsModal();
-  }, (err) => setSyncBanner("Gagal membaca profil: " + err.message, true));
-
+// --- REALTIME ROOMS, STATS & LEADERBOARDS ---
+function bindRealtimeWorldListeners() {
   onValue(ref(db, "rooms"), (snap) => {
     state.rooms = snap.val() || {};
-    renderRealtimeStats();
-    renderRoomsModal();
-    updateActiveRoomHud();
-  });
+    renderRoomsAndStats();
+  }, () => setSyncBadge("Error Rooms", true));
 
-  onValue(ref(db, "publicDirectory/players"), (snap) => {
-    state.playersGlobal = snap.val() || {};
-    renderLeaderboards();
-    renderRealtimeStats();
-  });
-
-  onValue(ref(db, "publicDirectory/bots"), (snap) => {
-    state.botsGlobal = snap.val() || {};
-    renderLeaderboards();
-    renderRealtimeStats();
+  onValue(ref(db, "presence"), (snap) => {
+    state.presence = snap.val() || {};
+    renderStatsOnly();
   });
 }
 
-// ==================== WORLD INITIALIZATION & MAINTENANCE ====================
-async function ensureSeededWorld() {
-  const rotatingId = getHourlyRotatedRoomId();
-  const wave = getDailyBotWave();
+function getCategorizedRooms() {
+  const all = Object.entries(state.rooms || {}).map(([id, r]) => ({
+    id,
+    meta: r?.meta || {},
+    players: r?.players || {},
+    bots: r?.bots || {},
+    anomalies: r?.anomalies || {}
+  }));
 
-  for (let i = 0; i < PERMANENT_ROOM_DEFS.length; i++) {
-    const def = PERMANENT_ROOM_DEFS[i];
-    const isRotating = def.id === rotatingId;
-    const rRef = ref(db, `rooms/${def.id}`);
-    const snap = await get(rRef);
-    const existing = snap.val();
-    const rotName = getRotatedRoomName(def.id, def.baseName);
+  const permanent = all.filter(r => r.meta.category === "permanent_public");
+  const playerPublic = all.filter(r => r.meta.category === "player_public" && r.meta.status !== "closed");
+  const discoverablePrivate = all.filter(r =>
+    r.meta.category === "private" &&
+    r.meta.status !== "closed" &&
+    r.meta.discoverable === true
+  );
+  const allPrivate = all.filter(r => r.meta.category === "private" && r.meta.status !== "closed");
 
-    const nextPayload = {
-      id: def.id,
-      category: "permanent_public",
-      name: rotName,
-      hostName: "HIHU System",
-      hostUid: "system",
-      capacity: 50,
-      discoverable: true,
-      hasPassword: false,
-      status: isRotating ? "rotating" : "active",
-      mapId: existing?.mapId || MAPS[i % MAPS.length].id,
-      updatedAt: serverTimestamp()
+  return { permanent, playerPublic, discoverablePrivate, allPrivate, all };
+}
+
+function renderStatsOnly() {
+  const { permanent, playerPublic, discoverablePrivate, allPrivate, all } = getCategorizedRooms();
+  const onlinePlayers = Object.values(state.presence || {}).filter(x => x && x.online).length;
+
+  let activeBots = 0;
+  let totalOccupants = 0;
+  for (const r of all) {
+    const bCnt = Object.values(r.bots || {}).filter(b => b && b.alive !== false).length;
+    const pCnt = r.meta.playerCount || Object.keys(r.players || {}).length;
+    activeBots += bCnt;
+    totalOccupants += (pCnt + bCnt);
+  }
+
+  $("stat-perm-rooms").textContent = "7";
+  $("stat-player-public").textContent = String(playerPublic.length);
+  $("stat-disc-private").textContent = String(discoverablePrivate.length);
+  $("stat-total-public").textContent = String(7 + playerPublic.length);
+  $("stat-total-private").textContent = String(allPrivate.length);
+  $("stat-total-rooms").textContent = String(7 + playerPublic.length + allPrivate.length);
+  $("stat-active-bots").textContent = String(activeBots);
+  $("stat-online-players").textContent = String(onlinePlayers);
+  $("stat-total-io").textContent = String(totalOccupants);
+  $("stat-mp-status").textContent = onlinePlayers > 0 ? "Online" : "Offline";
+}
+
+function renderRoomsAndStats() {
+  renderStatsOnly();
+  renderLeaderboards();
+
+  const q = ($("room-search-input").value || "").trim().toLowerCase();
+  const matchesFilter = (r) => {
+    if (!q) return true;
+    const name = String(r.meta.name || "").toLowerCase();
+    return name.includes(q) || r.id.toLowerCase().includes(q);
+  };
+
+  const { permanent, playerPublic, discoverablePrivate } = getCategorizedRooms();
+
+  const renderCard = (r, showHost = false) => {
+    const pop = r.meta.occupantCount ?? (Object.keys(r.players || {}).length + Object.values(r.bots || {}).filter(b => b && b.alive !== false).length);
+    const maxCap = r.meta.category === "private" ? "50 Bot+" : "50";
+    const statusLabel = r.meta.status || "open";
+    const lockLabel = r.meta.hasPassword ? " • 🔒 Pass" : "";
+    const hostLabel = showHost ? ` • Host: ${r.meta.hostName || "System"}` : "";
+
+    const div = document.createElement("div");
+    div.className = "room-card";
+    div.innerHTML = `
+      <div>
+        <strong>${r.meta.name || r.id}</strong> <span style="color:var(--muted)">(${r.id})</span><br/>
+        <span style="font-size:0.76rem;color:var(--muted)">Penghuni: ${pop}/${maxCap} • Status: ${statusLabel}${lockLabel}${hostLabel}</span>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-mini" data-copy-id="${r.id}" type="button">Salin ID</button>
+        <button class="btn-mini primary" data-join-id="${r.id}" ${statusLabel === "rotating" ? "disabled" : ""} type="button">Join</button>
+      </div>
+    `;
+    return div;
+  };
+
+  $("list-permanent-rooms").innerHTML = "";
+  permanent.filter(matchesFilter).forEach(r => $("list-permanent-rooms").appendChild(renderCard(r, false)));
+
+  $("list-player-public-rooms").innerHTML = "";
+  playerPublic.filter(matchesFilter).forEach(r => $("list-player-public-rooms").appendChild(renderCard(r, true)));
+
+  $("list-discoverable-private-rooms").innerHTML = "";
+  discoverablePrivate.filter(matchesFilter).forEach(r => $("list-discoverable-private-rooms").appendChild(renderCard(r, true)));
+
+  document.querySelectorAll("[data-copy-id]").forEach(btn => {
+    btn.onclick = () => {
+      navigator.clipboard?.writeText(btn.dataset.copyId);
+      $("room-feedback").textContent = `ID disalin: ${btn.dataset.copyId}`;
     };
+  });
 
-    if (!existing) {
-      await set(rRef, nextPayload);
-    } else {
-      await update(rRef, {
-        category: "permanent_public",
-        name: rotName,
-        capacity: 50,
-        discoverable: true,
-        status: isRotating ? "rotating" : "active",
-        updatedAt: serverTimestamp()
-      });
-    }
-
-    // Maintain bots in permanent public room (max 50 combined with real players)
-    const sessionsSnap = await get(ref(db, `roomSessions/${def.id}`));
-    const sessions = sessionsSnap.val() || {};
-    const now = nowServer();
-    const activePlayers = Object.values(sessions).filter(s => !s.isBot && (now - (s.lastHeartbeat || 0) < 25000));
-    const activeBots = Object.entries(sessions).filter(([_, s]) => s.isBot && (now - (s.lastHeartbeat || 0) < 25000));
-
-    if (isRotating) {
-      // Remove bots in rotating room so it resets cleanly
-      for (const [sid] of activeBots) {
-        await remove(ref(db, `roomSessions/${def.id}/${sid}`));
-      }
-      continue;
-    }
-
-    const desiredTotal = Math.min(50, Math.max(12, 22 - activePlayers.length));
-    const targetBots = Math.max(0, desiredTotal - activePlayers.length);
-
-    if (activeBots.length > targetBots) {
-      const excess = activeBots.slice(targetBots);
-      for (const [sid] of excess) {
-        await remove(ref(db, `roomSessions/${def.id}/${sid}`));
-      }
-    } else if (activeBots.length < targetBots) {
-      const needed = targetBots - activeBots.length;
-      for (let b = 0; b < needed; b++) {
-        const nameIdx = (i * 11 + b + wave.cycleDay * 7) % wave.names.length;
-        const botName = wave.names[nameIdx];
-        const botId = `bot_${def.id}_${b}`;
-        const botLevel = Math.min(60, 1 + ((i * 7 + b * 5 + wave.cycleNum * 3) % 60));
-        const botRankIdx = Math.min(RANKS.length - 2, (i + b) % (RANKS.length - 1)); // Max Platinum (never Diamond)
-        const botRank = RANKS[botRankIdx];
-        const botRp = RANK_THRESHOLDS[botRank] + ((b * 37) % 120);
-        const botSkin = SKINS[(i + b) % SKINS.length].id;
-
-        await set(ref(db, `roomSessions/${def.id}/${botId}`), {
-          id: botId,
-          uid: botId,
-          name: botName,
-          isBot: true,
-          behavior: b % 3 === 0 ? "aggressive" : (b % 3 === 1 ? "normal" : "passive"),
-          x: 400 + ((b * 230) % 2200),
-          y: 400 + ((b * 310) % 2200),
-          vx: 0, vy: 0,
-          mass: 24 + (b % 4) * 8,
-          skin: botSkin,
-          level: botLevel,
-          rank: botRank,
-          rankPoints: botRp,
-          spawnProtUntil: now + 3000,
-          lastHeartbeat: now
-        });
-
-        await set(ref(db, `publicDirectory/bots/${botId}`), {
-          id: botId,
-          name: botName,
-          level: botLevel,
-          xp: botLevel * 100,
-          rank: botRank,
-          rankPoints: botRp,
-          skin: botSkin,
-          roomId: def.id,
-          updatedAt: now
-        });
-      }
-    }
-  }
-}
-
-setInterval(() => {
-  if (state.user) ensureSeededWorld().catch(() => {});
-}, 20000);
-
-// ==================== UI RENDERING ====================
-function applyTheme(themeId) {
-  const found = THEMES.find(t => t.id === themeId) || THEMES[0];
-  document.documentElement.setAttribute("data-theme", found.dataTheme);
-  try {
-    localStorage.setItem("hihu_prefs_cache", JSON.stringify({ activeTheme: found.id }));
-  } catch (_) {}
-}
-
-function applyLanguage(lang, persist = true) {
-  const sel = document.getElementById("langSelect");
-  if (sel) sel.value = lang;
-  document.getElementById("btnMainPlay").textContent = lang === "en" ? "PLAY NOW" : "MAIN SEKARANG";
-  if (persist && state.user) {
-    update(ref(db, `users/${state.user.uid}/settings`), { lang });
-  }
-}
-
-function renderMenuHud() {
-  const p = state.profile;
-  const uid = state.user?.uid || "-";
-  document.getElementById("hudAvatar").textContent = (p.username || "G")[0].toUpperCase();
-  document.getElementById("hudUsername").textContent = p.username || "Guest";
-  document.getElementById("hudUid").textContent = `UID: ${uid.slice(0, 10)}...`;
-  document.getElementById("hudLevel").textContent = p.level || 1;
-  document.getElementById("hudXpLbl").textContent = `(${p.xp || 0}/${xpNeededForLevel(p.level || 1)} XP)`;
-  document.getElementById("hudRank").textContent = p.rank || "Wood";
-  document.getElementById("hudRpLbl").textContent = `(${p.rankPoints || 0} RP)`;
-  document.getElementById("hudCoin").textContent = p.coins ?? 0;
-
-  if (state.user) {
-    set(ref(db, `publicDirectory/players/${state.user.uid}`), {
-      uid: state.user.uid,
-      name: p.username || "Guest",
-      level: p.level || 1,
-      xp: p.xp || 0,
-      rank: p.rank || "Wood",
-      rankPoints: p.rankPoints || 0,
-      skin: p.activeSkin || "skin_free_1",
-      updatedAt: nowServer()
-    }).catch(() => {});
-  }
-
-  document.getElementById("profileDetailsGrid").innerHTML = `
-    <div class="stat-box"><div class="lbl">Username</div><div class="val">${escapeHtml(p.username)}</div></div>
-    <div class="stat-box"><div class="lbl">UID Firebase</div><div class="val" style="font-size:0.72rem;word-break:break-all;">${escapeHtml(uid)}</div></div>
-    <div class="stat-box"><div class="lbl">Level / XP</div><div class="val">Lv.${p.level} (${p.xp} XP)</div></div>
-    <div class="stat-box"><div class="lbl">Rank / RP</div><div class="val">${p.rank} (${p.rankPoints} RP)</div></div>
-    <div class="stat-box"><div class="lbl">Total Match</div><div class="val">${p.matches || 0}</div></div>
-    <div class="stat-box"><div class="lbl">Total Wins</div><div class="val">${p.wins || 0}</div></div>
-    <div class="stat-box"><div class="lbl">Best Mass</div><div class="val">${Math.floor(p.bestMass || 25)}</div></div>
-    <div class="stat-box"><div class="lbl">Coin & Skin</div><div class="val">${p.coins} • ${escapeHtml(p.activeSkin)}</div></div>
-  `;
-
-  document.getElementById("accountStatusBox").innerHTML = `
-    <div><strong>Status:</strong> ${state.user?.isAnonymous ? "Guest (Anonymous)" : "Terautentikasi"}</div>
-    <div><strong>UID Asli:</strong> <code>${escapeHtml(uid)}</code></div>
-    <div><strong>Email / Provider:</strong> ${escapeHtml(state.user?.email || (state.user?.providerData?.[0]?.providerId || "anonymous"))}</div>
-  `;
-}
-
-function renderRealtimeStats() {
-  const allRooms = Object.values(state.rooms || {});
-  const permRooms = allRooms.filter(r => r.category === "permanent_public");
-  const playerPub = allRooms.filter(r => r.category === "player_public" && r.status === "active");
-  const discPriv = allRooms.filter(r => r.category === "private" && r.discoverable === true && r.status === "active");
-  const allPriv = allRooms.filter(r => r.category === "private" && r.status === "active");
-
-  const totPub = 7 + playerPub.length;
-  const totPriv = allPriv.length;
-  const totRooms = totPub + totPriv;
-
-  const botsCount = Object.keys(state.botsGlobal || {}).length;
-  const playersCount = Math.max(1, Object.keys(state.playersGlobal || {}).length);
-
-  document.getElementById("stPermPub").textContent = "7";
-  document.getElementById("stPlayerPub").textContent = String(playerPub.length);
-  document.getElementById("stDiscPriv").textContent = String(discPriv.length);
-  document.getElementById("stTotPub").textContent = String(totPub);
-  document.getElementById("stTotPriv").textContent = String(totPriv);
-  document.getElementById("stTotRooms").textContent = String(totRooms);
-  document.getElementById("stBots").textContent = String(botsCount);
-  document.getElementById("stOnline").textContent = String(playersCount);
-  document.getElementById("stActiveIo").textContent = String(botsCount + playersCount);
-  void permRooms;
+  document.querySelectorAll("[data-join-id]").forEach(btn => {
+    btn.onclick = () => attemptJoinRoom(btn.dataset.joinId, $("join-room-pass-input").value);
+  });
 }
 
 function renderLeaderboards() {
-  const combined = [
-    ...Object.values(state.playersGlobal || {}).map(x => ({ ...x, isBot: false })),
-    ...Object.values(state.botsGlobal || {}).map(x => ({ ...x, isBot: true }))
-  ].filter(item => item && typeof item.name === "string" && item.name.trim().length > 0)
-   .map(item => {
-     const safeRank = item.isBot && item.rank === "Diamond" ? "Platinum" : (item.rank || "Wood");
-     const safeLevel = item.isBot ? Math.min(60, item.level || 1) : (item.level || 1);
-     return { ...item, rank: safeRank, level: safeLevel };
-   });
-
-  const byRank = [...combined].sort((a, b) => (b.rankPoints || 0) - (a.rankPoints || 0));
-  const byLevel = [...combined].sort((a, b) => (b.level || 1) - (a.level || 1) || (b.xp || 0) - (a.xp || 0));
-
-  const formatRankRows = (arr, limit) => arr.slice(0, limit).map((u, idx) => `
-    <div class="lb-row">
-      <div class="lb-left">
-        <span class="lb-pos">#${idx + 1}</span>
-        <div>
-          <div class="lb-name">${escapeHtml(u.name)} ${u.isBot ? '<span style="font-size:0.62rem;color:var(--text-2);">[AI]</span>' : ''}</div>
-          <div class="lb-sub" style="color:${RANK_AURA_COLORS[u.rank] || 'var(--accent)'};">${u.rank}</div>
-        </div>
-      </div>
-      <div style="text-align:right;font-weight:700;font-size:0.74rem;">${u.rankPoints || 0} RP</div>
-    </div>
-  `).join("");
-
-  const formatLevelRows = (arr, limit) => arr.slice(0, limit).map((u, idx) => {
-    const need = xpNeededForLevel(u.level || 1);
-    const pct = Math.min(100, Math.round(((u.xp || 0) / need) * 100));
-    return `
-      <div class="lb-row">
-        <div class="lb-left">
-          <span class="lb-pos">#${idx + 1}</span>
-          <div>
-            <div class="lb-name">${escapeHtml(u.name)} ${u.isBot ? '<span style="font-size:0.62rem;color:var(--text-2);">[AI]</span>' : ''}</div>
-            <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;"></div></div>
-          </div>
-        </div>
-        <div style="text-align:right;font-weight:700;font-size:0.74rem;">Lv.${u.level || 1}</div>
-      </div>
-    `;
-  }).join("");
-
-  document.getElementById("topRankList").innerHTML = formatRankRows(byRank, 5) || '<div class="lb-sub">Belum ada data</div>';
-  document.getElementById("topLevelList").innerHTML = formatLevelRows(byLevel, 5) || '<div class="lb-sub">Belum ada data</div>';
-  document.getElementById("fullRankLb").innerHTML = formatRankRows(byRank, 25);
-  document.getElementById("fullLevelLb").innerHTML = formatLevelRows(byLevel, 25);
-}
-
-// ==================== ACCOUNT ACTIONS ====================
-window.loginWithGoogle = async function () {
-  try {
-    await signInWithPopup(auth, new GoogleAuthProvider());
-    closeModal("accountModal");
-  } catch (e) { alert("Login Google gagal: " + e.message); }
-};
-
-window.linkGuestToGoogle = async function () {
-  if (!auth.currentUser || !auth.currentUser.isAnonymous) {
-    alert("Hanya akun Guest aktif yang dapat dikaitkan ke Google.");
-    return;
-  }
-  try {
-    const oldUid = auth.currentUser.uid;
-    const oldSnap = await get(ref(db, `users/${oldUid}`));
-    const res = await linkWithPopup(auth.currentUser, new GoogleAuthProvider());
-    if (oldSnap.exists()) {
-      await update(ref(db, `users/${res.user.uid}`), oldSnap.val());
-    }
-    alert("Akun Guest berhasil dikaitkan ke Google tanpa kehilangan progres!");
-    closeModal("accountModal");
-  } catch (e) { alert("Gagal mengaitkan akun: " + e.message); }
-};
-
-window.loginGuestAnonymous = async function () {
-  try {
-    await signInAnonymously(auth);
-    closeModal("accountModal");
-  } catch (e) { alert("Login Guest gagal: " + e.message); }
-};
-
-window.registerEmailAccount = async function () {
-  const email = document.getElementById("authEmail").value.trim();
-  const pass = document.getElementById("authPass").value;
-  try {
-    await createUserWithEmailAndPassword(auth, email, pass);
-    closeModal("accountModal");
-  } catch (e) { alert("Registrasi gagal: " + e.message); }
-};
-
-window.loginEmailAccount = async function () {
-  const email = document.getElementById("authEmail").value.trim();
-  const pass = document.getElementById("authPass").value;
-  try {
-    await signInWithEmailAndPassword(auth, email, pass);
-    closeModal("accountModal");
-  } catch (e) { alert("Login gagal: " + e.message); }
-};
-
-window.logoutAccount = async function () {
-  try {
-    await signOut(auth);
-    await signInAnonymously(auth);
-    closeModal("accountModal");
-  } catch (e) { alert("Logout gagal: " + e.message); }
-};
-
-window.saveUsername = async function () {
-  if (!state.user) return;
-  const val = document.getElementById("editUsernameInput").value.trim();
-  if (!val || val.length < 2) return alert("Username minimal 2 karakter.");
-  await update(ref(db, `users/${state.user.uid}`), { username: val });
-  alert("Username tersimpan.");
-};
-
-// ==================== ROOMS, SEARCH, CREATE & JOIN ====================
-window.setGameMode = function (mode) {
-  state.selectedMode = mode;
-  document.getElementById("modeClassicBtn").classList.toggle("active", mode === "classic");
-  document.getElementById("modeRankedBtn").classList.toggle("active", mode === "ranked");
-  document.getElementById("selectedRoomHint").textContent =
-    mode === "ranked"
-      ? "Mode Ranked: Perubahan Rank Points dihitung server (Bot maks Platinum)."
-      : "Mode Classic / Public: Maks 50 penghuni gabungan pemain & bot.";
-};
-
-function renderRoomsModal() {
-  const q = (document.getElementById("roomSearchInput")?.value || "").toLowerCase().trim();
-  const all = Object.values(state.rooms || {});
-  const match = (r) => !q || (r.name || "").toLowerCase().includes(q) || (r.id || "").toLowerCase().includes(q);
-
-  const perm = PERMANENT_ROOM_DEFS.map(def => state.rooms[def.id] || {
-    id: def.id, category: "permanent_public", name: def.baseName, capacity: 50, status: "active", hostName: "HIHU System"
-  }).filter(match);
-
-  const playerPub = all.filter(r => r.category === "player_public" && r.status === "active").filter(match);
-  const discPriv = all.filter(r => r.category === "private" && r.discoverable === true && r.status === "active").filter(match);
-
-  const renderRow = (r, isPriv = false) => `
-    <div class="room-item">
-      <div>
-        <strong>${escapeHtml(getRotatedRoomName(r.id, r.name))}</strong>
-        <span style="color:var(--text-2);font-size:0.7rem;"> [${escapeHtml(r.id)}]</span>
-        <div style="font-size:0.7rem;color:var(--text-2);">
-          Host: ${escapeHtml(r.hostName || "-")} • Status: ${escapeHtml(r.status || "active")}
-          ${isPriv ? ` • Password: ${r.hasPassword ? "Ya" : "Tidak"}` : " • Max 50"}
-        </div>
-      </div>
-      <div style="display:flex;gap:6px;">
-        <button class="btn" style="padding:4px 8px;font-size:0.72rem;" onclick="copyRoomId('${escapeHtml(r.id)}')">Salin ID</button>
-        <button class="btn btn-primary" style="padding:4px 10px;font-size:0.72rem;" onclick="attemptJoinRoom('${escapeHtml(r.id)}')">Join</button>
-      </div>
-    </div>
-  `;
-
-  document.getElementById("permRoomsList").innerHTML = perm.map(r => renderRow(r, false)).join("") || '<div class="lb-sub">Tidak cocok</div>';
-  document.getElementById("playerPubRoomsList").innerHTML = playerPub.map(r => renderRow(r, false)).join("") || '<div class="lb-sub">Belum ada room buatan pemain</div>';
-  document.getElementById("discPrivRoomsList").innerHTML = discPriv.map(r => renderRow(r, true)).join("") || '<div class="lb-sub">Tidak ada discoverable private room</div>';
-}
-
-window.copyRoomId = function (roomId) {
-  navigator.clipboard?.writeText(roomId).catch(() => {});
-  alert("ID Room disalin: " + roomId);
-};
-
-window.togglePrivateOptions = function () {
-  const cat = document.getElementById("newRoomCategory").value;
-  document.getElementById("privateRoomOpts").style.display = cat === "private" ? "flex" : "none";
-};
-
-async function hashPassword(pw) {
-  if (!pw) return "";
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw));
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-}
-
-window.createNewRoom = async function () {
-  if (!state.user) return alert("Tunggu autentikasi selesai.");
-  const name = document.getElementById("newRoomName").value.trim() || `Room_${Math.floor(1000 + Math.random() * 9000)}`;
-  const category = document.getElementById("newRoomCategory").value;
-  const passRaw = document.getElementById("newRoomPass").value;
-  const discoverable = category === "private" ? document.getElementById("newRoomDiscoverable").checked : true;
-
-  const roomRef = push(ref(db, "rooms"));
-  const roomId = roomRef.key;
-  const passHash = category === "private" && passRaw ? await hashPassword(passRaw) : "";
-
-  await set(roomRef, {
-    id: roomId,
-    category,
-    name,
-    hostName: state.profile.username || "Player",
-    hostUid: state.user.uid,
-    capacity: category === "player_public" ? 50 : 999,
-    discoverable,
-    hasPassword: Boolean(passHash),
-    passwordHash: passHash,
-    status: "active",
-    mapId: state.profile.activeMap || "map_grid",
-    createdAt: serverTimestamp()
-  });
-
-  if (category === "private") {
-    // Seed bots for private room (target 50 bots + players)
-    const wave = getDailyBotWave();
-    for (let b = 0; b < 50; b++) {
-      const botId = `pbot_${roomId}_${b}`;
-      const bName = `${wave.names[b % wave.names.length]}_${b + 1}`;
-      await set(ref(db, `roomSessions/${roomId}/${botId}`), {
-        id: botId, uid: botId, name: bName, isBot: true,
-        behavior: b % 3 === 0 ? "aggressive" : "normal",
-        x: 300 + ((b * 190) % 2400), y: 300 + ((b * 270) % 2400),
-        vx: 0, vy: 0, mass: 25, skin: SKINS[b % SKINS.length].id,
-        level: Math.min(60, 1 + (b % 60)), rank: RANKS[b % (RANKS.length - 1)],
-        rankPoints: 100 + b * 20, spawnProtUntil: nowServer() + 2000, lastHeartbeat: nowServer()
-      });
-    }
-  }
-
-  closeModal("createRoomModal");
-  await attemptJoinRoom(roomId, passRaw);
-};
-
-window.joinByIdInput = function () {
-  const id = document.getElementById("quickJoinIdInput").value.trim();
-  const pw = document.getElementById("quickJoinPassInput").value;
-  if (!id) return alert("Room Tidak Ditemukan");
-  attemptJoinRoom(id, pw);
-};
-
-window.quickPlay = async function () {
-  const rotatingId = getHourlyRotatedRoomId();
-  const available = PERMANENT_ROOM_DEFS.filter(d => d.id !== rotatingId);
-  const chosen = available[Math.floor(Math.random() * available.length)] || PERMANENT_ROOM_DEFS[0];
-  await attemptJoinRoom(chosen.id, "");
-};
-
-window.attemptJoinRoom = async function (roomId, providedPass = "") {
-  if (!state.user) return alert("Sedang menyambungkan akun...");
-  const rSnap = await get(ref(db, `rooms/${roomId}`));
-  if (!rSnap.exists()) return alert("Room Tidak Ditemukan");
-  const room = rSnap.val();
-  if (room.status !== "active") return alert("Room Tidak Tersedia");
-
-  if (room.category === "private" && room.hasPassword) {
-    const typed = providedPass || prompt("Masukkan password Private Room:") || "";
-    const typedHash = await hashPassword(typed);
-    if (typedHash !== room.passwordHash) return alert("Password Salah");
-  }
-
-  const sessRef = ref(db, `roomSessions/${roomId}`);
-  const uid = state.user.uid;
-  let joinError = null;
-
-  await runTransaction(sessRef, (current) => {
-    const map = current || {};
-    const now = nowServer();
-    // Prune stale sessions (> 25s without heartbeat)
-    for (const key of Object.keys(map)) {
-      if (now - (map[key]?.lastHeartbeat || 0) > 25000) delete map[key];
-    }
-    const activeEntries = Object.entries(map);
-    const isPublic = room.category === "permanent_public" || room.category === "player_public";
-
-    if (isPublic) {
-      if (activeEntries.length >= 50 && !map[uid]) {
-        joinError = "Room Penuh";
-        return current;
-      }
-      // Remove one bot if full at 50 so real player always gets a slot when <50 total
-      if (activeEntries.length >= 50 && !map[uid]) {
-        const botKey = activeEntries.find(([_, v]) => v?.isBot)?.[0];
-        if (botKey) delete map[botKey];
-      }
-    }
-
-    map[uid] = {
-      id: uid,
-      uid,
-      name: state.profile.username || "Guest",
-      isBot: false,
-      x: 1500 + (Math.random() * 600 - 300),
-      y: 1500 + (Math.random() * 600 - 300),
-      vx: 0, vy: 0,
-      mass: 25,
-      skin: state.profile.activeSkin || "skin_free_1",
+  const entries = [];
+  if (state.profile.username) {
+    entries.push({
+      name: state.profile.username,
       rank: state.profile.rank || "Wood",
-      level: state.profile.level || 1,
-      spawnProtUntil: now + 4500,
-      lastHeartbeat: now
-    };
-    return map;
-  });
-
-  if (joinError) return alert(joinError);
-
-  const mySessRef = ref(db, `roomSessions/${roomId}/${uid}`);
-  onDisconnect(mySessRef).remove();
-
-  await pushEvent(roomId, "join", `${state.profile.username || "Player"} bergabung ke room.`);
-  closeModal("roomsModal");
-  enterGameplay(roomId, room);
-};
-
-// ==================== FRIENDLIST ====================
-window.sendFriendRequest = async function () {
-  if (!state.user) return;
-  const targetUid = document.getElementById("addFriendUidInput").value.trim();
-  if (!targetUid || targetUid === state.user.uid) return alert("UID tidak valid.");
-  const targetSnap = await get(ref(db, `users/${targetUid}`));
-  if (!targetSnap.exists()) return alert("Pengguna dengan UID tersebut tidak ditemukan.");
-  await set(ref(db, `users/${targetUid}/friendRequests/${state.user.uid}`), {
-    fromUid: state.user.uid,
-    fromName: state.profile.username || "Player",
-    at: serverTimestamp()
-  });
-  document.getElementById("addFriendUidInput").value = "";
-  alert("Permintaan teman dikirim.");
-};
-
-window.acceptFriend = async function (fromUid) {
-  if (!state.user) return;
-  await set(ref(db, `users/${state.user.uid}/friends/${fromUid}`), true);
-  await set(ref(db, `users/${fromUid}/friends/${state.user.uid}`), true);
-  await remove(ref(db, `users/${state.user.uid}/friendRequests/${fromUid}`));
-};
-
-window.declineFriend = async function (fromUid) {
-  if (!state.user) return;
-  await remove(ref(db, `users/${state.user.uid}/friendRequests/${fromUid}`));
-};
-
-window.removeFriend = async function (friendUid) {
-  if (!state.user) return;
-  await remove(ref(db, `users/${state.user.uid}/friends/${friendUid}`));
-  await remove(ref(db, `users/${friendUid}/friends/${state.user.uid}`));
-};
-
-function renderSocialModal() {
-  const reqs = state.profile.friendRequests || {};
-  const friends = state.profile.friends || {};
-
-  document.getElementById("incomingRequestsList").innerHTML = Object.values(reqs).map(r => `
-    <div class="room-item">
-      <span><strong>${escapeHtml(r.fromName || r.fromUid)}</strong> (${escapeHtml(r.fromUid.slice(0, 8))}...)</span>
-      <div style="display:flex;gap:6px;">
-        <button class="btn btn-primary" style="padding:3px 8px;font-size:0.72rem;" onclick="acceptFriend('${escapeHtml(r.fromUid)}')">Terima</button>
-        <button class="btn" style="padding:3px 8px;font-size:0.72rem;" onclick="declineFriend('${escapeHtml(r.fromUid)}')">Tolak</button>
-      </div>
-    </div>
-  `).join("") || '<div class="lb-sub">Tidak ada permintaan masuk</div>';
-
-  const fIds = Object.keys(friends).filter(k => friends[k]);
-  document.getElementById("friendsListBox").innerHTML = fIds.map(fUid => {
-    const pInfo = state.playersGlobal[fUid];
-    const name = pInfo?.name || fUid.slice(0, 10);
-    return `
-      <div class="room-item">
-        <div><strong>${escapeHtml(name)}</strong> <span style="font-size:0.7rem;color:var(--ok);">● Realtime</span></div>
-        <div style="display:flex;gap:6px;">
-          <button class="btn btn-primary" style="padding:3px 8px;font-size:0.72rem;" onclick="inviteFriendToCurrentRoom('${escapeHtml(fUid)}')">Undang</button>
-          <button class="btn" style="padding:3px 8px;font-size:0.72rem;" onclick="removeFriend('${escapeHtml(fUid)}')">Hapus</button>
-        </div>
-      </div>
-    `;
-  }).join("") || '<div class="lb-sub">Belum ada teman</div>';
-}
-
-window.inviteFriendToCurrentRoom = async function (fUid) {
-  const roomId = state.currentRoomId || PERMANENT_ROOM_DEFS[0].id;
-  await push(ref(db, `invites/${fUid}`), {
-    fromUid: state.user.uid,
-    fromName: state.profile.username,
-    roomId,
-    at: serverTimestamp()
-  });
-  alert(`Undangan room (${roomId}) dikirim.`);
-};
-
-// ==================== SKINS, THEMES, MAPS & LUCKY SPIN ====================
-window.setSkinFilter = function (f) {
-  state.skinFilter = f;
-  renderSkinsModal();
-};
-
-function isSkinOwned(skin) {
-  if (skin.type === "free") return true;
-  if (state.profile.inventory?.skins?.[skin.id]) return true;
-  const trialExp = state.profile.inventory?.trials?.[skin.id] || 0;
-  return trialExp > nowServer();
-}
-
-function renderSkinsModal() {
-  const el = document.getElementById("skinsGrid");
-  if (!el) return;
-  const filtered = SKINS.filter(s => {
-    if (state.skinFilter === "all") return true;
-    if (state.skinFilter === "owned") return isSkinOwned(s);
-    return s.type === state.skinFilter;
-  });
-
-  el.innerHTML = filtered.map(s => {
-    const owned = isSkinOwned(s);
-    const equipped = state.profile.activeSkin === s.id;
-    const label = s.type === "free" ? "Gratis" : (s.type === "coin" ? `${s.cost} Coin` : `Rank ${s.rankReq}`);
-    return `
-      <div class="item-card">
-        <div class="skin-swatch" style="background:${s.color};"></div>
-        <div style="font-weight:700;text-align:center;">${escapeHtml(s.name)}</div>
-        <div style="font-size:0.68rem;color:var(--text-2);text-align:center;">${label}</div>
-        ${equipped
-          ? `<button class="btn" disabled style="opacity:0.7;">Dipakai</button>`
-          : owned
-            ? `<button class="btn btn-primary" onclick="equipSkin('${s.id}')">Pakai</button>`
-            : s.type === "coin"
-              ? `<button class="btn btn-primary" onclick="buyCoinSkin('${s.id}', ${s.cost})">Beli (${s.cost})</button>`
-              : `<button class="btn" onclick="claimRankSkin('${s.id}', '${s.rankReq}')">Klaim Rank</button>`
-        }
-      </div>
-    `;
-  }).join("");
-}
-
-window.equipSkin = async function (skinId) {
-  if (!state.user) return;
-  await update(ref(db, `users/${state.user.uid}`), { activeSkin: skinId });
-  if (state.currentRoomId) {
-    await update(ref(db, `roomSessions/${state.currentRoomId}/${state.user.uid}`), { skin: skinId });
-  }
-};
-
-window.buyCoinSkin = async function (skinId, cost) {
-  if (!state.user) return;
-  if ((state.profile.coins || 0) < cost) return alert("Coin tidak cukup.");
-  await update(ref(db, `users/${state.user.uid}`), {
-    coins: (state.profile.coins || 0) - cost,
-    activeSkin: skinId,
-    [`inventory/skins/${skinId}`]: true
-  });
-};
-
-window.claimRankSkin = async function (skinId, reqRank) {
-  if (!state.user) return;
-  const myIdx = RANKS.indexOf(state.profile.rank || "Wood");
-  const reqIdx = RANKS.indexOf(reqRank);
-  if (myIdx < reqIdx) return alert(`Membutuhkan minimal Rank ${reqRank}.`);
-  await update(ref(db, `users/${state.user.uid}`), {
-    activeSkin: skinId,
-    [`inventory/skins/${skinId}`]: true
-  });
-};
-
-function renderThemesMapsModal() {
-  const tEl = document.getElementById("themesGrid");
-  const mEl = document.getElementById("mapsGrid");
-  if (!tEl || !mEl) return;
-
-  tEl.innerHTML = THEMES.map(t => {
-    const owned = Boolean(state.profile.inventory?.themes?.[t.id]) || (state.profile.inventory?.trials?.[t.id] || 0) > nowServer();
-    const active = state.profile.activeTheme === t.id;
-    return `
-      <div class="item-card">
-        <strong>${escapeHtml(t.name)}</strong>
-        <span style="font-size:0.68rem;color:var(--text-2);">${owned ? "Dimiliki" : "Terkunci (Spin/Reward)"}</span>
-        <button class="btn ${active ? "" : "btn-primary"}" ${!owned || active ? "disabled" : ""} onclick="selectTheme('${t.id}')">${active ? "Dipakai" : "Pakai"}</button>
-      </div>
-    `;
-  }).join("");
-
-  mEl.innerHTML = MAPS.map(m => {
-    const owned = Boolean(state.profile.inventory?.maps?.[m.id]) || (state.profile.inventory?.trials?.[m.id] || 0) > nowServer();
-    const active = state.profile.activeMap === m.id;
-    return `
-      <div class="item-card">
-        <strong>${escapeHtml(m.name)}</strong>
-        <span style="font-size:0.68rem;color:var(--text-2);">${owned ? "Dimiliki" : "Terkunci (Spin/Reward)"}</span>
-        <button class="btn ${active ? "" : "btn-primary"}" ${!owned || active ? "disabled" : ""} onclick="selectMap('${m.id}')">${active ? "Dipakai" : "Pakai"}</button>
-      </div>
-    `;
-  }).join("");
-}
-
-window.selectTheme = async function (themeId) {
-  if (!state.user) return;
-  applyTheme(themeId);
-  await update(ref(db, `users/${state.user.uid}`), { activeTheme: themeId });
-};
-
-window.selectMap = async function (mapId) {
-  if (!state.user) return;
-  await update(ref(db, `users/${state.user.uid}`), { activeMap: mapId });
-  if (state.currentRoomId) {
-    await update(ref(db, `rooms/${state.currentRoomId}`), { mapId });
-  }
-};
-
-window.runLuckySpin = async function () {
-  if (!state.user) return;
-  const todayKey = String(Math.floor(nowServer() / 86400000));
-  if (state.profile.lastSpinDay === todayKey) {
-    document.getElementById("spinCooldownText").textContent = "Kesempatan hari ini sudah dipakai. Reset esok hari (waktu server).";
-    return;
+      rankPoints: Number(state.profile.rankPoints || 0),
+      level: Number(state.profile.level || 1),
+      xp: Number(state.profile.xp || 0),
+      isBot: false
+    });
   }
 
-  const prizes = [
-    { label: "+150 Coin", type: "coin", amount: 150 },
-    { label: "+300 Coin", type: "coin", amount: 300 },
-    { label: "Theme Ember (Trial 24j)", type: "trial", cat: "themes", id: "theme_ember", hours: 24 },
-    { label: "Map Nebula (Permanen)", type: "perm", cat: "maps", id: "map_nebula" },
-    { label: "Skin Cyber Cell #5 (Trial 24j)", type: "trial", cat: "skins", id: "skin_coin_5", hours: 24 }
-  ];
-  const win = prizes[Math.floor(Math.random() * prizes.length)];
-  document.getElementById("spinWheelDisplay").textContent = `Hadiah: ${win.label}`;
-
-  const patch = { lastSpinDay: todayKey };
-  if (win.type === "coin") {
-    patch.coins = (state.profile.coins || 0) + win.amount;
-  } else if (win.type === "perm") {
-    patch[`inventory/${win.cat}/${win.id}`] = true;
-  } else if (win.type === "trial") {
-    patch[`inventory/trials/${win.id}`] = nowServer() + win.hours * 3600000;
-  }
-
-  await update(ref(db, `users/${state.user.uid}`), patch);
-  document.getElementById("spinCooldownText").textContent = "Hadiah masuk ke akun & inventory!";
-};
-
-window.saveSettingsPref = async function () {
-  if (!state.user) return;
-  const particles = document.getElementById("optParticles").checked;
-  const minimap = document.getElementById("optMinimap").checked;
-  document.getElementById("minimapCanvas").style.display = minimap ? "block" : "none";
-  await update(ref(db, `users/${state.user.uid}/settings`), { particles, minimap });
-};
-
-// ==================== GAMEPLAY ENGINE (CANVAS + MULTIPLAYER + ANOMALIES) ====================
-const WORLD_SIZE = 3000;
-const canvas = document.getElementById("gameCanvas");
-const ctx = canvas.getContext("2d");
-const miniCanvas = document.getElementById("minimapCanvas");
-const miniCtx = miniCanvas.getContext("2d");
-
-const game = {
-  rafId: null,
-  lastFrame: 0,
-  roomMeta: null,
-  sessions: {},
-  myCells: [], // array of { x, y, vx, vy, mass, splitAt }
-  foods: [],
-  traps: [],
-  ejects: [],
-  particles: [],
-  blackHole: null,
-  whiteHole: null,
-  nextBlackHoleAt: 0,
-  nextWhiteHoleAt: 0,
-  camX: 1500,
-  camY: 1500,
-  camZoom: 1,
-  joyVec: { x: 0, y: 0 },
-  ejectInterval: null,
-  heartbeatInterval: null,
-  syncInterval: null,
-  roomUnsub: null,
-  eventsUnsub: null,
-  chatUnsub: null
-};
-
-function resizeCanvas() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-}
-window.addEventListener("resize", resizeCanvas);
-resizeCanvas();
-
-function enterGameplay(roomId, roomMeta) {
-  state.currentRoomId = roomId;
-  state.inGame = true;
-  game.roomMeta = roomMeta;
-  document.getElementById("menuScreen").style.display = "none";
-  document.getElementById("gameScreen").classList.add("active");
-
-  const startX = 1500 + (Math.random() * 500 - 250);
-  const startY = 1500 + (Math.random() * 500 - 250);
-  game.myCells = [{ x: startX, y: startY, vx: 0, vy: 0, mass: 25, splitAt: 0 }];
-  game.camX = startX;
-  game.camY = startY;
-  game.foods = Array.from({ length: 220 }, () => ({
-    x: 80 + Math.random() * (WORLD_SIZE - 160),
-    y: 80 + Math.random() * (WORLD_SIZE - 160),
-    mass: 2,
-    color: ["#38bdf8","#4ade80","#facc15","#f472b6","#a78bfa"][Math.floor(Math.random() * 5)]
-  }));
-  game.traps = Array.from({ length: 10 }, (_, i) => ({
-    x: 450 + ((i * 530) % (WORLD_SIZE - 600)),
-    y: 450 + ((i * 710) % (WORLD_SIZE - 600)),
-    r: 44
-  }));
-  game.ejects = [];
-  game.particles = [];
-  game.blackHole = null;
-  game.whiteHole = null;
-  game.nextBlackHoleAt = nowServer() + 12000;
-  game.nextWhiteHoleAt = nowServer() + 8000;
-
-  updateActiveRoomHud();
-  subscribeRoomRealtime(roomId);
-
-  clearInterval(game.heartbeatInterval);
-  game.heartbeatInterval = setInterval(() => {
-    if (!state.inGame || !state.user || !state.currentRoomId) return;
-    const totalMass = game.myCells.reduce((a, b) => a + b.mass, 0);
-    const lead = game.myCells[0] || { x: game.camX, y: game.camY, vx: 0, vy: 0 };
-    update(ref(db, `roomSessions/${state.currentRoomId}/${state.user.uid}`), {
-      x: lead.x, y: lead.y, vx: lead.vx, vy: lead.vy,
-      mass: Math.max(15, Math.round(totalMass)),
-      cellsCount: game.myCells.length,
-      name: state.profile.username || "Guest",
-      skin: state.profile.activeSkin || "skin_free_1",
-      lastHeartbeat: nowServer()
-    }).catch(() => {});
-  }, 600);
-
-  if (!game.rafId) {
-    game.lastFrame = performance.now();
-    game.rafId = requestAnimationFrame(gameLoop);
-  }
-}
-
-function updateActiveRoomHud() {
-  if (!state.inGame || !state.currentRoomId) return;
-  const r = state.rooms[state.currentRoomId] || game.roomMeta || { name: state.currentRoomId, category: "permanent_public" };
-  const sessList = Object.values(game.sessions || {});
-  const capLabel = r.category === "private" ? `${sessList.length} (Bot+Player)` : `${Math.min(50, sessList.length)}/50`;
-  document.getElementById("hudRoomName").textContent = getRotatedRoomName(r.id || state.currentRoomId, r.name || "Room");
-  document.getElementById("hudRoomMeta").textContent = `ID: ${state.currentRoomId} • ${capLabel}`;
-}
-
-function subscribeRoomRealtime(roomId) {
-  if (game.roomUnsub) game.roomUnsub();
-  if (game.eventsUnsub) game.eventsUnsub();
-  if (game.chatUnsub) game.chatUnsub();
-
-  game.roomUnsub = onValue(ref(db, `roomSessions/${roomId}`), (snap) => {
-    game.sessions = snap.val() || {};
-    updateActiveRoomHud();
-  });
-
-  game.eventsUnsub = onValue(ref(db, `roomEvents/${roomId}`), (snap) => {
-    const raw = snap.val() || {};
-    const list = Object.entries(raw)
-      .map(([id, ev]) => ({ id, ...ev }))
-      .sort((a, b) => (a.ts || 0) - (b.ts || 0))
-      .slice(-12);
-
-    document.getElementById("liveEventFeed").innerHTML = list.map(e =>
-      `<div style="margin-bottom:2px;">• ${escapeHtml(e.text || "")}</div>`
-    ).join("");
-
-    for (const ev of list) {
-      if (!state.seenEventIds.has(ev.id)) {
-        state.seenEventIds.add(ev.id);
-        pushCompactNotification(ev.text || "Event");
-        if (!state.chatOpen) {
-          document.getElementById("chatUnreadDot").style.display = "inline-block";
-        }
-      }
-    }
-  });
-
-  game.chatUnsub = onValue(ref(db, `roomChat/${roomId}`), (snap) => {
-    const raw = snap.val() || {};
-    const msgs = Object.values(raw).sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-30);
-    document.getElementById("chatMessages").innerHTML = msgs.map(m =>
-      `<div><strong style="color:var(--accent);">${escapeHtml(m.sender || "Anon")}:</strong> ${escapeHtml(m.text || "")}</div>`
-    ).join("");
-    const box = document.getElementById("chatMessages");
-    box.scrollTop = box.scrollHeight;
-  });
-}
-
-async function pushEvent(roomId, kind, text) {
-  if (!roomId) return;
-  await push(ref(db, `roomEvents/${roomId}`), {
-    kind, text, ts: nowServer()
-  });
-}
-
-window.exitToMenu = async function () {
-  clearInterval(game.heartbeatInterval);
-  clearInterval(game.ejectInterval);
-  if (game.roomUnsub) game.roomUnsub();
-  if (game.eventsUnsub) game.eventsUnsub();
-  if (game.chatUnsub) game.chatUnsub();
-
-  if (state.user && state.currentRoomId) {
-    const totalMass = Math.round(game.myCells.reduce((a, b) => a + b.mass, 0));
-    const best = Math.max(state.profile.bestMass || 25, totalMass);
-    await remove(ref(db, `roomSessions/${state.currentRoomId}/${state.user.uid}`)).catch(() => {});
-    await pushEvent(state.currentRoomId, "leave", `${state.profile.username || "Player"} meninggalkan room.`);
-    await update(ref(db, `users/${state.user.uid}`), {
-      bestMass: best,
-      matches: (state.profile.matches || 0) + 1
-    }).catch(() => {});
-  }
-
-  state.inGame = false;
-  state.currentRoomId = null;
-  document.getElementById("gameScreen").classList.remove("active");
-  document.getElementById("menuScreen").style.display = "flex";
-};
-
-window.toggleFullscreen = function () {
-  if (!document.fullscreenElement) {
-    document.documentElement.requestFullscreen?.().catch(() => {});
-  } else {
-    document.exitFullscreen?.().catch(() => {});
-  }
-};
-
-// ==================== CONTROLS: JOYSTICK, SPLIT, EJECT ====================
-const joyZone = document.getElementById("joystickZone");
-const joyKnob = document.getElementById("joystickKnob");
-let joyPointerId = null;
-
-function updateJoystick(clientX, clientY) {
-  const rect = joyZone.getBoundingClientRect();
-  const cx = rect.left + rect.width / 2;
-  const cy = rect.top + rect.height / 2;
-  const maxR = rect.width * 0.36;
-  let dx = clientX - cx;
-  let dy = clientY - cy;
-  const dist = Math.hypot(dx, dy);
-  if (dist > maxR) {
-    dx = (dx / dist) * maxR;
-    dy = (dy / dist) * maxR;
-  }
-  joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-  game.joyVec.x = maxR > 0 ? dx / maxR : 0;
-  game.joyVec.y = maxR > 0 ? dy / maxR : 0;
-}
-
-function resetJoystick() {
-  joyPointerId = null;
-  joyKnob.style.transform = "translate(0px, 0px)";
-  game.joyVec.x = 0;
-  game.joyVec.y = 0;
-}
-
-joyZone.addEventListener("pointerdown", (e) => {
-  e.stopPropagation();
-  joyPointerId = e.pointerId;
-  joyZone.setPointerCapture(e.pointerId);
-  updateJoystick(e.clientX, e.clientY);
-});
-joyZone.addEventListener("pointermove", (e) => {
-  if (e.pointerId !== joyPointerId) return;
-  updateJoystick(e.clientX, e.clientY);
-});
-joyZone.addEventListener("pointerup", (e) => {
-  if (e.pointerId === joyPointerId) resetJoystick();
-});
-joyZone.addEventListener("pointercancel", (e) => {
-  if (e.pointerId === joyPointerId) resetJoystick();
-});
-
-window.triggerSplit = function () {
-  if (!state.inGame || game.myCells.length >= 8) return;
-  const now = nowServer();
-  const dirX = Math.hypot(game.joyVec.x, game.joyVec.y) > 0.05 ? game.joyVec.x : 1;
-  const dirY = Math.hypot(game.joyVec.x, game.joyVec.y) > 0.05 ? game.joyVec.y : 0;
-  const len = Math.hypot(dirX, dirY) || 1;
-  const nx = dirX / len, ny = dirY / len;
-
-  const additions = [];
-  for (const c of game.myCells) {
-    if (c.mass >= 36 && game.myCells.length + additions.length < 8) {
-      const half = c.mass / 2;
-      c.mass = half;
-      c.splitAt = now;
-      additions.push({
-        x: c.x + nx * 24,
-        y: c.y + ny * 24,
-        vx: nx * 9,
-        vy: ny * 9,
-        mass: half,
-        splitAt: now
-      });
-    }
-  }
-  game.myCells.push(...additions);
-};
-
-function performEjectOnce() {
-  if (!state.inGame || !game.myCells.length) return;
-  const lead = game.myCells[0];
-  if (lead.mass < 24) return;
-  const dirX = Math.hypot(game.joyVec.x, game.joyVec.y) > 0.05 ? game.joyVec.x : 1;
-  const dirY = Math.hypot(game.joyVec.x, game.joyVec.y) > 0.05 ? game.joyVec.y : 0;
-  const len = Math.hypot(dirX, dirY) || 1;
-  const nx = dirX / len, ny = dirY / len;
-  lead.mass -= 4;
-  game.ejects.push({
-    x: lead.x + nx * (Math.sqrt(lead.mass) * 4 + 10),
-    y: lead.y + ny * (Math.sqrt(lead.mass) * 4 + 10),
-    vx: nx * 11,
-    vy: ny * 11,
-    mass: 3
-  });
-}
-
-const btnEject = document.getElementById("btnEject");
-btnEject.addEventListener("pointerdown", (e) => {
-  e.stopPropagation();
-  performEjectOnce();
-  clearInterval(game.ejectInterval);
-  game.ejectInterval = setInterval(performEjectOnce, 140);
-});
-["pointerup", "pointerleave", "pointercancel"].forEach(ev => {
-  btnEject.addEventListener(ev, () => clearInterval(game.ejectInterval));
-});
-
-// ==================== LIVE CHAT & NOTIFICATIONS ====================
-window.toggleChatPanel = function () {
-  state.chatOpen = !state.chatOpen;
-  document.getElementById("chatPanel").classList.toggle("open", state.chatOpen);
-  if (state.chatOpen) {
-    document.getElementById("chatUnreadDot").style.display = "none";
-  }
-};
-
-let lastChatSentAt = 0;
-window.sendChatMessage = async function (e) {
-  e.preventDefault();
-  if (!state.user || !state.currentRoomId) return;
-  const now = nowServer();
-  if (now - lastChatSentAt < 1200) {
-    pushCompactNotification("Terlalu cepat (rate limit).");
-    return;
-  }
-  const input = document.getElementById("chatInput");
-  const text = input.value.trim();
-  if (!text) return; // Reject empty messages
-  lastChatSentAt = now;
-  input.value = "";
-  await push(ref(db, `roomChat/${state.currentRoomId}`), {
-    senderUid: state.user.uid,
-    sender: state.profile.username || "Guest",
-    text: text.slice(0, 140),
-    ts: now
-  });
-};
-
-function pushCompactNotification(text) {
-  const stack = document.getElementById("notifStack");
-  const item = document.createElement("div");
-  item.className = "notif-pill";
-  item.textContent = text;
-  stack.appendChild(item);
-  while (stack.children.length > 3) stack.removeChild(stack.firstChild);
-  setTimeout(() => item.remove(), 3500);
-}
-
-// ==================== PHYSICS, ANOMALIES & RENDER LOOP ====================
-function massToRadius(m) {
-  return Math.max(10, Math.sqrt(Math.max(10, m)) * 3.8);
-}
-
-function gameLoop(ts) {
-  if (!state.inGame) {
-    game.rafId = null;
-    return;
-  }
-  const dt = Math.min(0.05, Math.max(0.001, (ts - game.lastFrame) / 1000));
-  game.lastFrame = ts;
-  stepSimulation(dt);
-  renderArena();
-  renderMinimap();
-  game.rafId = requestAnimationFrame(gameLoop);
-}
-
-function stepSimulation(dt) {
-  const now = nowServer();
-  const mag = Math.hypot(game.joyVec.x, game.joyVec.y);
-  const speedBase = 210;
-
-  // Merge duration initial test = 15 seconds (15000ms)
-  const MERGE_MS = 15000;
-
-  for (let i = 0; i < game.myCells.length; i++) {
-    const c = game.myCells[i];
-    if (mag > 0.04) {
-      const targetVx = (game.joyVec.x / Math.max(1, mag)) * speedBase * dt * 60;
-      const targetVy = (game.joyVec.y / Math.max(1, mag)) * speedBase * dt * 60;
-      c.vx = c.vx * 0.86 + targetVx * 0.14;
-      c.vy = c.vy * 0.86 + targetVy * 0.14;
-    } else {
-      // Stationary until movement input is engaged; natural momentum damping
-      c.vx *= 0.9;
-      c.vy *= 0.9;
-    }
-
-    c.x = Math.max(20, Math.min(WORLD_SIZE - 20, c.x + c.vx * dt * 3));
-    c.y = Math.max(20, Math.min(WORLD_SIZE - 20, c.y + c.vy * dt * 3));
-
-    // Gradual merge after 15s split timer
-    if (c.splitAt && now - c.splitAt >= MERGE_MS) {
-      for (let j = 0; j < game.myCells.length; j++) {
-        if (i === j) continue;
-        const other = game.myCells[j];
-        const dx = other.x - c.x, dy = other.y - c.y;
-        const d = Math.hypot(dx, dy) || 1;
-        c.x += (dx / d) * 65 * dt;
-        c.y += (dy / d) * 65 * dt;
-        if (d < massToRadius(c.mass) + massToRadius(other.mass)) {
-          c.mass += other.mass;
-          game.myCells.splice(j, 1);
-          if (j < i) i--;
-          break;
-        }
-      }
-    }
-
-    // Eat food
-    for (let f = game.foods.length - 1; f >= 0; f--) {
-      const fd = game.foods[f];
-      if (Math.hypot(fd.x - c.x, fd.y - c.y) <= massToRadius(c.mass)) {
-        c.mass += fd.mass;
-        game.foods.splice(f, 1);
-        game.foods.push({
-          x: 80 + Math.random() * (WORLD_SIZE - 160),
-          y: 80 + Math.random() * (WORLD_SIZE - 160),
-          mass: 2,
-          color: "#38bdf8"
+  for (const r of Object.values(state.rooms || {})) {
+    for (const b of Object.values(r?.bots || {})) {
+      if (b && b.alive !== false && b.name) {
+        entries.push({
+          name: b.name,
+          rank: b.rank || "Wood",
+          rankPoints: Number(b.rankPoints || 0),
+          level: Math.min(60, Number(b.level || 1)),
+          xp: Number(b.xp || 0),
+          isBot: true
         });
       }
     }
+  }
 
-    // Trap rules: max mass 150 can hide under trap; >150 splits into pieces
-    for (const tr of game.traps) {
-      const d = Math.hypot(tr.x - c.x, tr.y - c.y);
-      if (d < tr.r && c.mass > 150 && game.myCells.length < 6) {
-        const parts = Math.min(4, Math.floor(c.mass / 50));
-        const each = c.mass / parts;
-        c.mass = each;
-        c.splitAt = now;
-        for (let p = 1; p < parts; p++) {
-          const ang = (p / parts) * Math.PI * 2;
-          game.myCells.push({
-            x: c.x + Math.cos(ang) * 28,
-            y: c.y + Math.sin(ang) * 28,
-            vx: Math.cos(ang) * 5,
-            vy: Math.sin(ang) * 5,
-            mass: each,
-            splitAt: now
+  const byRank = [...entries].sort((a, b) => b.rankPoints - a.rankPoints).slice(0, 5);
+  const byLevel = [...entries].sort((a, b) => (b.level - a.level) || (b.xp - a.xp)).slice(0, 5);
+
+  $("home-top-rank").innerHTML = byRank.map((e, idx) =>
+    `<div class="leader-row"><span>#${idx + 1} <strong>${e.name}</strong></span><span class="rank-${e.rank}">${e.rank} (${e.rankPoints} RP)</span></div>`
+  ).join("") || "<div>Belum ada data</div>";
+
+  $("home-top-level").innerHTML = byLevel.map((e, idx) =>
+    `<div class="leader-row"><span>#${idx + 1} <strong>${e.name}</strong></span><span>Lv.${e.level} • ${e.xp} XP</span></div>`
+  ).join("") || "<div>Belum ada data</div>";
+
+  const isLevelMode = $("btn-lb-level").classList.contains("active");
+  const fullList = isLevelMode
+    ? [...entries].sort((a, b) => (b.level - a.level) || (b.xp - a.xp))
+    : [...entries].sort((a, b) => b.rankPoints - a.rankPoints);
+
+  $("full-leaderboard-list").innerHTML = fullList.slice(0, 25).map((e, idx) =>
+    `<div class="leader-row"><span>#${idx + 1} <strong>${e.name}</strong> ${e.isBot ? "" : "(Player)"}</span><span class="rank-${e.rank}">${e.rank} • ${e.rankPoints} RP • Lv.${e.level}</span></div>`
+  ).join("");
+}
+
+// --- ROOM CREATION & JOIN ---
+$("btn-create-room").onclick = async () => {
+  if (!state.user) return;
+  const name = ($("new-room-name").value || "").trim() || `Room ${Math.floor(1000 + Math.random() * 9000)}`;
+  const category = $("new-room-category").value;
+  const discoverable = $("new-room-discoverable").value === "true";
+  const rawPass = $("new-room-password").value;
+
+  let passwordHash = null;
+  if (rawPass) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(rawPass));
+    passwordHash = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  const newRef = push(ref(db, "rooms"));
+  const roomId = newRef.key;
+  await set(newRef, {
+    meta: {
+      id: roomId,
+      name,
+      category,
+      discoverable: category === "private" ? discoverable : true,
+      hasPassword: Boolean(passwordHash),
+      passwordHash,
+      hostUid: state.user.uid,
+      hostName: state.profile.username,
+      status: "open",
+      maxOccupants: 50,
+      playerCount: 0,
+      botCount: 0,
+      occupantCount: 0,
+      createdAt: serverTimestamp()
+    },
+    events: {},
+    chat: {}
+  });
+
+  $("room-feedback").textContent = `Room dibuat dengan ID: ${roomId}`;
+  await attemptJoinRoom(roomId, rawPass);
+};
+
+async function attemptJoinRoom(roomId, password = "") {
+  const cleanId = (roomId || "").trim();
+  if (!cleanId) {
+    $("room-feedback").textContent = "Room Tidak Ditemukan";
+    return;
+  }
+  try {
+    const joinFn = httpsCallable(functions, "joinRoomValidated");
+    await joinFn({ roomId: cleanId, password });
+    enterGameplay(cleanId);
+  } catch (err) {
+    const msg = err?.message || "Room Tidak Ditemukan";
+    $("room-feedback").textContent = msg;
+    showToast(msg);
+  }
+}
+
+$("btn-join-by-id").onclick = () => {
+  attemptJoinRoom($("join-room-id-input").value, $("join-room-pass-input").value);
+};
+
+$("btn-play-main").onclick = () => {
+  const { permanent } = getCategorizedRooms();
+  const openPerm = permanent.find(r => r.meta.status === "open" && (r.meta.occupantCount || 0) < 50);
+  if (openPerm) {
+    attemptJoinRoom(openPerm.id);
+  } else {
+    attemptJoinRoom("perm_room_1");
+  }
+};
+
+// --- SHOP, THEMES, MAPS, SPIN, FRIENDLIST ---
+function renderSkins() {
+  const grid = $("skin-grid");
+  grid.innerHTML = "";
+  const userRankIdx = RANK_ORDER.indexOf(state.profile.rank || "Wood");
+
+  SKINS_CATALOG.forEach(sk => {
+    const owned = hasItem("skins", sk.id);
+    const equipped = state.equipped.skin === sk.id;
+    const reqIdx = sk.rankReq ? RANK_ORDER.indexOf(sk.rankReq) : -1;
+    const rankUnlocked = reqIdx < 0 || userRankIdx >= reqIdx;
+
+    const card = document.createElement("div");
+    card.className = "catalog-card";
+    card.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="skin-swatch" style="background:${sk.color}"></div>
+        <div><strong>${sk.name}</strong><br/><span style="font-size:0.72rem;color:var(--muted)">${sk.type === "free" ? "Gratis" : sk.type === "coin" ? `${sk.cost} Coin` : `Rank ${sk.rankReq}`}</span></div>
+      </div>
+    `;
+
+    const btn = document.createElement("button");
+    btn.className = equipped ? "btn-mini active" : "btn-mini primary";
+    btn.type = "button";
+    if (equipped) {
+      btn.textContent = "Dipakai";
+      btn.disabled = true;
+    } else if (owned) {
+      btn.textContent = "Pakai";
+      btn.onclick = () => update(ref(db, `users/${state.user.uid}/equipped`), { skin: sk.id });
+    } else if (sk.type === "coin") {
+      btn.textContent = `Beli (${sk.cost})`;
+      btn.onclick = async () => {
+        if ((state.profile.coins || 0) < sk.cost) return showToast("Coin tidak cukup");
+        await update(ref(db, `users/${state.user.uid}/profile`), { coins: state.profile.coins - sk.cost });
+        await update(ref(db, `users/${state.user.uid}/inventory/skins/${sk.id}`), { owned: true });
+        await update(ref(db, `users/${state.user.uid}/equipped`), { skin: sk.id });
+      };
+    } else {
+      btn.textContent = rankUnlocked ? "Buka Skin Rank" : `Butuh ${sk.rankReq}`;
+      btn.disabled = !rankUnlocked;
+      if (rankUnlocked) {
+        btn.onclick = async () => {
+          await update(ref(db, `users/${state.user.uid}/inventory/skins/${sk.id}`), { owned: true });
+          await update(ref(db, `users/${state.user.uid}/equipped`), { skin: sk.id });
+        };
+      }
+    }
+    card.appendChild(btn);
+    grid.appendChild(card);
+  });
+}
+
+function renderThemesAndMaps() {
+  $("theme-grid").innerHTML = "";
+  THEMES_CATALOG.forEach(th => {
+    const owned = hasItem("themes", th.id);
+    const active = state.equipped.theme === th.id;
+    const el = document.createElement("div");
+    el.className = "catalog-card";
+    el.innerHTML = `<strong>${th.name}</strong><span style="font-size:0.75rem;color:var(--muted)">${th.cost ? `${th.cost} Coin` : "Default"}</span>`;
+    const btn = document.createElement("button");
+    btn.className = active ? "btn-mini active" : "btn-mini primary";
+    btn.type = "button";
+    btn.textContent = active ? "Dipakai" : (owned ? "Pakai" : `Beli (${th.cost})`);
+    btn.disabled = active;
+    btn.onclick = async () => {
+      if (!owned) {
+        if ((state.profile.coins || 0) < th.cost) return showToast("Coin kurang");
+        await update(ref(db, `users/${state.user.uid}/profile`), { coins: state.profile.coins - th.cost });
+        await set(ref(db, `users/${state.user.uid}/inventory/themes/${th.id}`), { owned: true });
+      }
+      await update(ref(db, `users/${state.user.uid}/equipped`), { theme: th.id });
+    };
+    el.appendChild(btn);
+    $("theme-grid").appendChild(el);
+  });
+
+  $("map-grid").innerHTML = "";
+  MAPS_CATALOG.forEach(mp => {
+    const owned = hasItem("maps", mp.id);
+    const active = state.equipped.map === mp.id;
+    const el = document.createElement("div");
+    el.className = "catalog-card";
+    el.innerHTML = `<strong>${mp.name}</strong><span style="font-size:0.75rem;color:var(--muted)">${mp.cost ? `${mp.cost} Coin` : "Default"}</span>`;
+    const btn = document.createElement("button");
+    btn.className = active ? "btn-mini active" : "btn-mini primary";
+    btn.type = "button";
+    btn.textContent = active ? "Dipakai" : (owned ? "Pakai" : `Beli (${mp.cost})`);
+    btn.disabled = active;
+    btn.onclick = async () => {
+      if (!owned) {
+        if ((state.profile.coins || 0) < mp.cost) return showToast("Coin kurang");
+        await update(ref(db, `users/${state.user.uid}/profile`), { coins: state.profile.coins - mp.cost });
+        await set(ref(db, `users/${state.user.uid}/inventory/maps/${mp.id}`), { owned: true });
+      }
+      await update(ref(db, `users/${state.user.uid}/equipped`), { map: mp.id });
+    };
+    el.appendChild(btn);
+    $("map-grid").appendChild(el);
+  });
+}
+
+$("btn-do-spin").onclick = async () => {
+  try {
+    const fn = httpsCallable(functions, "claimDailyLuckySpin");
+    const res = await fn({});
+    $("spin-result").textContent = `Hadiah didapat: ${res.data.reward.label}`;
+  } catch (err) {
+    $("spin-result").textContent = err.message || "Belum tersedia";
+  }
+};
+
+$("btn-send-friend-req").onclick = async () => {
+  const targetUid = ($("add-friend-uid").value || "").trim();
+  if (!state.user || !targetUid || targetUid === state.user.uid) return;
+  await set(ref(db, `users/${targetUid}/friendRequests/incoming/${state.user.uid}`), {
+    fromUid: state.user.uid,
+    fromName: state.profile.username,
+    at: serverTimestamp()
+  });
+  await set(ref(db, `users/${state.user.uid}/friendRequests/outgoing/${targetUid}`), {
+    toUid: targetUid,
+    at: serverTimestamp()
+  });
+  $("friend-feedback").textContent = "Permintaan teman terkirim.";
+};
+
+function renderFriendlist() {
+  if (!state.user) return;
+  onValue(ref(db, `users/${state.user.uid}/friendRequests/incoming`), (snap) => {
+    const reqs = snap.val() || {};
+    $("friend-requests-list").innerHTML = "";
+    Object.entries(reqs).forEach(([fromUid, info]) => {
+      const row = document.createElement("div");
+      row.className = "stack-item";
+      row.innerHTML = `<span><strong>${info.fromName || fromUid}</strong> (${fromUid})</span>`;
+      const acc = document.createElement("button");
+      acc.className = "btn-mini primary";
+      acc.textContent = "Terima";
+      acc.onclick = async () => {
+        await set(ref(db, `users/${state.user.uid}/friends/${fromUid}`), { uid: fromUid, name: info.fromName || fromUid });
+        await set(ref(db, `users/${fromUid}/friends/${state.user.uid}`), { uid: state.user.uid, name: state.profile.username });
+        await remove(ref(db, `users/${state.user.uid}/friendRequests/incoming/${fromUid}`));
+      };
+      const rej = document.createElement("button");
+      rej.className = "btn-mini";
+      rej.textContent = "Tolak";
+      rej.onclick = () => remove(ref(db, `users/${state.user.uid}/friendRequests/incoming/${fromUid}`));
+      row.append(acc, rej);
+      $("friend-requests-list").appendChild(row);
+    });
+  });
+
+  onValue(ref(db, `users/${state.user.uid}/friends`), (snap) => {
+    const friends = snap.val() || {};
+    $("friendlist-items").innerHTML = "";
+    Object.entries(friends).forEach(([fUid, fInfo]) => {
+      const isOnline = Boolean(state.presence?.[fUid]?.online);
+      const row = document.createElement("div");
+      row.className = "stack-item";
+      row.innerHTML = `<span><strong>${fInfo.name || fUid}</strong> • ${isOnline ? "🟢 Online" : "⚪ Offline"}</span>`;
+      const del = document.createElement("button");
+      del.className = "btn-mini";
+      del.textContent = "Hapus";
+      del.onclick = async () => {
+        await remove(ref(db, `users/${state.user.uid}/friends/${fUid}`));
+        await remove(ref(db, `users/${fUid}/friends/${state.user.uid}`));
+      };
+      row.appendChild(del);
+      $("friendlist-items").appendChild(row);
+    });
+  });
+}
+
+// --- MODAL AUTH & PROFILE ---
+$("btn-open-profile").onclick = () => {
+  $("modal-title").textContent = "Profil Pengguna";
+  const p = state.profile;
+  $("modal-body").innerHTML = `
+    <div>Username: <strong>${p.username}</strong></div>
+    <div>UID Asli: <code>${p.uid}</code></div>
+    <div>Level: <strong>${p.level}</strong> | Rank: <strong>${p.rank}</strong> (${p.rankPoints} RP)</div>
+    <div>Coin: <strong>${p.coins}</strong> | Skin Aktif: <strong>${state.equipped.skin}</strong></div>
+    <div>Pertandingan: ${p.stats?.matches || 0} | Menang: ${p.stats?.wins || 0} | Best Mass: ${p.stats?.bestMass || 0}</div>
+  `;
+  $("modal-backdrop").classList.remove("hidden");
+};
+
+$("btn-open-auth").onclick = () => {
+  $("modal-title").textContent = "Akun HIHU.IO";
+  $("modal-body").innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button id="auth-google-btn" class="btn-chip primary" type="button">Login Google</button>
+      <button id="auth-link-google-btn" class="btn-chip" type="button">Kaitkan Akun Guest ke Google</button>
+      <input id="auth-email" type="email" placeholder="Email" />
+      <input id="auth-pass" type="password" placeholder="Password (min 6 karakter)" />
+      <div style="display:flex;gap:6px;">
+        <button id="auth-login-email" class="btn-chip" type="button">Login Email</button>
+        <button id="auth-reg-email" class="btn-chip" type="button">Registrasi</button>
+      </div>
+      <button id="auth-logout-btn" class="btn-mini" type="button">Logout</button>
+    </div>
+  `;
+  $("modal-backdrop").classList.remove("hidden");
+
+  $("auth-google-btn").onclick = async () => {
+    await signInWithPopup(auth, new GoogleAuthProvider());
+    $("modal-backdrop").classList.add("hidden");
+  };
+  $("auth-link-google-btn").onclick = async () => {
+    if (!auth.currentUser) return;
+    await linkWithPopup(auth.currentUser, new GoogleAuthProvider());
+    showToast("Akun Guest berhasil dikaitkan ke Google");
+  };
+  $("auth-login-email").onclick = async () => {
+    await signInWithEmailAndPassword(auth, $("auth-email").value, $("auth-pass").value);
+    $("modal-backdrop").classList.add("hidden");
+  };
+  $("auth-reg-email").onclick = async () => {
+    await createUserWithEmailAndPassword(auth, $("auth-email").value, $("auth-pass").value);
+    $("modal-backdrop").classList.add("hidden");
+  };
+  $("auth-logout-btn").onclick = async () => {
+    await signOut(auth);
+    $("modal-backdrop").classList.add("hidden");
+  };
+};
+
+$("btn-close-modal").onclick = () => $("modal-backdrop").classList.add("hidden");
+
+// --- NAVIGATION & SETTINGS ---
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    $(`view-${btn.dataset.view}`).classList.add("active");
+  };
+});
+
+document.querySelectorAll("[data-jump-lb]").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelector('[data-view="leaderboard"]').click();
+    if (btn.dataset.jumpLb === "level") $("btn-lb-level").click();
+    else $("btn-lb-rank").click();
+  };
+});
+
+$("btn-lb-rank").onclick = () => { $("btn-lb-rank").classList.add("active"); $("btn-lb-level").classList.remove("active"); renderLeaderboards(); };
+$("btn-lb-level").onclick = () => { $("btn-lb-level").classList.add("active"); $("btn-lb-rank").classList.remove("active"); renderLeaderboards(); };
+$("room-search-input").oninput = renderRoomsAndStats;
+$("btn-retry-sync").onclick = initAuthAndData;
+
+$("btn-save-settings").onclick = async () => {
+  if (!state.user) return;
+  await update(ref(db, `users/${state.user.uid}/settings`), {
+    lang: $("setting-lang").value,
+    particles: $("setting-particles").checked,
+    sound: $("setting-sound").checked
+  });
+  showToast("Pengaturan tersimpan");
+};
+
+// --- JOYSTICK (DIAM HINGGA DIGERAKKAN) + SPLIT + EJECT ---
+function setupControls() {
+  const zone = $("joystick-zone");
+  const stick = $("joystick-stick");
+  const maxR = 34;
+
+  const updateJoy = (clientX, clientY) => {
+    const rect = zone.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    let dx = clientX - cx;
+    let dy = clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxR) {
+      dx = (dx / dist) * maxR;
+      dy = (dy / dist) * maxR;
+    }
+    stick.style.transform = `translate(${dx}px, ${dy}px)`;
+    if (dist > 6) {
+      state.joyDir = { x: dx / maxR, y: dy / maxR, active: true };
+    } else {
+      state.joyDir = { x: 0, y: 0, active: false };
+    }
+  };
+
+  const resetJoy = () => {
+    stick.style.transform = "translate(0px, 0px)";
+    state.joyDir = { x: 0, y: 0, active: false };
+  };
+
+  zone.addEventListener("pointerdown", (e) => {
+    zone.setPointerCapture(e.pointerId);
+    updateJoy(e.clientX, e.clientY);
+  });
+  zone.addEventListener("pointermove", (e) => {
+    if (zone.hasPointerCapture(e.pointerId)) updateJoy(e.clientX, e.clientY);
+  });
+  zone.addEventListener("pointerup", resetJoy);
+  zone.addEventListener("pointercancel", resetJoy);
+
+  // Split: independen dari joystick
+  $("btn-split").onclick = () => {
+    if (!state.inGame || state.cells.length >= 8) return;
+    const now = Date.now();
+    if (now < state.spawnProtectedUntil) return showToast("Spawn Protection aktif");
+    const newCells = [];
+    for (const c of state.cells) {
+      if (c.mass >= 36 && state.cells.length + newCells.length < 8) {
+        const half = c.mass / 2;
+        c.mass = half;
+        const dirX = state.joyDir.active ? state.joyDir.x : 1;
+        const dirY = state.joyDir.active ? state.joyDir.y : 0;
+        const len = Math.hypot(dirX, dirY) || 1;
+        newCells.push({
+          id: `${c.id}_s_${now}_${Math.random().toString(36).slice(2, 6)}`,
+          x: c.x + (dirX / len) * 24,
+          y: c.y + (dirY / len) * 24,
+          vx: (dirX / len) * 7.5,
+          vy: (dirY / len) * 7.5,
+          mass: half,
+          splitAt: now,
+          mergeReadyAt: now + 15000 // Durasi merge awal 15 detik
+        });
+      }
+    }
+    state.cells.push(...newCells);
+  };
+
+  // Eject: mendukung tekan dan tahan, tidak mengunci joystick
+  const ejectMass = () => {
+    const now = Date.now();
+    if (!state.inGame || now - state.lastEjectAt < 180) return;
+    state.lastEjectAt = now;
+    const main = state.cells[0];
+    if (!main || main.mass < 24) return;
+    main.mass -= 6;
+    const dirX = state.joyDir.active ? state.joyDir.x : 1;
+    const dirY = state.joyDir.active ? state.joyDir.y : 0;
+    const len = Math.hypot(dirX, dirY) || 1;
+    const r = Math.sqrt(main.mass) * 3.2;
+    state.foods.push({
+      id: `ej_${now}_${Math.random().toString(36).slice(2, 6)}`,
+      x: main.x + (dirX / len) * (r + 12),
+      y: main.y + (dirY / len) * (r + 12),
+      vx: (dirX / len) * 9,
+      vy: (dirY / len) * 9,
+      mass: 5,
+      color: "#f43f5e"
+    });
+  };
+
+  $("btn-eject").addEventListener("pointerdown", () => { state.ejectHeld = true; ejectMass(); });
+  $("btn-eject").addEventListener("pointerup", () => { state.ejectHeld = false; });
+  $("btn-eject").addEventListener("pointerleave", () => { state.ejectHeld = false; });
+  $("btn-eject").addEventListener("pointercancel", () => { state.ejectHeld = false; });
+}
+
+// --- GAMEPLAY LOOP, MERGE 15s, TRAP, BLACK/WHITE HOLE, CHAT, X & FULLSCREEN ---
+function enterGameplay(roomId) {
+  state.currentRoomId = roomId;
+  state.inGame = true;
+  const now = Date.now();
+  state.spawnProtectedUntil = now + 4000;
+
+  // Cari lokasi spawn aman jauh dari trap/anomali
+  const sx = Math.floor(Math.random() * 1200) - 600;
+  const sy = Math.floor(Math.random() * 1200) - 600;
+  state.cells = [{
+    id: `cell_${state.user.uid}_0`,
+    x: sx, y: sy, vx: 0, vy: 0, mass: 30,
+    splitAt: 0, mergeReadyAt: 0
+  }];
+  state.camera.x = sx;
+  state.camera.y = sy;
+
+  state.foods = Array.from({ length: 140 }, (_, i) => ({
+    id: `f_${i}`,
+    x: Math.floor(Math.random() * 2400) - 1200,
+    y: Math.floor(Math.random() * 2400) - 1200,
+    vx: 0, vy: 0, mass: 2,
+    color: ["#38bdf8", "#4ade80", "#fbbf24", "#f472b6", "#c084fc"][i % 5]
+  }));
+
+  state.traps = [
+    { x: -350, y: -200, r: 46 },
+    { x: 400, y: 260, r: 46 },
+    { x: 0, y: -420, r: 46 }
+  ];
+
+  $("main-menu").classList.remove("active");
+  $("gameplay-screen").classList.add("active");
+
+  const roomMeta = state.rooms[roomId]?.meta || {};
+  $("hud-room-name").textContent = roomMeta.name || roomId;
+  $("hud-room-pop").textContent = `${roomMeta.occupantCount || 1}/50`;
+
+  const pRef = ref(db, `rooms/${roomId}/players/${state.user.uid}`);
+  onDisconnect(pRef).remove();
+
+  if (state.heartbeatTimer) clearInterval(state.heartbeatTimer);
+  state.heartbeatTimer = setInterval(async () => {
+    if (!state.inGame || !state.user) return;
+    const totalMass = state.cells.reduce((acc, c) => acc + c.mass, 0);
+    const lead = state.cells[0] || { x: 0, y: 0 };
+    await update(pRef, {
+      uid: state.user.uid,
+      name: state.profile.username,
+      skin: state.equipped.skin,
+      rank: state.profile.rank,
+      x: Math.round(lead.x),
+      y: Math.round(lead.y),
+      mass: Math.round(totalMass),
+      lastHeartbeat: Date.now()
+    });
+  }, 1500);
+
+  // Live Event Feed & Live Chat untuk room aktif
+  onValue(ref(db, `rooms/${roomId}/events`), (snap) => {
+    const evs = Object.values(snap.val() || {}).slice(-6);
+    $("live-event-feed").innerHTML = evs.map(e => `<div class="event-line">${e.text || ""}</div>`).join("");
+  });
+
+  onValue(ref(db, `rooms/${roomId}/chat`), (snap) => {
+    const msgs = Object.values(snap.val() || {}).slice(-25);
+    $("chat-messages").innerHTML = msgs.map(m => `<div><strong>${m.senderName}:</strong> ${m.text}</div>`).join("");
+    if (!state.chatOpen && msgs.length > 0) {
+      state.unreadChat++;
+      $("chat-unread").textContent = String(state.unreadChat);
+      $("chat-unread").classList.remove("hidden");
+    }
+  });
+
+  startCanvasLoop();
+}
+
+function exitGameplay() {
+  state.inGame = false;
+  if (state.heartbeatTimer) { clearInterval(state.heartbeatTimer); state.heartbeatTimer = null; }
+  if (state.gameLoopId) { cancelAnimationFrame(state.gameLoopId); state.gameLoopId = null; }
+
+  if (state.user && state.currentRoomId) {
+    remove(ref(db, `rooms/${state.currentRoomId}/players/${state.user.uid}`));
+  }
+  state.currentRoomId = null;
+  $("gameplay-screen").classList.remove("active");
+  $("main-menu").classList.add("active");
+}
+
+$("btn-exit-game").onclick = exitGameplay;
+
+$("btn-toggle-fullscreen").onclick = async () => {
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+      $("btn-toggle-fullscreen").textContent = "🗗";
+    } else {
+      await document.exitFullscreen();
+      $("btn-toggle-fullscreen").textContent = "⛶";
+    }
+  } catch {
+    showToast("Fullscreen tidak didukung di perangkat ini");
+  }
+};
+
+$("btn-toggle-chat").onclick = () => {
+  state.chatOpen = !state.chatOpen;
+  $("chat-panel").classList.toggle("hidden", !state.chatOpen);
+  if (state.chatOpen) {
+    state.unreadChat = 0;
+    $("chat-unread").classList.add("hidden");
+  }
+};
+
+$("chat-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const text = ($("chat-input").value || "").trim();
+  if (!text || !state.user || !state.currentRoomId) return;
+  const now = Date.now();
+  if (now - state.lastChatSentAt < 1200) return showToast("Tunggu sebentar sebelum mengirim pesan lagi");
+  state.lastChatSentAt = now;
+  await push(ref(db, `rooms/${state.currentRoomId}/chat`), {
+    senderUid: state.user.uid,
+    senderName: state.profile.username,
+    text,
+    at: serverTimestamp()
+  });
+  $("chat-input").value = "";
+};
+
+function startCanvasLoop() {
+  const canvas = $("game-canvas");
+  const ctx = canvas.getContext("2d");
+
+  const step = () => {
+    if (!state.inGame) return;
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const now = Date.now();
+    if (state.ejectHeld) {
+      $("btn-eject").dispatchEvent(new Event("pointerdown"));
+    }
+
+    const shieldActive = now < state.spawnProtectedUntil;
+    $("hud-spawn-shield").classList.toggle("hidden", !shieldActive);
+
+    const roomData = state.rooms[state.currentRoomId] || {};
+    const bots = Object.values(roomData.bots || {});
+    const anomalies = Object.values(roomData.anomalies || {});
+    const mapObj = MAPS_CATALOG.find(m => m.id === state.equipped.map) || MAPS_CATALOG[0];
+
+    // Update makanan
+    for (const f of state.foods) {
+      f.x += f.vx || 0;
+      f.y += f.vy || 0;
+      f.vx = (f.vx || 0) * 0.92;
+      f.vy = (f.vy || 0) * 0.92;
+    }
+
+    // Update sel pemain: gerakan joystick, momentum, merge 15 detik, trap, anomali
+    for (let i = 0; i < state.cells.length; i++) {
+      const c = state.cells[i];
+      const speed = Math.max(1.8, 5.2 - Math.log10(Math.max(20, c.mass)) * 1.4);
+
+      if (state.joyDir.active) {
+        c.vx += state.joyDir.x * 0.45;
+        c.vy += state.joyDir.y * 0.45;
+      }
+      // Momentum & perlambatan natural
+      c.x += c.vx + (state.joyDir.active ? state.joyDir.x * speed * 0.55 : 0);
+      c.y += c.vy + (state.joyDir.active ? state.joyDir.y * speed * 0.55 : 0);
+      c.vx *= 0.9;
+      c.vy *= 0.9;
+
+      // Batas arena
+      c.x = Math.max(-1300, Math.min(1300, c.x));
+      c.y = Math.max(-1300, Math.min(1300, c.y));
+
+      const r = Math.sqrt(c.mass) * 3.2;
+
+      // Makan makanan
+      for (let fi = state.foods.length - 1; fi >= 0; fi--) {
+        const f = state.foods[fi];
+        if (Math.hypot(c.x - f.x, c.y - f.y) < r + 5) {
+          c.mass += f.mass;
+          state.foods.splice(fi, 1);
+          state.foods.push({
+            id: `f_${now}_${Math.random().toString(36).slice(2, 6)}`,
+            x: Math.floor(Math.random() * 2400) - 1200,
+            y: Math.floor(Math.random() * 2400) - 1200,
+            vx: 0, vy: 0, mass: 2, color: "#38bdf8"
+          });
+        }
+      }
+
+      // Trap: massa <= 150 sembunyi, massa > 150 pecah
+      for (const tr of state.traps) {
+        if (Math.hypot(c.x - tr.x, c.y - tr.y) < r + tr.r * 0.6 && c.mass > 150 && state.cells.length < 8) {
+          const parts = Math.min(4, 8 - state.cells.length + 1);
+          const each = c.mass / parts;
+          c.mass = each;
+          for (let p = 1; p < parts; p++) {
+            const ang = (Math.PI * 2 * p) / parts;
+            state.cells.push({
+              id: `${c.id}_t_${p}_${now}`,
+              x: c.x + Math.cos(ang) * 26,
+              y: c.y + Math.sin(ang) * 26,
+              vx: Math.cos(ang) * 5,
+              vy: Math.sin(ang) * 5,
+              mass: each,
+              splitAt: now,
+              mergeReadyAt: now + 15000
+            });
+          }
+          break;
+        }
+      }
+
+      // Black Hole (menarik & mengurangi massa) & White Hole (menghasilkan makanan)
+      for (const an of anomalies) {
+        const dx = (an.x || 0) - c.x;
+        const dy = (an.y || 0) - c.y;
+        const dist = Math.max(20, Math.hypot(dx, dy));
+        if (an.type === "black_hole" && dist < 380) {
+          const pull = (380 - dist) / 380;
+          c.x += (dx / dist) * pull * 3.5;
+          c.y += (dy / dist) * pull * 3.5;
+          if (!shieldActive) c.mass = Math.max(10, c.mass - pull * 0.14);
+        } else if (an.type === "white_hole" && state.foods.length < 220 && Math.random() < 0.08) {
+          const ang = Math.random() * Math.PI * 2;
+          state.foods.push({
+            id: `wh_${now}_${Math.random().toString(36).slice(2, 6)}`,
+            x: (an.x || 0) + Math.cos(ang) * 24,
+            y: (an.y || 0) + Math.sin(ang) * 24,
+            vx: Math.cos(ang) * 3.2,
+            vy: Math.sin(ang) * 3.2,
+            mass: 3,
+            color: "#fef08a"
           });
         }
       }
     }
-  }
 
-  // Ejected pellets
-  for (let e = game.ejects.length - 1; e >= 0; e--) {
-    const pel = game.ejects[e];
-    pel.x += pel.vx * dt * 20;
-    pel.y += pel.vy * dt * 20;
-    pel.vx *= 0.92;
-    pel.vy *= 0.92;
-    if (Math.hypot(pel.vx, pel.vy) < 0.25) {
-      game.foods.push({ x: pel.x, y: pel.y, mass: pel.mass, color: "#facc15" });
-      game.ejects.splice(e, 1);
-    }
-  }
-
-  // Black Hole (negative anomaly: pulls & drains mass)
-  if (!game.blackHole && now >= game.nextBlackHoleAt) {
-    game.blackHole = {
-      x: 500 + Math.random() * (WORLD_SIZE - 1000),
-      y: 500 + Math.random() * (WORLD_SIZE - 1000),
-      r: 68,
-      endsAt: now + 14000
-    };
-    pushEvent(state.currentRoomId, "anomaly", "Black Hole muncul di arena!");
-  }
-  if (game.blackHole) {
-    if (now >= game.blackHole.endsAt) {
-      game.blackHole = null;
-      game.nextBlackHoleAt = now + 22000;
-      pushEvent(state.currentRoomId, "anomaly", "Black Hole menghilang.");
-    } else {
-      for (const c of game.myCells) {
-        const dx = game.blackHole.x - c.x, dy = game.blackHole.y - c.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        if (dist < 320) {
-          const strength = (1 - dist / 320) * 180;
-          c.x += (dx / dist) * strength * dt;
-          c.y += (dy / dist) * strength * dt;
-          if (dist < game.blackHole.r + 25) {
-            c.mass = Math.max(10, c.mass - 12 * dt);
+    // Merge bertahap setelah 15 detik
+    if (state.cells.length > 1) {
+      const anchor = state.cells[0];
+      for (let i = state.cells.length - 1; i >= 1; i--) {
+        const sub = state.cells[i];
+        if (now >= (sub.mergeReadyAt || 0)) {
+          const dx = anchor.x - sub.x;
+          const dy = anchor.y - sub.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          sub.x += (dx / dist) * 3.2;
+          sub.y += (dy / dist) * 3.2;
+          if (dist < Math.sqrt(anchor.mass) * 3.2) {
+            anchor.mass += sub.mass;
+            state.cells.splice(i, 1);
           }
         }
       }
     }
-  }
 
-  // White Hole (positive anomaly: emits edible food particles)
-  if (!game.whiteHole && now >= game.nextWhiteHoleAt) {
-    game.whiteHole = {
-      x: 500 + Math.random() * (WORLD_SIZE - 1000),
-      y: 500 + Math.random() * (WORLD_SIZE - 1000),
-      r: 56,
-      endsAt: now + 14000,
-      lastEmit: 0
-    };
-    pushEvent(state.currentRoomId, "anomaly", "White Hole muncul dan menyebarkan makanan!");
-  }
-  if (game.whiteHole) {
-    if (now >= game.whiteHole.endsAt) {
-      game.whiteHole = null;
-      game.nextWhiteHoleAt = now + 22000;
-      pushEvent(state.currentRoomId, "anomaly", "White Hole berakhir.");
-    } else if (now - game.whiteHole.lastEmit > 450 && game.foods.length < 320) {
-      game.whiteHole.lastEmit = now;
-      const ang = Math.random() * Math.PI * 2;
-      game.foods.push({
-        x: game.whiteHole.x + Math.cos(ang) * (24 + Math.random() * 70),
-        y: game.whiteHole.y + Math.sin(ang) * (24 + Math.random() * 70),
-        mass: 3,
-        color: "#e0f2fe"
-      });
+    const totalMass = state.cells.reduce((a, b) => a + b.mass, 0);
+    $("hud-mass").textContent = String(Math.round(totalMass));
+
+    // Kamera mengikuti IO utama atau pecahan hidup
+    const targetCell = state.cells[0];
+    if (targetCell) {
+      state.camera.x += (targetCell.x - state.camera.x) * 0.1;
+      state.camera.y += (targetCell.y - state.camera.y) * 0.1;
+      const desiredZoom = Math.max(0.45, Math.min(1.15, 1.25 - Math.log10(Math.max(25, totalMass)) * 0.35));
+      state.camera.zoom += (desiredZoom - state.camera.zoom) * 0.06;
     }
-  }
 
-  // Camera smooth follow & dynamic zoom
-  const totalMass = Math.max(15, game.myCells.reduce((a, b) => a + b.mass, 0));
-  const avgX = game.myCells.reduce((a, b) => a + b.x, 0) / Math.max(1, game.myCells.length);
-  const avgY = game.myCells.reduce((a, b) => a + b.y, 0) / Math.max(1, game.myCells.length);
-  game.camX += (avgX - game.camX) * Math.min(1, dt * 8);
-  game.camY += (avgY - game.camY) * Math.min(1, dt * 8);
-  const desiredZoom = Math.max(0.45, Math.min(1.15, 1.15 - Math.log10(totalMass) * 0.22));
-  game.camZoom += (desiredZoom - game.camZoom) * Math.min(1, dt * 5);
+    // Render Canvas
+    ctx.fillStyle = mapObj.bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // HUD updates
-  document.getElementById("hudMass").textContent = String(Math.round(totalMass));
-  const mySess = state.user ? game.sessions[state.user.uid] : null;
-  const protLeft = mySess?.spawnProtUntil ? Math.max(0, Math.ceil((mySess.spawnProtUntil - now) / 1000)) : 0;
-  document.getElementById("hudSpawnProt").textContent = protLeft > 0 ? `Spawn Shield: ${protLeft}s` : "";
-}
+    ctx.save();
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.scale(state.camera.zoom, state.camera.zoom);
+    ctx.translate(-state.camera.x, -state.camera.y);
 
-function renderArena() {
-  const mapDef = MAPS.find(m => m.id === (game.roomMeta?.mapId || state.profile.activeMap)) || MAPS[0];
-  ctx.fillStyle = mapDef.bg;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // Grid
+    ctx.strokeStyle = mapObj.grid;
+    ctx.lineWidth = 1;
+    for (let gx = -1300; gx <= 1300; gx += 60) {
+      ctx.beginPath(); ctx.moveTo(gx, -1300); ctx.lineTo(gx, 1300); ctx.stroke();
+    }
+    for (let gy = -1300; gy <= 1300; gy += 60) {
+      ctx.beginPath(); ctx.moveTo(-1300, gy); ctx.lineTo(1300, gy); ctx.stroke();
+    }
 
-  ctx.save();
-  ctx.translate(canvas.width / 2, canvas.height / 2);
-  ctx.scale(game.camZoom, game.camZoom);
-  ctx.translate(-game.camX, -game.camY);
+    // Makanan
+    for (const f of state.foods) {
+      ctx.fillStyle = f.color;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-  // Grid
-  ctx.strokeStyle = mapDef.grid;
-  ctx.lineWidth = 1;
-  const step = 100;
-  for (let x = 0; x <= WORLD_SIZE; x += step) {
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_SIZE); ctx.stroke();
-  }
-  for (let y = 0; y <= WORLD_SIZE; y += step) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_SIZE, y); ctx.stroke();
-  }
-  ctx.strokeStyle = "rgba(56,189,248,0.45)";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
-
-  // Food
-  for (const f of game.foods) {
-    ctx.fillStyle = f.color;
-    ctx.beginPath();
-    ctx.arc(f.x, f.y, 4 + f.mass * 0.6, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Traps (no text on Trap)
-  for (const t of game.traps) {
-    ctx.fillStyle = "rgba(34,197,94,0.22)";
-    ctx.strokeStyle = "#22c55e";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  }
-
-  // Black Hole & White Hole
-  if (game.blackHole) {
-    ctx.fillStyle = "#020617";
-    ctx.strokeStyle = "#a855f7";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(game.blackHole.x, game.blackHole.y, game.blackHole.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  }
-  if (game.whiteHole) {
-    ctx.fillStyle = "rgba(224,242,254,0.88)";
-    ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(game.whiteHole.x, game.whiteHole.y, game.whiteHole.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  }
-
-  // Other players & bots from Firebase session
-  const myUid = state.user?.uid;
-  for (const [sid, s] of Object.entries(game.sessions || {})) {
-    if (sid === myUid || !s) continue;
-    const r = massToRadius(s.mass || 25);
-    const skinObj = SKINS.find(sk => sk.id === s.skin) || SKINS[0];
-    ctx.fillStyle = skinObj.color;
-    ctx.beginPath();
-    ctx.arc(s.x || 1500, s.y || 1500, r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 12px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(s.name || "IO", s.x || 1500, (s.y || 1500) + 4);
-  }
-
-  // My cells + Rank Aura
-  const mySkin = SKINS.find(sk => sk.id === state.profile.activeSkin) || SKINS[0];
-  const auraColor = RANK_AURA_COLORS[state.profile.rank] || "#38bdf8";
-  for (const c of game.myCells) {
-    const r = massToRadius(c.mass);
-    if (state.profile.settings?.particles !== false) {
-      ctx.save();
-      ctx.strokeStyle = auraColor;
+    // Trap (tanpa tulisan)
+    for (const tr of state.traps) {
+      ctx.fillStyle = "rgba(34, 197, 94, 0.25)";
+      ctx.strokeStyle = "#22c55e";
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(c.x, c.y, r + 4, 0, Math.PI * 2);
+      ctx.arc(tr.x, tr.y, tr.r, 0, Math.PI * 2);
+      ctx.fill();
       ctx.stroke();
-      ctx.restore();
     }
-    ctx.fillStyle = mySkin.color;
-    ctx.beginPath();
-    ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 12px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(state.profile.username || "You", c.x, c.y + 4);
-  }
 
-  ctx.restore();
+    // Bot
+    for (const b of bots) {
+      if (!b || b.alive === false) continue;
+      const br = Math.sqrt(Math.max(15, b.mass || 20)) * 3.2;
+      ctx.fillStyle = "#f97316";
+      ctx.beginPath();
+      ctx.arc(b.x || 0, b.y || 0, br, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = "12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(b.name || "Player", b.x || 0, (b.y || 0) + 4);
+    }
+
+    // Sel Pemain + Aura Rank
+    const skinObj = SKINS_CATALOG.find(s => s.id === state.equipped.skin) || SKINS_CATALOG[0];
+    for (const c of state.cells) {
+      const cr = Math.sqrt(Math.max(15, c.mass)) * 3.2;
+      if (state.settings.particles) {
+        ctx.save();
+        ctx.strokeStyle = state.profile.rank === "Diamond" ? "#e879f9" : "#38bdf8";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, cr + 5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = skinObj.color;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, cr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(state.profile.username, c.x, c.y + 4);
+    }
+
+    ctx.restore();
+    state.gameLoopId = requestAnimationFrame(step);
+  };
+
+  state.gameLoopId = requestAnimationFrame(step);
 }
 
-function renderMinimap() {
-  if (state.profile.settings?.minimap === false) return;
-  miniCtx.clearRect(0, 0, miniCanvas.width, miniCanvas.height);
-  const scale = miniCanvas.width / WORLD_SIZE;
-  for (const s of Object.values(game.sessions || {})) {
-    if (!s) continue;
-    miniCtx.fillStyle = s.uid === state.user?.uid ? "#38bdf8" : (s.isBot ? "#94a3b8" : "#f43f5e");
-    miniCtx.beginPath();
-    miniCtx.arc((s.x || 1500) * scale, (s.y || 1500) * scale, 2.3, 0, Math.PI * 2);
-    miniCtx.fill();
-  }
-}
-
-// ==================== MODAL & UTILITY HELPERS ====================
-window.openModal = function (id) {
-  document.getElementById(id)?.classList.add("open");
-  if (id === "roomsModal") renderRoomsModal();
-  if (id === "socialModal") renderSocialModal();
-  if (id === "skinsModal") renderSkinsModal();
-  if (id === "themesMapsModal") renderThemesMapsModal();
-  if (id === "leaderboardModal") renderLeaderboards();
-  if (id === "profileModal") {
-    document.getElementById("editUsernameInput").value = state.profile.username || "";
-  }
-};
-
-window.closeModal = function (id) {
-  document.getElementById(id)?.classList.remove("open");
-};
-
-function escapeHtml(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-// Initial immediate render before Firebase resolves
-renderMenuHud();
-renderRealtimeStats();
-renderLeaderboards();
-</script>
-</body>
-</html>
+// --- BOOTSTRAP ---
+setupControls();
+bindRealtimeWorldListeners();
+initAuthAndData();
