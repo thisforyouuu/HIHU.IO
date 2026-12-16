@@ -48,7 +48,6 @@
       z-index: 1;
     }
 
-    /* Top HUD */
     .top-hud {
       position: fixed;
       top: 14px;
@@ -212,7 +211,6 @@
       animation: devGoldShimmer 3.2s linear infinite;
     }
 
-    /* Lobby & Modals */
     .overlay-layer {
       position: fixed;
       inset: 0;
@@ -311,7 +309,6 @@
       grid-column: 1 / -1;
     }
 
-    /* Minimap & Chat */
     #minimapCanvas {
       position: fixed;
       right: 14px;
@@ -410,7 +407,7 @@
         <div>
           <h1 class="game-title">HIHU.io PRO</h1>
           <div class="status-line">
-            <span id="authStatusLabel">Guest Mode</span>
+            <span id="authStatusLabel">Guest (Status OFF)</span>
             <span id="lobbyDevPanelsSlot"></span>
           </div>
         </div>
@@ -479,8 +476,8 @@
     };
 
     const DEVELOPER_ACCOUNTS = {
-      uids: ["GANTI_DENGAN_UID_DEVELOPER"],
-      emails: ["GANTI_EMAIL_DEV@gmail.com"]
+      uids: ["RwhSJgs8DqS5IqboBPpZ8aXcXEy1"],
+      emails: []
     };
 
     let firebaseReady = false;
@@ -532,7 +529,6 @@
     const playerState = {
       name: "PastelCell",
       rankIndex: 0,
-      level: 1,
       skinId: "mint_pastel",
       isDeveloperAccount: false,
       isDeveloperActive: false
@@ -546,9 +542,10 @@
     let announcedRoomDevs = new Set();
     let remotePlayersInRoom = {};
     let roomUnsubscribers = [];
+    let heartbeatTimer = null;
 
     // =========================================================================
-    // 2. UTILITAS & STATUS DEVELOPER (MITOS + LOGO ∞ + ONLINE/OFF)
+    // 2. STATUS DEVELOPER (PANEL MITOS + LOGO ∞ + ONLINE/OFF)
     // =========================================================================
     function sanitizeName(raw, fallback = "Cell") {
       const cleaned = String(raw || "").trim().replace(/\s+/g, " ");
@@ -823,7 +820,6 @@
       ctx.clip();
 
       if (skin.style === "dev_sovereign") {
-        // Gradien Mint ke Lavender
         const bgGrad = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
         bgGrad.addColorStop(0, "#8ED6C2");
         bgGrad.addColorStop(0.5, "#CBE4DF");
@@ -831,7 +827,6 @@
         ctx.fillStyle = bgGrad;
         ctx.fillRect(x - r, y - r, r * 2, r * 2);
 
-        // Kelopak mandala emas melingkar
         const petals = 12;
         for (let i = 0; i < petals; i++) {
           const ang = (i / petals) * Math.PI * 2 + time * 0.12;
@@ -846,7 +841,6 @@
           ctx.restore();
         }
 
-        // Cincin emas dalam & medali tengah
         ctx.strokeStyle = "#E8C15A";
         ctx.lineWidth = Math.max(2, r * 0.05);
         ctx.beginPath();
@@ -875,7 +869,6 @@
 
       ctx.restore();
 
-      // Bingkai luar
       ctx.strokeStyle = skin.style === "dev_sovereign" ? "#E8C15A" : (skin.palette[1] || "#4A8B6E");
       ctx.lineWidth = Math.max(2, r * 0.06);
       ctx.beginPath();
@@ -891,7 +884,6 @@
       const skin = SKIN_MAP[skinId] || SKIN_MAP.mint_pastel;
       drawSkinPattern(ctx, skin, x, y, r, time);
 
-      // Label nama di tengah sel
       ctx.fillStyle = isDev ? "#FFFDF9" : "#23201C";
       ctx.font = `800 ${Math.max(11, Math.min(22, r * 0.34))}px 'Plus Jakarta Sans', sans-serif`;
       ctx.textAlign = "center";
@@ -982,6 +974,10 @@
       });
       roomUnsubscribers = [];
       remotePlayersInRoom = {};
+      if (heartbeatTimer) {
+        clearInterval(heartbeatTimer);
+        heartbeatTimer = null;
+      }
     }
 
     function subscribeToRoomAndDeveloperAlerts(roomId, roomName) {
@@ -990,16 +986,27 @@
 
       if (!firebaseReady || !db) return;
 
-      if (currentUser) {
+      const writePresenceHeartbeat = async () => {
+        if (!currentUser || !gameActive) return;
+        const ts = Date.now();
         const memberRef = ref(db, `rooms/${roomId}/players/${currentUser.uid}`);
-        try { onDisconnect(memberRef).remove(); } catch (_) {}
-        set(memberRef, {
+        try { await onDisconnect(memberRef).remove(); } catch (_) {}
+        await set(memberRef, {
           uid: currentUser.uid,
           name: playerState.name,
           isDeveloper: isDeveloperEffectivelyActive(),
-          lastSeen: Date.now()
+          lastSeen: ts
         });
-      }
+
+        if (currentMode === "ranked") {
+          const qRef = ref(db, `rankedQueue/${roomId}/players/${currentUser.uid}`);
+          try { await onDisconnect(qRef).remove(); } catch (_) {}
+          await update(qRef, { lastSeen: ts });
+        }
+      };
+
+      writePresenceHeartbeat();
+      heartbeatTimer = setInterval(writePresenceHeartbeat, 10000);
 
       const roomPlayersRef = ref(db, `rooms/${roomId}/players`);
       const unsubPlayers = onValue(roomPlayersRef, (snap) => {
@@ -1217,7 +1224,6 @@
     function renderLoop(nowMs) {
       const time = nowMs * 0.001;
 
-      // Preview Avatar di Lobby
       previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
       drawCellEntity(
         previewCtx,
@@ -1230,7 +1236,6 @@
         time
       );
 
-      // Arena utama
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = "#FAF7F2";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -1238,7 +1243,6 @@
       const camX = playerCell.x - canvas.width / 2;
       const camY = playerCell.y - canvas.height / 2;
 
-      // Grid halus
       ctx.strokeStyle = "rgba(35, 32, 28, 0.05)";
       ctx.lineWidth = 1;
       const gridStep = 80;
@@ -1288,7 +1292,6 @@
         document.getElementById("hudMass").textContent = Math.round(playerCell.r * 4);
       }
 
-      // Minimap
       minimapCtx.clearRect(0, 0, minimapCanvas.width, minimapCanvas.height);
       minimapCtx.fillStyle = "rgba(250, 247, 242, 0.9)";
       minimapCtx.fillRect(0, 0, minimapCanvas.width, minimapCanvas.height);
