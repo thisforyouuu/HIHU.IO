@@ -1,0 +1,3996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HIHU.io PRO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream-canvas: #FDFBF7;
+      --cream-card: #F4EFE6;
+      --cream-glass: rgba(253, 251, 247, 0.90);
+      --warm-border: #E6DEC8;
+      --charcoal: #2D2A26;
+      --muted-ink: #6E685F;
+      --soft-mint: #7EC8A7;
+      --soft-mint-dark: #5BA886;
+      --blush: #F2A6A6;
+      --pastel-gold: #E8C15A;
+      --lavender: #B8A9E6;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--cream-canvas);
+      color: var(--charcoal);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    #gameCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      z-index: 1;
+    }
+
+    .pastel-card {
+      background: var(--cream-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--warm-border);
+      box-shadow: 0 14px 38px -10px rgba(45, 42, 38, 0.09);
+    }
+
+    .pastel-subcard {
+      background: var(--cream-card);
+      border: 1px solid var(--warm-border);
+    }
+
+    .pastel-pill {
+      background: rgba(253, 251, 247, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid var(--warm-border);
+      box-shadow: 0 4px 16px rgba(45, 42, 38, 0.06);
+    }
+
+    .btn-mint {
+      background: linear-gradient(135deg, #7EC8A7 0%, #5BA886 100%);
+      color: #FDFBF7;
+      box-shadow: 0 6px 18px rgba(126, 200, 167, 0.36);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-mint:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+    .btn-mint:active {
+      transform: scale(0.97);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #E8C15A 0%, #CFA238 100%);
+      color: #2D2A26;
+      box-shadow: 0 6px 18px rgba(232, 193, 90, 0.34);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-gold:active {
+      transform: scale(0.97);
+    }
+
+    .btn-blush {
+      background: linear-gradient(135deg, #F2A6A6 0%, #DE7E7E 100%);
+      color: #FDFBF7;
+      box-shadow: 0 6px 18px rgba(242, 166, 166, 0.34);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-blush:active {
+      transform: scale(0.97);
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(110, 104, 95, 0.25);
+      border-radius: 999px;
+    }
+
+    @keyframes floatCoin {
+      0% { transform: translateY(0px) scale(0.9); opacity: 1; }
+      100% { transform: translateY(-38px) scale(1.12); opacity: 0; }
+    }
+
+    .coin-float-anim {
+      animation: floatCoin 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Fixed Bottom-Left Virtual Joystick */
+    #joystickZone {
+      position: fixed;
+      left: 20px;
+      bottom: 22px;
+      width: 124px;
+      height: 124px;
+      border-radius: 9999px;
+      background: rgba(244, 239, 230, 0.56);
+      border: 2px solid rgba(230, 222, 200, 0.95);
+      backdrop-filter: blur(6px);
+      z-index: 30;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(45, 42, 38, 0.08);
+    }
+
+    #joystickKnob {
+      width: 50px;
+      height: 50px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #FDFBF7, #E6DEC8);
+      border: 2.5px solid #7EC8A7;
+      box-shadow: 0 5px 14px rgba(45, 42, 38, 0.15);
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .action-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 9999px;
+      background: rgba(253, 251, 247, 0.88);
+      border: 2px solid var(--warm-border);
+      box-shadow: 0 8px 20px rgba(45, 42, 38, 0.12);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.09s ease, background 0.12s ease, border-color 0.12s ease;
+      touch-action: none;
+      color: var(--charcoal);
+    }
+    .action-btn:active, .action-btn.active {
+      transform: scale(0.91);
+      background: #7EC8A7;
+      color: #FDFBF7;
+      border-color: #5BA886;
+    }
+
+    @media (max-width: 640px) {
+      #joystickZone {
+        left: 14px;
+        bottom: 16px;
+        width: 110px;
+        height: 110px;
+      }
+      #joystickKnob {
+        width: 44px;
+        height: 44px;
+      }
+      .action-btn {
+        width: 56px;
+        height: 56px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Live 60 FPS Cream-Pastel Arena Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Non-Obstructive Toast Notifications -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4"></div>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN MENU OVERLAY (Live Animated Arena Visible Behind Translucent UI)  -->
+  <!-- ======================================================================= -->
+  <div id="mainMenuOverlay" class="fixed inset-0 z-20 flex flex-col justify-between p-3 sm:p-5 overflow-y-auto custom-scroll">
+    <!-- Top Navigation Bar -->
+    <header class="w-full max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Player Profile Summary Pill -->
+      <button id="openProfileBtn" class="pastel-card rounded-2xl p-2 pr-4 flex items-center gap-3 hover:scale-[1.01] transition text-left">
+        <div class="relative w-11 h-11 flex items-center justify-center shrink-0">
+          <canvas id="headerAvatarCanvas" width="72" height="72" class="w-11 h-11 rounded-full"></canvas>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span id="headerPlayerName" class="font-bold text-sm sm:text-base text-[#2D2A26] truncate max-w-[125px] sm:max-w-[165px]">PastelCell</span>
+            <span id="headerPrestigeBadge" class="hidden px-1.5 py-0.5 text-[10px] font-extrabold rounded-md bg-[#E8C15A]/30 text-[#2D2A26] border border-[#E8C15A]">P1</span>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-[#6E685F]">
+            <span id="headerRankLabel" class="font-bold text-[#5BA886]">Wood III</span>
+            <span>•</span>
+            <span id="headerLevelLabel" class="font-semibold">Lv. 1</span>
+          </div>
+        </div>
+      </button>
+
+      <!-- Right Action Pills -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <!-- Pastel Coin Balance -->
+        <div class="pastel-pill rounded-2xl px-3 py-2 flex items-center gap-1.5" title="Pastel Coins">
+          <span class="w-5 h-5 rounded-full bg-gradient-to-br from-[#F7DC88] to-[#D4A738] border border-[#FDFBF7] shadow-inner flex items-center justify-center text-[10px] font-black text-[#2D2A26]">$</span>
+          <span id="headerCoinCount" class="font-bold text-xs sm:text-sm text-[#2D2A26]">250</span>
+        </div>
+
+        <!-- Milestone Rewards -->
+        <button id="openRewardsBtn" class="pastel-pill rounded-2xl px-3 py-2 flex items-center gap-1.5 text-xs sm:text-sm font-bold hover:bg-[#F4EFE6] transition relative">
+          <svg class="w-4 h-4 text-[#CFA238]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>
+          <span class="hidden sm:inline">Rewards</span>
+          <span id="rewardDot" class="hidden w-2 h-2 rounded-full bg-[#F2A6A6] ring-2 ring-white"></span>
+        </button>
+
+        <!-- Skin Collection & Shop -->
+        <button id="openSkinsBtn" class="pastel-pill rounded-2xl px-3 py-2 flex items-center gap-1.5 text-xs sm:text-sm font-bold hover:bg-[#F4EFE6] transition">
+          <svg class="w-4 h-4 text-[#DE7E7E]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+          <span class="hidden sm:inline">Skins</span>
+        </button>
+
+        <!-- Friendlist -->
+        <button id="openFriendsBtn" class="pastel-pill rounded-2xl px-3 py-2 flex items-center gap-1.5 text-xs sm:text-sm font-bold hover:bg-[#F4EFE6] transition relative">
+          <svg class="w-4 h-4 text-[#8E7CC3]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span class="hidden sm:inline">Friends</span>
+          <span id="friendReqDot" class="hidden w-2 h-2 rounded-full bg-[#F2A6A6] ring-2 ring-white"></span>
+        </button>
+
+        <!-- Global Leaderboard -->
+        <button id="openLeaderboardBtn" class="pastel-pill rounded-2xl px-3 py-2 flex items-center gap-1.5 text-xs sm:text-sm font-bold hover:bg-[#F4EFE6] transition">
+          <svg class="w-4 h-4 text-[#5BA886]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span class="hidden sm:inline">Leaderboard</span>
+        </button>
+
+        <!-- Adaptive Quality Toggle -->
+        <button id="qualityToggleBtn" class="pastel-pill rounded-2xl px-2.5 py-2 text-[11px] font-bold text-[#6E685F] hover:bg-[#F4EFE6] transition" title="Toggle Graphics Quality">
+          <span id="qualityLabel">60 FPS • High</span>
+        </button>
+
+        <!-- Hubungkan Google -->
+        <button id="googleAuthBtn" class="pastel-pill rounded-2xl px-3 py-2 flex items-center gap-1.5 text-xs font-bold text-[#2D2A26] hover:bg-[#F4EFE6] transition">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 19.9 7.4 23 12 23z"/></svg>
+          <span id="googleAuthText">Hubungkan Google</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Center Hero & Room Browser -->
+    <main class="w-full max-w-5xl mx-auto my-auto py-3 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <!-- Left Card: Title, Nickname, Progress & Play Modes -->
+      <section class="lg:col-span-5 pastel-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F4EFE6] border border-[#E6DEC8] text-[11px] font-bold tracking-wider uppercase text-[#5BA886] mb-2">
+            <span class="w-2 h-2 rounded-full bg-[#7EC8A7] animate-pulse"></span>
+            Live Pastel Arena
+          </div>
+          <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#2D2A26]">
+            HIHU<span class="text-[#5BA886]">.io</span> <span class="text-xs align-top px-2 py-0.5 rounded-lg bg-[#E8C15A] text-[#2D2A26] font-extrabold">PRO</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-[#6E685F] mt-1">Cream-pastel Agar.io arena with live Firebase sync, momentum splits, and alternating cosmic anomalies.</p>
+
+          <!-- Nickname & Live Skin Preview -->
+          <div class="mt-4 flex items-center gap-3 pastel-subcard p-2.5 rounded-2xl">
+            <canvas id="menuPreviewCanvas" width="80" height="80" class="w-14 h-14 rounded-full shrink-0 cursor-pointer" title="Open Skin Collection"></canvas>
+            <div class="flex-1 min-w-0">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-[#6E685F] mb-1">Cell Nickname</label>
+              <input id="nicknameInput" type="text" maxlength="16" placeholder="Enter nickname..." class="w-full bg-[#FDFBF7] rounded-xl px-3 py-1.5 text-sm font-bold text-[#2D2A26] border border-[#E6DEC8] focus:outline-none focus:border-[#7EC8A7]" />
+            </div>
+          </div>
+
+          <!-- Dual Progress Bars: Ultra-Hard Rank & Account Level -->
+          <div class="mt-3 grid grid-cols-2 gap-2">
+            <div class="pastel-subcard rounded-2xl p-2.5">
+              <div class="flex justify-between items-center text-[11px] font-bold">
+                <span id="menuRankText" class="text-[#5BA886]">Wood III</span>
+                <span id="menuRankXpText" class="text-[#6E685F]">0 / 1,000</span>
+              </div>
+              <div class="w-full h-1.5 bg-[#E6DEC8] rounded-full mt-1.5 overflow-hidden">
+                <div id="menuRankBar" class="h-full bg-[#7EC8A7] rounded-full transition-all" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="pastel-subcard rounded-2xl p-2.5">
+              <div class="flex justify-between items-center text-[11px] font-bold">
+                <span id="menuLevelText" class="text-[#DE7E7E]">Level 1</span>
+                <span id="menuLevelXpText" class="text-[#6E685F]">0 / 250</span>
+              </div>
+              <div class="w-full h-1.5 bg-[#E6DEC8] rounded-full mt-1.5 overflow-hidden">
+                <div id="menuLevelBar" class="h-full bg-[#F2A6A6] rounded-full transition-all" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode Launchers -->
+        <div class="mt-5 flex flex-col gap-2.5">
+          <button id="quickPlayBtn" class="btn-mint w-full py-3.5 rounded-2xl font-display font-bold text-base tracking-wide flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+            PLAY PUBLIC ARENA
+          </button>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="rankedQueueBtn" class="btn-gold py-2.5 px-3 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+              RANKED MATCH
+            </button>
+            <button id="openCreateRoomBtn" class="pastel-pill py-2.5 px-3 rounded-2xl font-bold text-xs sm:text-sm text-[#2D2A26] hover:bg-[#F4EFE6] flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 text-[#8E7CC3]" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              CREATE ROOM
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Card: Room Browser -->
+      <section class="lg:col-span-7 pastel-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between max-h-[430px] lg:max-h-none">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="font-display font-bold text-lg text-[#2D2A26]">Room Browser</h2>
+              <p class="text-[11px] text-[#6E685F]">3 Permanent 24h Arenas & Live Realtime Public / Private Rooms</p>
+            </div>
+            <input id="roomSearchInput" type="text" placeholder="Search ID or name..." class="bg-[#FDFBF7] rounded-xl px-3 py-1.5 text-xs border border-[#E6DEC8] focus:outline-none focus:border-[#7EC8A7] w-32 sm:w-44" />
+          </div>
+
+          <div id="roomListContainer" class="space-y-2 overflow-y-auto custom-scroll pr-1 max-h-[290px]"></div>
+        </div>
+
+        <div class="mt-3 pt-2.5 border-t border-[#E6DEC8] flex items-center justify-between text-[11px] text-[#6E685F]">
+          <span id="firebaseSyncStatus" class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-[#E8C15A]"></span>
+            Connecting to Firebase...
+          </span>
+          <span>UID: <button id="copyUidQuickBtn" class="font-mono font-bold text-[#2D2A26] hover:underline">...</button></span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Controls Legend -->
+    <footer class="w-full max-w-6xl mx-auto text-center text-[11px] text-[#6E685F]">
+      Touch: Fixed Joystick + Split / Hold-Eject Icons • Desktop: WASD / Arrows or Mouse • Space: Split • W (Hold): Eject Mass
+    </footer>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- GAMEPLAY HUD OVERLAY (No Minimap, No Fullscreen Button)                 -->
+  <!-- ======================================================================= -->
+  <div id="gameplayHud" class="fixed inset-0 z-20 pointer-events-none hidden">
+    <!-- Top Left: [X] Exit Button + Compact Mass, Coin & Live Players Counter -->
+    <div class="fixed top-3 left-3 flex items-center gap-2 pointer-events-auto">
+      <button id="exitGameBtn" aria-label="Return to Menu" class="w-10 h-10 rounded-2xl pastel-pill flex items-center justify-center text-[#2D2A26] hover:bg-[#F2A6A6] hover:text-white transition font-bold">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div class="pastel-pill rounded-2xl px-3 py-1.5 flex items-center gap-3 text-xs">
+        <div>
+          <span class="text-[10px] uppercase font-bold text-[#6E685F] block leading-none">Mass</span>
+          <span id="hudMassValue" class="font-display font-bold text-sm text-[#2D2A26]">35</span>
+        </div>
+        <div class="w-px h-5 bg-[#E6DEC8]"></div>
+        <div class="flex items-center gap-1">
+          <span class="w-4 h-4 rounded-full bg-gradient-to-br from-[#F7DC88] to-[#D4A738] text-[9px] font-black text-[#2D2A26] flex items-center justify-center">$</span>
+          <span id="hudCoinValue" class="font-bold text-sm text-[#2D2A26]">0</span>
+        </div>
+        <div class="w-px h-5 bg-[#E6DEC8]"></div>
+        <div>
+          <span class="text-[10px] uppercase font-bold text-[#5BA886] block leading-none">Live</span>
+          <span id="hudLivePlayersCount" class="font-display font-bold text-sm text-[#2D2A26]">1</span>
+        </div>
+        <div id="hudRankedTimerBox" class="hidden pl-2 border-l border-[#E6DEC8]">
+          <span class="text-[10px] uppercase font-bold text-[#DE7E7E] block leading-none">Ranked</span>
+          <span id="hudRankedTimer" class="font-display font-bold text-sm text-[#2D2A26]">02:30</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Center: Anomaly Notification & Kill Feed (Max 3 Compact Notifications) -->
+    <div class="fixed top-3 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 w-full max-w-xs sm:max-w-sm px-2 pointer-events-none">
+      <div id="anomalyBanner" class="hidden px-3.5 py-1 rounded-full pastel-pill text-xs font-bold flex items-center gap-2">
+        <span id="anomalyDot" class="w-2.5 h-2.5 rounded-full bg-[#2D2A26] animate-ping"></span>
+        <span id="anomalyBannerText">Anomaly Active</span>
+      </div>
+      <div id="killFeedContainer" class="flex flex-col items-center gap-1 w-full"></div>
+    </div>
+
+    <!-- Top Right: Translucent Top 10 Mass Leaderboard -->
+    <div class="fixed top-3 right-3 w-36 sm:w-44 rounded-2xl bg-[#FDFBF7]/68 backdrop-blur-md border border-[#E6DEC8] p-2.5 text-[11px] pointer-events-none">
+      <div class="flex items-center justify-between font-display font-bold text-[#2D2A26] pb-1 mb-1 border-b border-[#E6DEC8]">
+        <span>Top 10 Mass</span>
+        <span id="hudRoomTag" class="text-[9px] font-mono text-[#6E685F]">PERM-01</span>
+      </div>
+      <ol id="hudLeaderboardList" class="space-y-0.5 text-[#2D2A26]"></ol>
+    </div>
+
+    <!-- Collapsible Live Chat -->
+    <div class="fixed bottom-36 sm:bottom-5 left-3 sm:left-44 z-30 pointer-events-auto">
+      <button id="toggleChatBtn" class="pastel-pill rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#2D2A26] flex items-center gap-1.5 mb-1.5">
+        <svg class="w-3.5 h-3.5 text-[#5BA886]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+        <span>Chat</span>
+      </button>
+
+      <div id="liveChatBox" class="hidden w-60 sm:w-72 rounded-2xl bg-[#FDFBF7]/85 backdrop-blur-md border border-[#E6DEC8] p-2.5 shadow-lg">
+        <div id="chatMessages" class="h-24 overflow-y-auto custom-scroll space-y-1 text-[11px] mb-2 pr-1"></div>
+        <div class="flex gap-1 mb-1.5 overflow-x-auto pb-0.5">
+          <button class="quick-chat-btn px-2 py-0.5 rounded-lg bg-[#F4EFE6] text-[10px] font-semibold hover:bg-[#7EC8A7] hover:text-white shrink-0">GG!</button>
+          <button class="quick-chat-btn px-2 py-0.5 rounded-lg bg-[#F4EFE6] text-[10px] font-semibold hover:bg-[#7EC8A7] hover:text-white shrink-0">Nice split!</button>
+          <button class="quick-chat-btn px-2 py-0.5 rounded-lg bg-[#F4EFE6] text-[10px] font-semibold hover:bg-[#7EC8A7] hover:text-white shrink-0">Watch out!</button>
+          <button class="quick-chat-btn px-2 py-0.5 rounded-lg bg-[#F4EFE6] text-[10px] font-semibold hover:bg-[#7EC8A7] hover:text-white shrink-0">Team?</button>
+        </div>
+        <form id="chatForm" class="flex gap-1">
+          <input id="chatInput" type="text" maxlength="48" placeholder="Send message..." class="flex-1 bg-white rounded-xl px-2.5 py-1 text-xs border border-[#E6DEC8] focus:outline-none" />
+          <button type="submit" class="px-2.5 py-1 rounded-xl bg-[#7EC8A7] text-white text-xs font-bold">Send</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Fixed Bottom-Left Virtual Joystick -->
+    <div id="joystickZone" class="pointer-events-auto">
+      <div id="joystickKnob"></div>
+    </div>
+
+    <!-- Bottom-Right Icon-Only Action Buttons: Hold-to-Eject & Split -->
+    <div class="fixed right-4 sm:right-6 bottom-5 sm:bottom-6 flex items-center gap-3 pointer-events-auto z-30">
+      <button id="ejectActionBtn" aria-label="Eject Mass" class="action-btn">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.25"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3M3 12h3m12 0h3"/>
+        </svg>
+      </button>
+
+      <button id="splitActionBtn" aria-label="Split Cell" class="action-btn">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <circle cx="8" cy="12" r="4.5"/>
+          <circle cx="16" cy="12" r="4.5"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 8l2-2m-2 10l2 2"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODALS BACKDROP                                                         -->
+  <!-- ======================================================================= -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 bg-[#2D2A26]/35 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <!-- 1. PLAYER PROFILE MODAL -->
+    <div id="profileModal" class="hidden pastel-card rounded-3xl w-full max-w-xl p-5 sm:p-6 relative max-h-[90vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between pb-3 border-b border-[#E6DEC8]">
+        <h3 class="font-display font-bold text-xl">Player Profile</h3>
+        <button class="close-modal-btn w-8 h-8 rounded-full bg-[#F4EFE6] border border-[#E6DEC8] flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="mt-4 flex flex-col sm:flex-row items-center gap-4 pastel-subcard p-4 rounded-2xl">
+        <canvas id="profileAuraCanvas" width="128" height="128" class="w-24 h-24 rounded-full shrink-0"></canvas>
+        <div class="flex-1 text-center sm:text-left min-w-0">
+          <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
+            <span id="profNameDisplay" class="font-display font-bold text-xl">PastelCell</span>
+            <span id="profTitleBadge" class="px-2 py-0.5 rounded-lg bg-[#7EC8A7]/20 text-[#2D2A26] text-xs font-bold">Novice Cell</span>
+          </div>
+          <div class="mt-1 flex items-center justify-center sm:justify-start gap-1.5 text-xs text-[#6E685F]">
+            <span>UID:</span>
+            <code id="profUidDisplay" class="font-mono bg-[#FDFBF7] px-2 py-0.5 rounded border border-[#E6DEC8] text-[11px] truncate max-w-[190px]">...</code>
+            <button id="profCopyUidBtn" class="px-2 py-0.5 rounded bg-[#7EC8A7] text-white text-[10px] font-bold">Copy</button>
+          </div>
+          <div class="mt-2 flex items-center justify-center sm:justify-start gap-2 flex-wrap">
+            <span id="profRankBadge" class="px-2.5 py-1 rounded-xl bg-[#FDFBF7] border border-[#E6DEC8] font-bold text-xs">Wood III</span>
+            <span id="profLevelBadge" class="px-2.5 py-1 rounded-xl bg-[#FDFBF7] border border-[#E6DEC8] font-bold text-xs text-[#DE7E7E]">Level 1</span>
+            <span id="profPrestigeBadge" class="px-2.5 py-1 rounded-xl bg-[#E8C15A]/30 border border-[#E8C15A] font-bold text-xs">Prestige 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rank, Prestige & Level Bars -->
+      <div class="mt-4 space-y-3">
+        <div class="bg-[#FDFBF7] p-3 rounded-2xl border border-[#E6DEC8]">
+          <div class="flex justify-between text-xs font-bold mb-1">
+            <span>Rank Progress (<span id="profRankSubLabel">Wood III → Wood II</span>)</span>
+            <span id="profRankXpLabel" class="text-[#5BA886]">0 / 1,000 XP</span>
+          </div>
+          <div class="w-full h-2.5 bg-[#F4EFE6] rounded-full overflow-hidden">
+            <div id="profRankBar" class="h-full bg-gradient-to-r from-[#7EC8A7] to-[#5BA886] rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="profPrestigeBox" class="hidden bg-[#E8C15A]/15 p-3 rounded-2xl border border-[#E8C15A]">
+          <div class="flex justify-between text-xs font-bold mb-1">
+            <span>Primordial Prestige (<span id="profPrestigeStage">Prestige 1</span>)</span>
+            <span id="profPrestigeXpLabel">0 / 50,000 XP</span>
+          </div>
+          <div class="w-full h-2.5 bg-[#F4EFE6] rounded-full overflow-hidden">
+            <div id="profPrestigeBar" class="h-full bg-gradient-to-r from-[#E8C15A] to-[#CFA238] rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-[#FDFBF7] p-3 rounded-2xl border border-[#E6DEC8]">
+          <div class="flex justify-between text-xs font-bold mb-1">
+            <span>Account Level (<span id="profLevelNum">1</span> / 1,000)</span>
+            <span id="profLevelXpLabel" class="text-[#DE7E7E]">0 / 250 XP</span>
+          </div>
+          <div class="w-full h-2.5 bg-[#F4EFE6] rounded-full overflow-hidden">
+            <div id="profLevelBar" class="h-full bg-gradient-to-r from-[#F2A6A6] to-[#DE7E7E] rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Statistics -->
+      <div class="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
+        <div class="pastel-subcard p-2.5 rounded-2xl">
+          <div class="text-[10px] uppercase font-bold text-[#6E685F]">Coins</div>
+          <div id="statCoins" class="font-display font-bold text-base text-[#CFA238]">250</div>
+        </div>
+        <div class="pastel-subcard p-2.5 rounded-2xl">
+          <div class="text-[10px] uppercase font-bold text-[#6E685F]">Matches</div>
+          <div id="statMatches" class="font-display font-bold text-base">0</div>
+        </div>
+        <div class="pastel-subcard p-2.5 rounded-2xl">
+          <div class="text-[10px] uppercase font-bold text-[#6E685F]">Ranked Wins</div>
+          <div id="statWins" class="font-display font-bold text-base text-[#5BA886]">0</div>
+        </div>
+        <div class="pastel-subcard p-2.5 rounded-2xl">
+          <div class="text-[10px] uppercase font-bold text-[#6E685F]">Eliminations</div>
+          <div id="statKills" class="font-display font-bold text-base">0</div>
+        </div>
+        <div class="pastel-subcard p-2.5 rounded-2xl col-span-2 sm:col-span-1">
+          <div class="text-[10px] uppercase font-bold text-[#6E685F]">Highest Mass</div>
+          <div id="statPeakMass" class="font-display font-bold text-base">35</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. SKIN COLLECTION & SHOP MODAL -->
+    <div id="skinsModal" class="hidden pastel-card rounded-3xl w-full max-w-3xl p-5 sm:p-6 relative max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-[#E6DEC8]">
+        <div>
+          <h3 class="font-display font-bold text-xl">My Skin Collection & Shop</h3>
+          <p class="text-xs text-[#6E685F]">Equipped skin updates identically across your profile and arena cells</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="px-3 py-1 rounded-xl pastel-subcard text-xs font-bold flex items-center gap-1">
+            <span class="text-[#CFA238]">$</span>
+            <span id="shopCoinDisplay">250</span>
+          </div>
+          <button class="close-modal-btn w-8 h-8 rounded-full bg-[#F4EFE6] border border-[#E6DEC8] flex items-center justify-center font-bold">✕</button>
+        </div>
+      </div>
+
+      <div class="flex gap-1.5 overflow-x-auto py-3 shrink-0">
+        <button data-skintab="collection" class="skin-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#7EC8A7] text-white">My Collection</button>
+        <button data-skintab="flags" class="skin-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#F4EFE6] text-[#2D2A26]">World Flags (Free)</button>
+        <button data-skintab="solid" class="skin-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#F4EFE6] text-[#2D2A26]">5 Pastel Solids (Free)</button>
+        <button data-skintab="premium" class="skin-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#F4EFE6] text-[#2D2A26]">10 Premium Shop</button>
+        <button data-skintab="rank" class="skin-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#F4EFE6] text-[#2D2A26]">8 Rank Exclusives</button>
+      </div>
+
+      <div id="skinGridContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 overflow-y-auto custom-scroll pr-1 flex-1 min-h-[260px]"></div>
+    </div>
+
+    <!-- 3. FRIENDLIST MODAL -->
+    <div id="friendsModal" class="hidden pastel-card rounded-3xl w-full max-w-lg p-5 sm:p-6 relative max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-[#E6DEC8]">
+        <h3 class="font-display font-bold text-xl">Friendlist</h3>
+        <button class="close-modal-btn w-8 h-8 rounded-full bg-[#F4EFE6] border border-[#E6DEC8] flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <form id="addFriendForm" class="mt-3 flex gap-2">
+        <input id="friendUidInput" type="text" placeholder="Enter friend UID..." class="flex-1 bg-[#FDFBF7] rounded-xl px-3 py-2 text-xs font-mono border border-[#E6DEC8] focus:outline-none focus:border-[#7EC8A7]" />
+        <button type="submit" class="btn-mint px-4 py-2 rounded-xl text-xs font-bold">Add UID</button>
+      </form>
+
+      <div id="incomingRequestsSection" class="mt-4 hidden">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-[#DE7E7E] mb-2">Incoming Requests</h4>
+        <div id="incomingRequestsList" class="space-y-2 max-h-32 overflow-y-auto custom-scroll"></div>
+      </div>
+
+      <div class="mt-4 flex-1 overflow-y-auto custom-scroll">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-[#6E685F] mb-2">Friends (Live Presence)</h4>
+        <div id="friendsListContainer" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <!-- 4. LEADERBOARD MODAL -->
+    <div id="leaderboardModal" class="hidden pastel-card rounded-3xl w-full max-w-xl p-5 sm:p-6 relative max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-[#E6DEC8]">
+        <h3 class="font-display font-bold text-xl">Live Global Leaderboard</h3>
+        <button class="close-modal-btn w-8 h-8 rounded-full bg-[#F4EFE6] border border-[#E6DEC8] flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="flex gap-2 my-3">
+        <button id="lbTabRank" class="flex-1 py-2 rounded-xl text-xs font-bold bg-[#7EC8A7] text-white">Top Rank</button>
+        <button id="lbTabLevel" class="flex-1 py-2 rounded-xl text-xs font-bold bg-[#F4EFE6] text-[#2D2A26]">Top Level</button>
+      </div>
+
+      <div id="globalLeaderboardList" class="space-y-2 overflow-y-auto custom-scroll flex-1 pr-1"></div>
+    </div>
+
+    <!-- 5. REWARDS MODAL -->
+    <div id="rewardsModal" class="hidden pastel-card rounded-3xl w-full max-w-2xl p-5 sm:p-6 relative max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-[#E6DEC8]">
+        <div>
+          <h3 class="font-display font-bold text-xl">Milestone Rewards</h3>
+          <p class="text-xs text-[#6E685F]">One-time rewards every 10 levels (up to Lv. 1,000) & rank promotions</p>
+        </div>
+        <button class="close-modal-btn w-8 h-8 rounded-full bg-[#F4EFE6] border border-[#E6DEC8] flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div id="rewardsListContainer" class="mt-3 space-y-2 overflow-y-auto custom-scroll flex-1 pr-1"></div>
+    </div>
+
+    <!-- 6. CREATE ROOM MODAL -->
+    <div id="createRoomModal" class="hidden pastel-card rounded-3xl w-full max-w-md p-5 sm:p-6 relative">
+      <div class="flex items-center justify-between pb-3 border-b border-[#E6DEC8]">
+        <h3 class="font-display font-bold text-xl">Create Room</h3>
+        <button class="close-modal-btn w-8 h-8 rounded-full bg-[#F4EFE6] border border-[#E6DEC8] flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <form id="createRoomForm" class="mt-4 space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-[#6E685F] mb-1">Room Name</label>
+          <input id="newRoomNameInput" type="text" maxlength="24" placeholder="e.g. Cream Mint Sanctuary" class="w-full bg-[#FDFBF7] rounded-xl px-3 py-2 text-sm font-semibold border border-[#E6DEC8]" required />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="roomTypePublicBtn" class="py-2.5 rounded-xl text-xs font-bold bg-[#7EC8A7] text-white">Public Room</button>
+          <button type="button" id="roomTypePrivateBtn" class="py-2.5 rounded-xl text-xs font-bold bg-[#F4EFE6] text-[#2D2A26]">Private Room</button>
+        </div>
+
+        <div id="privatePasswordField" class="hidden">
+          <label class="block text-xs font-bold text-[#6E685F] mb-1">Password (Auto-generated or Custom)</label>
+          <div class="flex gap-2">
+            <input id="newRoomPassInput" type="text" maxlength="16" class="flex-1 bg-[#FDFBF7] rounded-xl px-3 py-2 text-sm font-mono border border-[#E6DEC8]" />
+            <button type="button" id="regenPassBtn" class="px-3 py-2 rounded-xl bg-[#F4EFE6] border border-[#E6DEC8] text-xs font-bold">Auto</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-mint w-full py-3 rounded-2xl font-bold text-sm mt-2">Create & Enter Room</button>
+      </form>
+    </div>
+
+    <!-- 7. PRIVATE ROOM PASSWORD PROMPT -->
+    <div id="passwordPromptModal" class="hidden pastel-card rounded-3xl w-full max-w-sm p-5 sm:p-6 relative">
+      <div class="flex items-center justify-between pb-3 border-b border-[#E6DEC8]">
+        <h3 class="font-display font-bold text-lg">Private Room Locked</h3>
+        <button class="close-modal-btn w-8 h-8 rounded-full bg-[#F4EFE6] border border-[#E6DEC8] flex items-center justify-center font-bold">✕</button>
+      </div>
+      <p id="lockedRoomTitle" class="text-xs text-[#6E685F] mt-2">Enter password to unlock room.</p>
+      <form id="joinLockedRoomForm" class="mt-3 space-y-3">
+        <input id="joinRoomPassInput" type="text" placeholder="Password..." class="w-full bg-[#FDFBF7] rounded-xl px-3 py-2 text-sm font-mono border border-[#E6DEC8]" required />
+        <button type="submit" class="btn-mint w-full py-2.5 rounded-xl font-bold text-sm">Unlock & Join</button>
+      </form>
+    </div>
+
+    <!-- 8. RANKED MATCHMAKING & POST-MATCH SUMMARY MODAL -->
+    <div id="rankedModal" class="hidden pastel-card rounded-3xl w-full max-w-md p-6 text-center relative">
+      <h3 id="rankedModalTitle" class="font-display font-bold text-2xl text-[#2D2A26]">Ranked Matchmaking</h3>
+      <p id="rankedModalSubtitle" class="text-xs text-[#6E685F] mt-1">Matching 10 contenders for Ultra-Hard Ranked...</p>
+
+      <div id="rankedQueueProgressBox" class="my-5 pastel-subcard rounded-2xl p-4">
+        <div class="font-display text-3xl font-bold text-[#5BA886]" id="rankedPlayerCountText">1 / 10</div>
+        <div class="text-[11px] font-semibold text-[#6E685F] mt-1">Room ID: <span id="rankedQueueRoomId" class="font-mono font-bold">RK-0000</span></div>
+        <div class="w-full h-2 bg-[#FDFBF7] rounded-full mt-3 overflow-hidden border border-[#E6DEC8]">
+          <div id="rankedQueueBar" class="h-full bg-[#E8C15A] transition-all duration-300" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <div id="rankedSummaryBox" class="hidden my-4 pastel-subcard rounded-2xl p-4 text-left space-y-2 text-xs"></div>
+
+      <button id="rankedModalActionBtn" class="btn-blush w-full py-2.5 rounded-xl font-bold text-sm">Cancel Queue</button>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- FIREBASE v13.5.1 + REAL-TIME MULTIPLAYER & PHYSICS ENGINE              -->
+  <!-- ======================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      GoogleAuthProvider,
+      signInWithPopup,
+      linkWithPopup,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      get,
+      update,
+      push,
+      onValue,
+      remove,
+      onDisconnect
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+    // -------------------------------------------------------------------------
+    // 1. FIREBASE CONFIGURATION
+    // -------------------------------------------------------------------------
+    const firebaseConfig = {
+      apiKey: "AIzaSyDYf9Xr5D_OyUcROPZ8I1na0mpPG7dRz0E",
+      authDomain: "agar-io-7ace4.firebaseapp.com",
+      databaseURL: "https://agar-io-7ace4-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "agar-io-7ace4",
+      storageBucket: "agar-io-7ace4.firebasestorage.app",
+      messagingSenderId: "546729799389",
+      appId: "1:546729799389:web:c0e45d6c5d713345c9f534",
+      measurementId: "G-5Q4XRLKH3D"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (e) {}
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    // -------------------------------------------------------------------------
+    // 2. ULTRA-HARD RANK SYSTEM, PRIMORDIAL PRESTIGE & LEVEL 1-1,000
+    // -------------------------------------------------------------------------
+    const RANK_TIERS = [
+      { id: "wood_3", tier: "Wood", sub: "III", label: "Wood III", xpReq: 1000, auraColor: "#B08D6A", auraLevel: 1 },
+      { id: "wood_2", tier: "Wood", sub: "II", label: "Wood II", xpReq: 1500, auraColor: "#A37E58", auraLevel: 1 },
+      { id: "wood_1", tier: "Wood", sub: "I", label: "Wood I", xpReq: 2000, auraColor: "#946E48", auraLevel: 1 },
+
+      { id: "stone_3", tier: "Stone", sub: "III", label: "Stone III", xpReq: 3000, auraColor: "#A0A4AB", auraLevel: 2 },
+      { id: "stone_2", tier: "Stone", sub: "II", label: "Stone II", xpReq: 3500, auraColor: "#8E939B", auraLevel: 2 },
+      { id: "stone_1", tier: "Stone", sub: "I", label: "Stone I", xpReq: 4000, auraColor: "#7B818A", auraLevel: 2 },
+
+      { id: "bronze_4", tier: "Bronze", sub: "IV", label: "Bronze IV", xpReq: 6000, auraColor: "#D48C6A", auraLevel: 3 },
+      { id: "bronze_3", tier: "Bronze", sub: "III", label: "Bronze III", xpReq: 6000, auraColor: "#C97E5B", auraLevel: 3 },
+      { id: "bronze_2", tier: "Bronze", sub: "II", label: "Bronze II", xpReq: 6000, auraColor: "#BD704C", auraLevel: 3 },
+      { id: "bronze_1", tier: "Bronze", sub: "I", label: "Bronze I", xpReq: 6000, auraColor: "#B0623E", auraLevel: 3 },
+
+      { id: "silver_4", tier: "Silver", sub: "IV", label: "Silver IV", xpReq: 10000, auraColor: "#BCC7D4", auraLevel: 4 },
+      { id: "silver_3", tier: "Silver", sub: "III", label: "Silver III", xpReq: 10000, auraColor: "#A8B7C7", auraLevel: 4 },
+      { id: "silver_2", tier: "Silver", sub: "II", label: "Silver II", xpReq: 10000, auraColor: "#95A7BA", auraLevel: 4 },
+      { id: "silver_1", tier: "Silver", sub: "I", label: "Silver I", xpReq: 10000, auraColor: "#8297AD", auraLevel: 4 },
+
+      { id: "gold_4", tier: "Gold", sub: "IV", label: "Gold IV", xpReq: 15000, auraColor: "#E8C15A", auraLevel: 5 },
+      { id: "gold_3", tier: "Gold", sub: "III", label: "Gold III", xpReq: 15000, auraColor: "#E0B446", auraLevel: 5 },
+      { id: "gold_2", tier: "Gold", sub: "II", label: "Gold II", xpReq: 15000, auraColor: "#D6A633", auraLevel: 5 },
+      { id: "gold_1", tier: "Gold", sub: "I", label: "Gold I", xpReq: 15000, auraColor: "#CA9822", auraLevel: 5 },
+
+      { id: "platinum_5", tier: "Platinum", sub: "V", label: "Platinum V", xpReq: 22000, auraColor: "#7EC8A7", auraLevel: 6 },
+      { id: "platinum_4", tier: "Platinum", sub: "IV", label: "Platinum IV", xpReq: 22000, auraColor: "#6BBD99", auraLevel: 6 },
+      { id: "platinum_3", tier: "Platinum", sub: "III", label: "Platinum III", xpReq: 22000, auraColor: "#58B08A", auraLevel: 6 },
+      { id: "platinum_2", tier: "Platinum", sub: "II", label: "Platinum II", xpReq: 22000, auraColor: "#46A17B", auraLevel: 6 },
+      { id: "platinum_1", tier: "Platinum", sub: "I", label: "Platinum I", xpReq: 22000, auraColor: "#36916C", auraLevel: 6 },
+
+      { id: "diamond_5", tier: "Diamond", sub: "V", label: "Diamond V", xpReq: 35000, auraColor: "#9AB8F7", auraLevel: 7 },
+      { id: "diamond_4", tier: "Diamond", sub: "IV", label: "Diamond IV", xpReq: 35000, auraColor: "#84A7F2", auraLevel: 7 },
+      { id: "diamond_3", tier: "Diamond", sub: "III", label: "Diamond III", xpReq: 35000, auraColor: "#6E96ED", auraLevel: 7 },
+      { id: "diamond_2", tier: "Diamond", sub: "II", label: "Diamond II", xpReq: 35000, auraColor: "#5885E8", auraLevel: 7 },
+      { id: "diamond_1", tier: "Diamond", sub: "I", label: "Diamond I", xpReq: 75000, auraColor: "#4274E0", auraLevel: 7 },
+
+      { id: "primordial", tier: "Primordial", sub: "", label: "Primordial", xpReq: 0, auraColor: "#F2A6A6", auraLevel: 8 },
+      { id: "primordial_ascendant", tier: "Primordial", sub: "Apex", label: "Primordial", xpReq: 0, auraColor: "#E8C15A", auraLevel: 8 }
+    ];
+
+    const PRESTIGE_MILESTONES = [
+      50000, 100000, 175000, 275000, 400000,
+      550000, 750000, 1000000, 1300000, 1700000
+    ];
+
+    function getPrestigeRequirement(stage) {
+      if (stage <= PRESTIGE_MILESTONES.length) {
+        return PRESTIGE_MILESTONES[stage - 1];
+      }
+      const extra = stage - PRESTIGE_MILESTONES.length;
+      return 1700000 + extra * 450000;
+    }
+
+    function computePrestigeFromXp(totalPrestigeXp) {
+      let stage = 0;
+      while (totalPrestigeXp >= getPrestigeRequirement(stage + 1)) {
+        stage++;
+      }
+      const prevReq = stage === 0 ? 0 : getPrestigeRequirement(stage);
+      const nextReq = getPrestigeRequirement(stage + 1);
+      return { stage, prevReq, nextReq };
+    }
+
+    function getLevelXpRequired(level) {
+      if (level >= 1000) return 999999999;
+      return Math.floor(250 + Math.pow(level, 1.42) * 35);
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. SKINS CATALOG (24 World Flags Free, 5 Pastel Solids Free, 10 Premium, 8 Rank)
+    // -------------------------------------------------------------------------
+    const WORLD_FLAGS = [
+      { id: "flag_id", name: "Indonesia", type: "flag", colors: ["#E70011", "#FFFFFF"], pattern: "h2" },
+      { id: "flag_jp", name: "Japan", type: "flag", colors: ["#FFFFFF", "#BC002D"], pattern: "circle" },
+      { id: "flag_kr", name: "South Korea", type: "flag", colors: ["#FFFFFF", "#CD2E3A", "#0047A0"], pattern: "taegeuk" },
+      { id: "flag_us", name: "USA", type: "flag", colors: ["#B22234", "#FFFFFF", "#3C3B6E"], pattern: "us" },
+      { id: "flag_gb", name: "UK", type: "flag", colors: ["#012169", "#FFFFFF", "#C8102E"], pattern: "uk" },
+      { id: "flag_br", name: "Brazil", type: "flag", colors: ["#009C3B", "#FFDF00", "#002776"], pattern: "diamond" },
+      { id: "flag_de", name: "Germany", type: "flag", colors: ["#1D1D1B", "#DD0000", "#FFCE00"], pattern: "h3" },
+      { id: "flag_fr", name: "France", type: "flag", colors: ["#002395", "#FFFFFF", "#ED2939"], pattern: "v3" },
+      { id: "flag_it", name: "Italy", type: "flag", colors: ["#009246", "#FFFFFF", "#CE2B37"], pattern: "v3" },
+      { id: "flag_es", name: "Spain", type: "flag", colors: ["#AA151B", "#F1BF00", "#AA151B"], pattern: "h3" },
+      { id: "flag_ar", name: "Argentina", type: "flag", colors: ["#74ACDF", "#FFFFFF", "#F6B40E"], pattern: "h3_sun" },
+      { id: "flag_ca", name: "Canada", type: "flag", colors: ["#FF0000", "#FFFFFF", "#FF0000"], pattern: "v3_dot" },
+      { id: "flag_au", name: "Australia", type: "flag", colors: ["#00008B", "#FFFFFF", "#FF0000"], pattern: "stars" },
+      { id: "flag_in", name: "India", type: "flag", colors: ["#FF9933", "#FFFFFF", "#138808"], pattern: "h3_wheel" },
+      { id: "flag_tr", name: "Turkey", type: "flag", colors: ["#E30A17", "#FFFFFF"], pattern: "circle" },
+      { id: "flag_sa", name: "Saudi Arabia", type: "flag", colors: ["#006C35", "#FFFFFF"], pattern: "h2_stripe" },
+      { id: "flag_th", name: "Thailand", type: "flag", colors: ["#A51931", "#F4F5F8", "#2D2A4A"], pattern: "th" },
+      { id: "flag_vn", name: "Vietnam", type: "flag", colors: ["#DA251D", "#FFFF00"], pattern: "circle" },
+      { id: "flag_my", name: "Malaysia", type: "flag", colors: ["#CC0001", "#FFFFFF", "#010066"], pattern: "us" },
+      { id: "flag_sg", name: "Singapore", type: "flag", colors: ["#EF3340", "#FFFFFF"], pattern: "h2" },
+      { id: "flag_ph", name: "Philippines", type: "flag", colors: ["#0038A8", "#CE1126", "#FCD116"], pattern: "ph" },
+      { id: "flag_nl", name: "Netherlands", type: "flag", colors: ["#AE1C28", "#FFFFFF", "#21468B"], pattern: "h3" },
+      { id: "flag_se", name: "Sweden", type: "flag", colors: ["#006AA7", "#FECC02"], pattern: "nordic" },
+      { id: "flag_ch", name: "Switzerland", type: "flag", colors: ["#D52B1E", "#FFFFFF"], pattern: "cross" }
+    ];
+
+    const SOLID_SKINS = [
+      { id: "solid_mint", name: "Cream Mint", type: "solid", color: "#7EC8A7", price: 0 },
+      { id: "solid_blush", name: "Blush Peach", type: "solid", color: "#F2A6A6", price: 0 },
+      { id: "solid_sky", name: "Sky Mist", type: "solid", color: "#9CC5E8", price: 0 },
+      { id: "solid_lavender", name: "Lavender Cloud", type: "solid", color: "#B8A9E6", price: 0 },
+      { id: "solid_butter", name: "Butter Lemon", type: "solid", color: "#E8C15A", price: 0 }
+    ];
+
+    const PREMIUM_SKINS = [
+      { id: "prem_sakura", name: "Sakura Bloom", type: "premium", price: 150, palette: ["#FAD2E1", "#F2A6A6", "#FDFBF7"], style: "petals" },
+      { id: "prem_koi", name: "Golden Koi", type: "premium", price: 220, palette: ["#FDFBF7", "#E88D67", "#2D2A26"], style: "koi" },
+      { id: "prem_matcha", name: "Matcha Swirl", type: "premium", price: 280, palette: ["#DCE7D5", "#7EC8A7", "#FDFBF7"], style: "swirl" },
+      { id: "prem_nebula", name: "Pastel Nebula", type: "premium", price: 350, palette: ["#B8A9E6", "#9CC5E8", "#F2A6A6"], style: "nebula" },
+      { id: "prem_marble", name: "Cream Marble", type: "premium", price: 420, palette: ["#FDFBF7", "#E8C15A", "#C8BFA8"], style: "rings" },
+      { id: "prem_sunset", name: "Terracotta Sun", type: "premium", price: 500, palette: ["#F4A261", "#E76F51", "#E8C15A"], style: "rings" },
+      { id: "prem_aurora", name: "Nordic Aurora", type: "premium", price: 620, palette: ["#A8DADC", "#7EC8A7", "#B8A9E6"], style: "nebula" },
+      { id: "prem_nectar", name: "Royal Nectar", type: "premium", price: 750, palette: ["#E8C15A", "#F4EFE6", "#CFA238"], style: "facet" },
+      { id: "prem_velvet", name: "Charcoal Velvet", type: "premium", price: 900, palette: ["#2D2A26", "#7EC8A7", "#E8C15A"], style: "rings" },
+      { id: "prem_astral", name: "Astral Pearl", type: "premium", price: 1200, palette: ["#FDFBF7", "#E8C15A", "#B8A9E6"], style: "facet" }
+    ];
+
+    const RANK_SKINS = [
+      { id: "rank_stone", name: "Rune Monolith", type: "rank", reqLabel: "Stone III", reqRankIdx: 3, reqPrestige: 0, palette: ["#B7B7A4", "#6B705C", "#F4EFE6"], style: "facet" },
+      { id: "rank_bronze", name: "Forged Ember", type: "rank", reqLabel: "Bronze IV", reqRankIdx: 6, reqPrestige: 0, palette: ["#DDA15E", "#BC6C25", "#FDFBF7"], style: "rings" },
+      { id: "rank_silver", name: "Moonlit Crest", type: "rank", reqLabel: "Silver IV", reqRankIdx: 10, reqPrestige: 0, palette: ["#E2ECE9", "#8E9AAF", "#FFFFFF"], style: "facet" },
+      { id: "rank_gold", name: "Solar Sovereign", type: "rank", reqLabel: "Gold IV", reqRankIdx: 14, reqPrestige: 0, palette: ["#E8C15A", "#CFA238", "#FFF8DC"], style: "rings" },
+      { id: "rank_platinum", name: "Aether Prism", type: "rank", reqLabel: "Platinum V", reqRankIdx: 18, reqPrestige: 0, palette: ["#7EC8A7", "#457B9D", "#FDFBF7"], style: "facet" },
+      { id: "rank_diamond", name: "Starlight Facet", type: "rank", reqLabel: "Diamond V", reqRankIdx: 23, reqPrestige: 0, palette: ["#9AB8F7", "#4361EE", "#FFFFFF"], style: "facet" },
+      { id: "rank_primordial", name: "Primordial Genesis", type: "rank", reqLabel: "Primordial", reqRankIdx: 28, reqPrestige: 0, palette: ["#F2A6A6", "#E8C15A", "#FDFBF7"], style: "rings" },
+      { id: "rank_prestige1", name: "Ascendant Crown", type: "rank", reqLabel: "Prestige 1", reqRankIdx: 28, reqPrestige: 1, palette: ["#E8C15A", "#B8A9E6", "#FDFBF7"], style: "petals" }
+    ];
+
+    const ALL_SKINS = [...SOLID_SKINS, ...WORLD_FLAGS, ...PREMIUM_SKINS, ...RANK_SKINS];
+    const SKIN_MAP = Object.fromEntries(ALL_SKINS.map(s => [s.id, s]));
+
+    // -------------------------------------------------------------------------
+    // 4. PLAYER STATE & FIREBASE REALTIME DATABASE MULTIPLAYER SYNC
+    // -------------------------------------------------------------------------
+    const defaultOwnedSkins = [
+      ...SOLID_SKINS.map(s => s.id),
+      ...WORLD_FLAGS.map(s => s.id)
+    ];
+
+    let playerState = {
+      uid: "guest-" + Math.random().toString(36).slice(2, 10),
+      isAnonymous: true,
+      name: "PastelCell",
+      equippedSkin: "solid_mint",
+      ownedSkins: Object.fromEntries(defaultOwnedSkins.map(id => [id, true])),
+      rankIndex: 0,
+      rankXp: 0,
+      promotionHistory: [],
+      level: 1,
+      levelXp: 0,
+      prestige: 0,
+      prestigeXp: 0,
+      coins: 250,
+      claimedRewards: {},
+      title: "Novice Cell",
+      stats: {
+        gamesPlayed: 0,
+        wins: 0,
+        kills: 0,
+        peakMass: 35,
+        coinsCollected: 0
+      },
+      friends: {},
+      friendRequests: {
+        incoming: {},
+        outgoing: {}
+      },
+      transactions: []
+    };
+
+    let firebaseReady = false;
+    let currentUser = null;
+    let incomingRequests = {};
+    let outgoingRequests = {};
+    let friendsPresence = {};
+    let allPresenceMap = {};
+    let liveRoomsData = {};
+    let remotePlayersInRoom = {}; // uid -> live cell snapshot
+    let topRankLeaderboard = [];
+    let topLevelLeaderboard = [];
+    let roomChatUnsub = null;
+    let roomPlayersUnsub = null;
+
+    function hasOwnedSkin(skinId) {
+      return Boolean(playerState.ownedSkins && playerState.ownedSkins[skinId]);
+    }
+
+    function addOwnedSkin(skinId) {
+      if (!playerState.ownedSkins || typeof playerState.ownedSkins !== "object") {
+        playerState.ownedSkins = {};
+      }
+      playerState.ownedSkins[skinId] = true;
+    }
+
+    function computeRankScore(rankIndex, prestige, rankXp, prestigeXp) {
+      const safeRank = Math.max(0, Math.min(29, Number(rankIndex) || 0));
+      const safePrestige = Math.max(0, Number(prestige) || 0);
+      const safeRankXp = Math.max(0, Number(rankXp) || 0);
+      const safePrestigeXp = Math.max(0, Number(prestigeXp) || 0);
+      return safeRank * 1000000 + safePrestige * 500000 + safeRankXp + safePrestigeXp * 0.1;
+    }
+
+    function sanitizeName(rawName, fallback = "PastelCell") {
+      const cleaned = String(rawName || "").trim().slice(0, 24);
+      if (cleaned.length >= 1) return cleaned;
+      return fallback.slice(0, 24);
+    }
+
+    function buildValidatedUserPayload(uid) {
+      const safeName = sanitizeName(playerState.name, "PastelCell");
+      const safeSkin = typeof playerState.equippedSkin === "string" && playerState.equippedSkin.length > 0 && playerState.equippedSkin.length <= 64
+        ? playerState.equippedSkin
+        : "solid_mint";
+
+      const ownedMap = {};
+      for (const skinId of defaultOwnedSkins) {
+        ownedMap[skinId] = true;
+      }
+      for (const [k, v] of Object.entries(playerState.ownedSkins || {})) {
+        if (typeof k === "string" && k.length > 0 && (typeof v === "boolean" || typeof v === "number")) {
+          ownedMap[k] = v;
+        }
+      }
+
+      const prestigeInfo = computePrestigeFromXp(Math.max(0, Number(playerState.prestigeXp) || 0));
+      const safeRankIndex = Math.max(0, Math.min(29, Math.floor(Number(playerState.rankIndex) || 0)));
+      const safeRankXp = Math.max(0, Number(playerState.rankXp) || 0);
+      const safePrestige = Math.max(0, Math.floor(prestigeInfo.stage));
+      const safePrestigeXp = Math.max(0, Number(playerState.prestigeXp) || 0);
+      const safeLevel = Math.max(1, Math.min(1000, Math.floor(Number(playerState.level) || 1)));
+      const safeLevelXp = Math.max(0, Number(playerState.levelXp) || 0);
+      const safeCoins = Math.max(0, Number(playerState.coins) || 0);
+
+      const safeGames = Math.max(0, Number(playerState.stats?.gamesPlayed) || 0);
+      const safeWins = Math.max(0, Number(playerState.stats?.wins) || 0);
+      const safeKills = Math.max(0, Number(playerState.stats?.kills) || 0);
+      const safePeakMass = Math.max(0, Number(playerState.stats?.peakMass) || 0);
+      const safeCoinsCollected = Math.max(0, Number(playerState.stats?.coinsCollected) || 0);
+
+      const safeClaimed = {};
+      for (const [rk, rv] of Object.entries(playerState.claimedRewards || {})) {
+        if (rv === true) safeClaimed[rk] = true;
+      }
+
+      const safeFriends = {};
+      for (const [fk, fv] of Object.entries(playerState.friends || {})) {
+        if (typeof fv === "boolean") {
+          safeFriends[fk] = fv;
+        } else if (fv && typeof fv === "object" && typeof fv.since === "number") {
+          safeFriends[fk] = { since: fv.since };
+        } else if (fv && typeof fv === "object") {
+          safeFriends[fk] = { since: Date.now() };
+        }
+      }
+
+      return {
+        uid,
+        name: safeName,
+        title: String(playerState.title || "Novice Cell").slice(0, 32),
+        profile: {
+          name: safeName,
+          uid
+        },
+        equippedSkin: safeSkin,
+        ownedSkins: ownedMap,
+        stats: {
+          gamesPlayed: safeGames,
+          wins: safeWins,
+          kills: safeKills,
+          peakMass: safePeakMass,
+          coinsCollected: safeCoinsCollected
+        },
+        progression: {
+          rankIndex: safeRankIndex,
+          rankXp: safeRankXp,
+          prestige: safePrestige,
+          prestigeXp: safePrestigeXp,
+          level: safeLevel,
+          levelXp: safeLevelXp,
+          coins: safeCoins
+        },
+        claimedRewards: safeClaimed,
+        friends: safeFriends
+      };
+    }
+
+    function syncLeaderboardEntries(uid, userPayload) {
+      if (!firebaseReady || !currentUser) return;
+      const rankInfo = RANK_TIERS[Math.min(userPayload.progression.rankIndex, RANK_TIERS.length - 1)];
+      const rankScore = computeRankScore(
+        userPayload.progression.rankIndex,
+        userPayload.progression.prestige,
+        userPayload.progression.rankXp,
+        userPayload.progression.prestigeXp
+      );
+
+      set(ref(db, `leaderboard/topRank/${uid}`), {
+        name: userPayload.profile.name,
+        rankLabel: rankInfo.label,
+        rankScore,
+        isBot: false
+      }).catch(() => {});
+
+      set(ref(db, `leaderboard/topLevel/${uid}`), {
+        name: userPayload.profile.name,
+        level: userPayload.progression.level,
+        levelXp: userPayload.progression.levelXp,
+        isBot: false
+      }).catch(() => {});
+
+      for (let i = 0; i < Math.min(5, bots.length); i++) {
+        const b = bots[i];
+        const cappedRankIdx = Math.min(22, Math.max(0, b.rankIndex));
+        const cappedLevel = Math.max(1, Math.min(60, b.level));
+        const bRank = RANK_TIERS[cappedRankIdx];
+        const bId = `bot_slot_${i}`;
+
+        set(ref(db, `leaderboard/topRank/${bId}`), {
+          name: sanitizeName(b.name, "PastelBot"),
+          rankLabel: bRank.label,
+          rankScore: computeRankScore(cappedRankIdx, 0, 1200 + i * 250, 0),
+          isBot: true
+        }).catch(() => {});
+
+        set(ref(db, `leaderboard/topLevel/${bId}`), {
+          name: sanitizeName(b.name, "PastelBot"),
+          level: cappedLevel,
+          levelXp: 150 + i * 40,
+          isBot: true
+        }).catch(() => {});
+      }
+    }
+
+    function savePlayerProfileToFirebase() {
+      const safeName = sanitizeName(playerState.name, "PastelCell");
+      playerState.name = safeName;
+      playerState.coins = Math.max(0, Number(playerState.coins) || 0);
+      playerState.level = Math.max(1, Math.min(1000, Math.floor(Number(playerState.level) || 1)));
+      playerState.levelXp = Math.max(0, Number(playerState.levelXp) || 0);
+      playerState.rankIndex = Math.max(0, Math.min(29, Math.floor(Number(playerState.rankIndex) || 0)));
+      playerState.rankXp = Math.max(0, Number(playerState.rankXp) || 0);
+      playerState.prestigeXp = Math.max(0, Number(playerState.prestigeXp) || 0);
+      playerState.prestige = computePrestigeFromXp(playerState.prestigeXp).stage;
+
+      try { localStorage.setItem("hihu_pro_v2_backup", JSON.stringify(playerState)); } catch (e) {}
+      if (!firebaseReady || !currentUser) return;
+
+      const uid = currentUser.uid;
+      const payload = buildValidatedUserPayload(uid);
+
+      update(ref(db, `users/${uid}`), {
+        profile: payload.profile,
+        equippedSkin: payload.equippedSkin,
+        ownedSkins: payload.ownedSkins,
+        stats: payload.stats,
+        progression: payload.progression,
+        claimedRewards: payload.claimedRewards,
+        friends: payload.friends
+      }).catch(() => {});
+
+      syncLeaderboardEntries(uid, payload);
+    }
+
+    function recordPromotionInFirebase(fromLabel, toLabel) {
+      const entry = {
+        from: String(fromLabel),
+        to: String(toLabel),
+        timestamp: Date.now()
+      };
+      playerState.promotionHistory.push(entry);
+      if (!firebaseReady || !currentUser) return;
+      push(ref(db, `users/${currentUser.uid}/promotionHistory`), entry).catch(() => {});
+    }
+
+    function logCoinTransaction(type, amount, note) {
+      const deltaNum = Number(amount);
+      if (!Number.isFinite(deltaNum)) return;
+      const txPayload = {
+        delta: deltaNum,
+        reason: `${String(type)}: ${String(note)}`.slice(0, 80),
+        timestamp: Date.now()
+      };
+      playerState.transactions.unshift(txPayload);
+      playerState.transactions = playerState.transactions.slice(0, 30);
+      if (!firebaseReady || !currentUser) return;
+      push(ref(db, `users/${currentUser.uid}/coinTransactions`), txPayload).catch(() => {});
+    }
+
+    function publishRoomToFirebase(roomId, name, type) {
+      const validTypes = ["permanent", "public", "private", "ranked"];
+      const safeType = validTypes.includes(type) ? type : "public";
+      const safeId = String(roomId).replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 32);
+      const safeName = sanitizeName(name, "Pastel Arena");
+
+      const roomEntry = {
+        id: safeId,
+        name: safeName,
+        type: safeType
+      };
+
+      liveRoomsData[safeId] = {
+        ...liveRoomsData[safeId],
+        ...roomEntry
+      };
+
+      if (firebaseReady && currentUser) {
+        set(ref(db, `rooms/${safeId}`), roomEntry).catch(() => {});
+      }
+      return safeId;
+    }
+
+    function setupPresence(uid, roomId = "lobby") {
+      const statusRef = ref(db, `presence/${uid}`);
+      const connectedRef = ref(db, ".info/connected");
+      onValue(connectedRef, (snap) => {
+        if (snap.val() === true) {
+          onDisconnect(statusRef).set({ online: false, roomId: null, lastSeen: Date.now() });
+          set(statusRef, { online: true, roomId, lastSeen: Date.now() }).catch(() => {});
+        }
+      }, () => {});
+    }
+
+    function updatePresenceRoom(roomId) {
+      if (!firebaseReady || !currentUser) return;
+      const statusRef = ref(db, `presence/${currentUser.uid}`);
+      onDisconnect(statusRef).set({ online: false, roomId: null, lastSeen: Date.now() });
+      set(statusRef, { online: true, roomId, lastSeen: Date.now() }).catch(() => {});
+    }
+
+    // Real-time room players & live chat listeners
+    function attachRoomRealtimeListeners(roomId) {
+      if (roomPlayersUnsub) { roomPlayersUnsub(); roomPlayersUnsub = null; }
+      if (roomChatUnsub) { roomChatUnsub(); roomChatUnsub = null; }
+      remotePlayersInRoom = {};
+      document.getElementById("chatMessages").innerHTML = "";
+
+      if (!firebaseReady || !currentUser) {
+        updateLivePlayerCounter();
+        return;
+      }
+
+      const safeRoomId = String(roomId).replace(/[^A-Za-z0-9_-]/g, "_");
+      const playersRef = ref(db, `roomPlayers/${safeRoomId}`);
+      const myPlayerRef = ref(db, `roomPlayers/${safeRoomId}/${currentUser.uid}`);
+      onDisconnect(myPlayerRef).remove();
+
+      roomPlayersUnsub = onValue(playersRef, (snap) => {
+        const val = snap.val() || {};
+        const nextMap = {};
+        const nowTs = Date.now();
+        for (const [uid, pData] of Object.entries(val)) {
+          if (uid === currentUser.uid) continue;
+          if (pData && typeof pData === "object" && (nowTs - (pData.updatedAt || 0) < 12000)) {
+            nextMap[uid] = pData;
+          }
+        }
+        remotePlayersInRoom = nextMap;
+        updateLivePlayerCounter();
+      }, () => {});
+
+      const chatRef = ref(db, `roomChat/${safeRoomId}`);
+      let initialChatLoaded = false;
+      roomChatUnsub = onValue(chatRef, (snap) => {
+        const val = snap.val() || {};
+        const messages = Object.entries(val)
+          .map(([k, v]) => ({ id: k, ...v }))
+          .sort((a, b) => (a.ts || 0) - (b.ts || 0))
+          .slice(-25);
+
+        if (!initialChatLoaded) {
+          initialChatLoaded = true;
+          document.getElementById("chatMessages").innerHTML = "";
+          for (const m of messages) {
+            appendChatLine(m.sender || "Cell", m.text || "");
+          }
+        } else if (messages.length > 0) {
+          const latest = messages[messages.length - 1];
+          if (latest.uid !== currentUser.uid) {
+            appendChatLine(latest.sender || "Cell", latest.text || "");
+          }
+        }
+      }, () => {});
+    }
+
+    function detachRoomRealtimeListeners(roomId) {
+      if (roomPlayersUnsub) { roomPlayersUnsub(); roomPlayersUnsub = null; }
+      if (roomChatUnsub) { roomChatUnsub(); roomChatUnsub = null; }
+      remotePlayersInRoom = {};
+      if (firebaseReady && currentUser && roomId) {
+        const safeRoomId = String(roomId).replace(/[^A-Za-z0-9_-]/g, "_");
+        remove(ref(db, `roomPlayers/${safeRoomId}/${currentUser.uid}`)).catch(() => {});
+      }
+      updatePresenceRoom("lobby");
+    }
+
+    let lastBroadcastPosTs = 0;
+    function broadcastPlayerPositionToRoom() {
+      if (!firebaseReady || !currentUser || session.mode === "menu" || playerCells.length === 0) return;
+      const nowTs = Date.now();
+      if (nowTs - lastBroadcastPosTs < 95) return;
+      lastBroadcastPosTs = nowTs;
+
+      const safeRoomId = String(session.roomId).replace(/[^A-Za-z0-9_-]/g, "_");
+      const pStage = computePrestigeFromXp(playerState.prestigeXp).stage;
+      const compactCells = playerCells.slice(0, 8).map(c => ({
+        x: Math.round(c.x),
+        y: Math.round(c.y),
+        m: Math.round(c.mass),
+        core: c.isCore ? 1 : 0
+      }));
+
+      set(ref(db, `roomPlayers/${safeRoomId}/${currentUser.uid}`), {
+        name: sanitizeName(playerState.name, "PastelCell"),
+        skinId: playerState.equippedSkin,
+        rankIndex: playerState.rankIndex,
+        prestige: pStage,
+        cells: compactCells,
+        updatedAt: nowTs
+      }).catch(() => {});
+    }
+
+    function updateLivePlayerCounter() {
+      const remoteCount = Object.keys(remotePlayersInRoom).length;
+      const selfCount = session.mode !== "menu" ? 1 : 0;
+      document.getElementById("hudLivePlayersCount").textContent = String(selfCount + remoteCount);
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        try {
+          await signInAnonymously(auth);
+        } catch (err) {
+          document.getElementById("firebaseSyncStatus").innerHTML = `<span class="w-2 h-2 rounded-full bg-[#E8C15A]"></span> Local Offline Fallback`;
+        }
+        return;
+      }
+
+      currentUser = user;
+      firebaseReady = true;
+      playerState.uid = user.uid;
+      playerState.isAnonymous = user.isAnonymous;
+
+      document.getElementById("firebaseSyncStatus").innerHTML = `<span class="w-2 h-2 rounded-full bg-[#7EC8A7]"></span> Firebase Live Sync`;
+      document.getElementById("copyUidQuickBtn").textContent = user.uid.slice(0, 10) + "...";
+      document.getElementById("googleAuthText").textContent = user.isAnonymous ? "Hubungkan Google" : "Google Terhubung";
+
+      try {
+        const snap = await get(ref(db, `users/${user.uid}`));
+        if (snap.exists()) {
+          const data = snap.val();
+          const prog = data.progression || {};
+          const stats = data.stats || {};
+          const prof = data.profile || {};
+
+          playerState.name = sanitizeName(prof.name || data.name || user.displayName || playerState.name, "PastelCell");
+          playerState.equippedSkin = typeof data.equippedSkin === "string" && data.equippedSkin ? data.equippedSkin : "solid_mint";
+
+          const mergedOwned = {};
+          for (const id of defaultOwnedSkins) mergedOwned[id] = true;
+          if (data.ownedSkins && typeof data.ownedSkins === "object") {
+            for (const [k, v] of Object.entries(data.ownedSkins)) {
+              if (typeof v === "boolean" || typeof v === "number") mergedOwned[k] = v;
+            }
+          }
+          playerState.ownedSkins = mergedOwned;
+
+          playerState.rankIndex = Math.max(0, Math.min(29, Number(prog.rankIndex) || 0));
+          playerState.rankXp = Math.max(0, Number(prog.rankXp) || 0);
+          playerState.prestigeXp = Math.max(0, Number(prog.prestigeXp) || 0);
+          playerState.prestige = computePrestigeFromXp(playerState.prestigeXp).stage;
+          playerState.level = Math.max(1, Math.min(1000, Number(prog.level) || 1));
+          playerState.levelXp = Math.max(0, Number(prog.levelXp) || 0);
+          playerState.coins = Math.max(0, Number(prog.coins) || 0);
+
+          playerState.stats = {
+            gamesPlayed: Math.max(0, Number(stats.gamesPlayed) || 0),
+            wins: Math.max(0, Number(stats.wins) || 0),
+            kills: Math.max(0, Number(stats.kills) || 0),
+            peakMass: Math.max(0, Number(stats.peakMass) || 35),
+            coinsCollected: Math.max(0, Number(stats.coinsCollected) || 0)
+          };
+
+          const cleanClaimed = {};
+          for (const [rk, rv] of Object.entries(data.claimedRewards || {})) {
+            if (rv === true) cleanClaimed[rk] = true;
+          }
+          playerState.claimedRewards = cleanClaimed;
+          playerState.friends = data.friends || {};
+        } else {
+          if (user.displayName) playerState.name = sanitizeName(user.displayName, "PastelCell");
+          savePlayerProfileToFirebase();
+        }
+      } catch (e) {}
+
+      setupPresence(user.uid, session.mode === "menu" ? "lobby" : session.roomId);
+      subscribeFirebaseCollections(user.uid);
+      if (session.mode !== "menu") {
+        attachRoomRealtimeListeners(session.roomId);
+      }
+      updateAllUI();
+    });
+
+    function subscribeFirebaseCollections(uid) {
+      onValue(ref(db, `users/${uid}/friendRequests/incoming`), (snap) => {
+        incomingRequests = snap.val() || {};
+        document.getElementById("friendReqDot").classList.toggle("hidden", Object.keys(incomingRequests).length === 0);
+        renderFriendsModal();
+      }, () => {});
+
+      onValue(ref(db, `users/${uid}/friendRequests/outgoing`), (snap) => {
+        outgoingRequests = snap.val() || {};
+        renderFriendsModal();
+      }, () => {});
+
+      onValue(ref(db, `users/${uid}/friends`), (snap) => {
+        playerState.friends = snap.val() || {};
+        renderFriendsModal();
+      }, () => {});
+
+      onValue(ref(db, `presence`), (snap) => {
+        allPresenceMap = snap.val() || {};
+        friendsPresence = allPresenceMap;
+        renderFriendsModal();
+        renderRoomBrowser();
+      }, () => {});
+
+      onValue(ref(db, `rooms`), (snap) => {
+        const val = snap.val() || {};
+        for (const [k, v] of Object.entries(val)) {
+          if (v && typeof v === "object") {
+            liveRoomsData[k] = { ...liveRoomsData[k], ...v };
+          }
+        }
+        renderRoomBrowser();
+      }, () => {});
+
+      onValue(ref(db, `leaderboard/topRank`), (snap) => {
+        topRankLeaderboard = Object.entries(snap.val() || {}).map(([id, item]) => ({ id, ...item }));
+        renderGlobalLeaderboard();
+      }, () => {});
+
+      onValue(ref(db, `leaderboard/topLevel`), (snap) => {
+        topLevelLeaderboard = Object.entries(snap.val() || {}).map(([id, item]) => ({ id, ...item }));
+        renderGlobalLeaderboard();
+      }, () => {});
+    }
+
+    document.getElementById("googleAuthBtn").addEventListener("click", async () => {
+      if (!auth.currentUser) return;
+      const provider = new GoogleAuthProvider();
+      try {
+        if (auth.currentUser.isAnonymous) {
+          const res = await linkWithPopup(auth.currentUser, provider);
+          if (res.user.displayName && playerState.name === "PastelCell") {
+            playerState.name = res.user.displayName.slice(0, 16);
+          }
+          savePlayerProfileToFirebase();
+          showToast("Akun Google terhubung! Progres tersimpan aman.", "success");
+        } else {
+          showToast("Akun Google sudah terhubung!", "info");
+        }
+      } catch (err) {
+        if (err.code === "auth/credential-already-in-use") {
+          try {
+            await signInWithPopup(auth, provider);
+            showToast("Berhasil masuk dengan akun Google!", "success");
+          } catch (e2) {
+            showToast("Gagal menghubungkan Google.", "error");
+          }
+        } else {
+          showToast("Popup Google ditutup atau tidak tersedia.", "info");
+        }
+      }
+      updateAllUI();
+    });
+
+    // -------------------------------------------------------------------------
+    // 5. PROCEDURAL SKIN & RANK AURA RENDERER
+    // -------------------------------------------------------------------------
+    function drawSkinPattern(ctx, skin, x, y, r) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.clip();
+
+      if (!skin || skin.type === "solid") {
+        ctx.fillStyle = skin ? skin.color : "#7EC8A7";
+        ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      } else if (skin.type === "flag") {
+        const [c1, c2, c3] = skin.colors;
+        if (skin.pattern === "h2" || skin.pattern === "h2_stripe") {
+          ctx.fillStyle = c1; ctx.fillRect(x - r, y - r, r * 2, r);
+          ctx.fillStyle = c2; ctx.fillRect(x - r, y, r * 2, r);
+          if (skin.pattern === "h2_stripe") {
+            ctx.fillStyle = c1; ctx.fillRect(x - r, y - r * 0.25, r * 2, r * 0.5);
+          }
+        } else if (skin.pattern === "circle") {
+          ctx.fillStyle = c1; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+          ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(x, y, r * 0.42, 0, Math.PI * 2); ctx.fill();
+        } else if (skin.pattern === "v3" || skin.pattern === "v3_dot") {
+          const w = (r * 2) / 3;
+          ctx.fillStyle = c1; ctx.fillRect(x - r, y - r, w, r * 2);
+          ctx.fillStyle = c2; ctx.fillRect(x - r + w, y - r, w, r * 2);
+          ctx.fillStyle = c3; ctx.fillRect(x - r + w * 2, y - r, w, r * 2);
+          if (skin.pattern === "v3_dot") {
+            ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(x, y, r * 0.26, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (skin.pattern === "h3" || skin.pattern === "h3_sun" || skin.pattern === "h3_wheel") {
+          const h = (r * 2) / 3;
+          ctx.fillStyle = c1; ctx.fillRect(x - r, y - r, r * 2, h);
+          ctx.fillStyle = c2; ctx.fillRect(x - r, y - r + h, r * 2, h);
+          ctx.fillStyle = c3; ctx.fillRect(x - r, y - r + h * 2, r * 2, h);
+          if (skin.pattern === "h3_sun" || skin.pattern === "h3_wheel") {
+            ctx.fillStyle = skin.pattern === "h3_sun" ? c3 : "#000080";
+            ctx.beginPath(); ctx.arc(x, y, r * 0.22, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (skin.pattern === "diamond") {
+          ctx.fillStyle = c1; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+          ctx.fillStyle = c2;
+          ctx.beginPath();
+          ctx.moveTo(x, y - r * 0.75); ctx.lineTo(x + r * 0.8, y);
+          ctx.lineTo(x, y + r * 0.75); ctx.lineTo(x - r * 0.8, y);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = c3; ctx.beginPath(); ctx.arc(x, y, r * 0.36, 0, Math.PI * 2); ctx.fill();
+        } else if (skin.pattern === "nordic" || skin.pattern === "cross") {
+          ctx.fillStyle = c1; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+          ctx.fillStyle = c2;
+          const cx = skin.pattern === "nordic" ? x - r * 0.24 : x;
+          ctx.fillRect(cx - r * 0.16, y - r * 0.7, r * 0.32, r * 1.4);
+          ctx.fillRect(x - r * 0.7, y - r * 0.16, r * 1.4, r * 0.32);
+        } else if (skin.pattern === "taegeuk") {
+          ctx.fillStyle = c1; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+          ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(x, y, r * 0.45, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = c3; ctx.beginPath(); ctx.arc(x, y, r * 0.45, 0, Math.PI); ctx.fill();
+        } else {
+          ctx.fillStyle = c1; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+          ctx.fillStyle = c2; ctx.fillRect(x - r, y - r * 0.28, r * 2, r * 0.56);
+          if (c3) {
+            ctx.fillStyle = c3; ctx.beginPath(); ctx.arc(x - r * 0.32, y, r * 0.32, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      } else {
+        const pal = skin.palette || ["#7EC8A7", "#FDFBF7", "#E8C15A"];
+        const grad = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+        grad.addColorStop(0, pal[2] || pal[0]);
+        grad.addColorStop(0.55, pal[0]);
+        grad.addColorStop(1, pal[1]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(x - r, y - r, r * 2, r * 2);
+
+        ctx.strokeStyle = pal[2] || "#FFFFFF";
+        ctx.lineWidth = Math.max(1.5, r * 0.08);
+        if (skin.style === "rings") {
+          ctx.beginPath(); ctx.arc(x, y, r * 0.62, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(x, y, r * 0.32, 0, Math.PI * 2); ctx.stroke();
+        } else if (skin.style === "petals" || skin.style === "koi" || skin.style === "swirl") {
+          for (let i = 0; i < 5; i++) {
+            const a = (i / 5) * Math.PI * 2;
+            ctx.fillStyle = i % 2 === 0 ? pal[1] : pal[2];
+            ctx.beginPath();
+            ctx.arc(x + Math.cos(a) * r * 0.42, y + Math.sin(a) * r * 0.42, r * 0.24, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (skin.style === "facet") {
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * Math.PI * 2;
+            const px = x + Math.cos(a) * r * 0.68;
+            const py = y + Math.sin(a) * r * 0.68;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "rgba(255,255,255,0.68)";
+          ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.25, r * 0.14, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(x + r * 0.32, y + r * 0.22, r * 0.1, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      const rim = ctx.createRadialGradient(x, y, r * 0.68, x, y, r);
+      rim.addColorStop(0, "rgba(0,0,0,0)");
+      rim.addColorStop(1, "rgba(45,42,38,0.16)");
+      ctx.fillStyle = rim;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      ctx.restore();
+    }
+
+    function drawRankAura(ctx, rankIndex, prestigeStage, x, y, r, time, highQuality = true) {
+      const rankInfo = RANK_TIERS[Math.min(Math.max(0, Number(rankIndex) || 0), RANK_TIERS.length - 1)];
+      const level = rankInfo.auraLevel;
+      ctx.save();
+
+      ctx.strokeStyle = rankInfo.auraColor;
+      ctx.lineWidth = 1.5 + level * 0.45;
+      ctx.globalAlpha = 0.45 + Math.sin(time * 3) * 0.14;
+      ctx.beginPath();
+      ctx.arc(x, y, r + 4 + level * 1.1, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (highQuality && level >= 3) {
+        const count = Math.min(10, level + (prestigeStage || 0));
+        ctx.fillStyle = (prestigeStage || 0) > 0 ? "#E8C15A" : rankInfo.auraColor;
+        ctx.globalAlpha = 0.85;
+        for (let i = 0; i < count; i++) {
+          const angle = time * (1.2 + level * 0.14) + (i / count) * Math.PI * 2;
+          const dist = r + 7 + level * 1.25 + Math.sin(time * 4 + i) * 2;
+          ctx.beginPath();
+          ctx.arc(x + Math.cos(angle) * dist, y + Math.sin(angle) * dist, 1.8 + level * 0.24, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      if (level >= 7 || (prestigeStage || 0) > 0) {
+        ctx.strokeStyle = (prestigeStage || 0) > 0 ? "#E8C15A" : "#9AB8F7";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+        ctx.lineDashOffset = -time * 18;
+        ctx.globalAlpha = 0.78;
+        ctx.beginPath();
+        ctx.arc(x, y, r + 13, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.restore();
+    }
+
+    function renderAvatarPreview(canvasId, skinId, rankIndex, prestigeStage) {
+      const c = document.getElementById(canvasId);
+      if (!c) return;
+      const pCtx = c.getContext("2d");
+      const w = c.width;
+      const h = c.height;
+      pCtx.clearRect(0, 0, w, h);
+      const r = w * 0.31;
+      drawRankAura(pCtx, rankIndex, prestigeStage, w / 2, h / 2, r, performance.now() / 1000, true);
+      drawSkinPattern(pCtx, SKIN_MAP[skinId], w / 2, h / 2, r);
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. BOT NAME POOLS
+    // -------------------------------------------------------------------------
+    const BOT_NAME_POOLS = [
+      "Lukas", "Matteo", "Soren", "Freja", "Henrik", "Elena", "Nico", "Clara", "Bastien", "Mila",
+      "Haruto", "Minho", "Kenji", "Sora", "Jisoo", "Ren", "Yuki", "Tariq", "Zhiyuan", "Hana",
+      "Bima", "Raka", "Putri", "Bagas", "Nadia", "Dimas", "Ayu", "Galih", "Citra", "Fajar",
+      "BaksoBulat", "CilokTerbang", "MochiKenyal", "KerupukAlot", "NasiUduk", "SeblakPedas", "KucingOren", "TahuBulat",
+      "VelvetOrb", "PastelNova", "CreamyDrift", "MellowPulse", "SageWhisper", "AmberSpark", "CloudHopper", "BobaSphere",
+      "Player707", "Zero99", "Apex404", "Nova88", "Kilo21", "Echo12", "Zen777", "Orbit360"
+    ];
+
+    function generateBotStats() {
+      return {
+        rankIndex: Math.floor(Math.random() * 23),
+        level: 1 + Math.floor(Math.random() * 60)
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. PERMANENT ROOMS (3 Fixed IDs, 24h Rotating Display Names)
+    // -------------------------------------------------------------------------
+    const PERMANENT_ROOMS = [
+      { id: "PERM-01", seedOffset: 7, basePop: 29 },
+      { id: "PERM-02", seedOffset: 19, basePop: 35 },
+      { id: "PERM-03", seedOffset: 43, basePop: 24 }
+    ];
+
+    const DAILY_ADJ = ["Pastel", "Velvet", "Solar", "Breezy", "Golden", "Misty", "Mint", "Amber", "Cloud", "Ivory"];
+    const DAILY_NOUN = ["Meadow", "Lagoon", "Sanctuary", "Oasis", "Plaza", "Valley", "Garden", "Haven", "Terrace", "Atrium"];
+
+    function getDailyPermanentRoomName(seedOffset) {
+      const utcDay = Math.floor(Date.now() / 86400000);
+      const adj = DAILY_ADJ[(utcDay + seedOffset) % DAILY_ADJ.length];
+      const noun = DAILY_NOUN[(utcDay * 3 + seedOffset) % DAILY_NOUN.length];
+      return `${adj} ${noun}`;
+    }
+
+    function getLivePermanentCount(room) {
+      let realInRoom = 0;
+      for (const p of Object.values(allPresenceMap || {})) {
+        if (p && p.online && p.roomId === room.id) realInRoom++;
+      }
+      const wave = Math.round(Math.sin(Date.now() / 16000 + room.seedOffset) * 5);
+      return Math.max(12, Math.min(50, room.basePop + wave + realInRoom));
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. 60 FPS GAME ENGINE, OBJECT POOLING, SPATIAL GRID & SPLIT/MERGE PHYSICS
+    // -------------------------------------------------------------------------
+    const WORLD_SIZE = 4800;
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d", { alpha: false });
+
+    let viewWidth = window.innerWidth;
+    let viewHeight = window.innerHeight;
+    let highQuality = true;
+
+    function resizeCanvas() {
+      viewWidth = window.innerWidth;
+      viewHeight = window.innerHeight;
+      const dpr = highQuality ? Math.min(window.devicePixelRatio || 1, 2) : 1;
+      canvas.width = Math.floor(viewWidth * dpr);
+      canvas.height = Math.floor(viewHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    document.getElementById("qualityToggleBtn").onclick = () => {
+      highQuality = !highQuality;
+      document.getElementById("qualityLabel").textContent = highQuality ? "60 FPS • High" : "Battery • Eco";
+      resizeCanvas();
+    };
+
+    const MAX_FOOD = 440;
+    const MAX_COINS = 40;
+    const MAX_EJECTED = 100;
+    const SPIKE_COUNT = 18;
+
+    const PASTEL_FOOD_PALETTE = ["#7EC8A7", "#F2A6A6", "#9CC5E8", "#E8C15A", "#B8A9E6", "#F4A261", "#95D5B2"];
+
+    const foodPool = Array.from({ length: MAX_FOOD }, (_, i) => ({
+      active: false,
+      x: 0,
+      y: 0,
+      r: 6,
+      color: PASTEL_FOOD_PALETTE[i % PASTEL_FOOD_PALETTE.length]
+    }));
+
+    const coinPool = Array.from({ length: MAX_COINS }, () => ({
+      active: false,
+      x: 0,
+      y: 0,
+      r: 12,
+      phase: Math.random() * Math.PI * 2,
+      scaleAnim: 1
+    }));
+
+    const ejectedPool = Array.from({ length: MAX_EJECTED }, () => ({
+      active: false,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      r: 10,
+      mass: 11,
+      color: "#7EC8A7"
+    }));
+
+    const GRID_CELL_SIZE = 300;
+    const GRID_COLS = Math.ceil(WORLD_SIZE / GRID_CELL_SIZE);
+    const spatialFoodGrid = Array.from({ length: GRID_COLS * GRID_COLS }, () => []);
+
+    function rebuildFoodSpatialGrid() {
+      for (let i = 0; i < spatialFoodGrid.length; i++) {
+        spatialFoodGrid[i].length = 0;
+      }
+      for (let i = 0; i < MAX_FOOD; i++) {
+        const f = foodPool[i];
+        if (!f.active) continue;
+        const gx = Math.max(0, Math.min(GRID_COLS - 1, Math.floor(f.x / GRID_CELL_SIZE)));
+        const gy = Math.max(0, Math.min(GRID_COLS - 1, Math.floor(f.y / GRID_CELL_SIZE)));
+        spatialFoodGrid[gy * GRID_COLS + gx].push(f);
+      }
+    }
+
+    let spikes = [];
+    let bots = [];
+    let playerCells = [];
+    let killFeed = [];
+
+    const anomalyState = {
+      active: false,
+      type: "white",
+      x: WORLD_SIZE / 2,
+      y: WORLD_SIZE / 2,
+      radius: 96,
+      pullRadius: 480,
+      timer: 11,
+      emitAccum: 0
+    };
+
+    const session = {
+      mode: "menu",
+      roomId: "PERM-01",
+      roomName: "Pastel Meadow",
+      rankedTimeLeft: 150,
+      rankedEliminations: 0,
+      rankedStartTime: 0,
+      cameraX: WORLD_SIZE / 2,
+      cameraY: WORLD_SIZE / 2,
+      cameraZoom: 1,
+      joystickActive: false,
+      joyDx: 0,
+      joyDy: 0,
+      lastMoveDirX: 1,
+      lastMoveDirY: 0,
+      mouseActive: false,
+      mouseX: viewWidth / 2,
+      mouseY: viewHeight / 2,
+      ejectHold: false,
+      ejectCooldown: 0
+    };
+
+    function massToRadius(mass) {
+      return Math.sqrt(mass) * 4.4;
+    }
+
+    function spawnFoodItem(x, y, r = 6) {
+      for (let i = 0; i < MAX_FOOD; i++) {
+        const f = foodPool[i];
+        if (!f.active) {
+          f.active = true;
+          f.x = x !== undefined ? x : 60 + Math.random() * (WORLD_SIZE - 120);
+          f.y = y !== undefined ? y : 60 + Math.random() * (WORLD_SIZE - 120);
+          f.r = r;
+          f.color = PASTEL_FOOD_PALETTE[Math.floor(Math.random() * PASTEL_FOOD_PALETTE.length)];
+          return f;
+        }
+      }
+      return null;
+    }
+
+    function spawnCoinItem() {
+      for (let i = 0; i < MAX_COINS; i++) {
+        const c = coinPool[i];
+        if (!c.active) {
+          c.active = true;
+          c.x = 120 + Math.random() * (WORLD_SIZE - 240);
+          c.y = 120 + Math.random() * (WORLD_SIZE - 240);
+          c.phase = Math.random() * Math.PI * 2;
+          c.scaleAnim = 0.25;
+          return c;
+        }
+      }
+      return null;
+    }
+
+    function initArenaEntities(botCount = 26) {
+      for (let i = 0; i < MAX_FOOD; i++) foodPool[i].active = false;
+      for (let i = 0; i < MAX_COINS; i++) coinPool[i].active = false;
+      for (let i = 0; i < MAX_EJECTED; i++) ejectedPool[i].active = false;
+
+      for (let i = 0; i < 330; i++) spawnFoodItem();
+      for (let i = 0; i < 26; i++) spawnCoinItem();
+
+      spikes = Array.from({ length: SPIKE_COUNT }, () => ({
+        x: 260 + Math.random() * (WORLD_SIZE - 520),
+        y: 260 + Math.random() * (WORLD_SIZE - 520),
+        r: 46
+      }));
+
+      const shuffledNames = [...BOT_NAME_POOLS].sort(() => Math.random() - 0.5);
+      const personalities = ["passive", "normal", "aggressive"];
+      bots = [];
+      for (let i = 0; i < botCount; i++) {
+        const name = shuffledNames[i % shuffledNames.length];
+        const skinObj = ALL_SKINS[Math.floor(Math.random() * ALL_SKINS.length)];
+        const stats = generateBotStats();
+        bots.push({
+          id: "bot_" + i,
+          name,
+          personality: personalities[i % personalities.length],
+          x: 220 + Math.random() * (WORLD_SIZE - 440),
+          y: 220 + Math.random() * (WORLD_SIZE - 440),
+          vx: 0,
+          vy: 0,
+          mass: 36 + Math.random() * 95,
+          skinId: skinObj.id,
+          rankIndex: stats.rankIndex,
+          level: stats.level,
+          aiTimer: Math.random() * 1.5,
+          targetX: WORLD_SIZE / 2,
+          targetY: WORLD_SIZE / 2
+        });
+      }
+
+      anomalyState.active = false;
+      anomalyState.type = "white";
+      anomalyState.timer = 10;
+    }
+
+    function findSafeSpawnPoint() {
+      let bestX = WORLD_SIZE / 2;
+      let bestY = WORLD_SIZE / 2;
+      let bestMinDist = -1;
+
+      for (let attempt = 0; attempt < 20; attempt++) {
+        const cx = 260 + Math.random() * (WORLD_SIZE - 520);
+        const cy = 260 + Math.random() * (WORLD_SIZE - 520);
+        let minDist = 999999;
+
+        for (const b of bots) {
+          if (b.mass > 55) {
+            const d = Math.hypot(b.x - cx, b.y - cy);
+            if (d < minDist) minDist = d;
+          }
+        }
+        if (anomalyState.active) {
+          const ad = Math.hypot(anomalyState.x - cx, anomalyState.y - cy);
+          if (ad < minDist) minDist = ad;
+        }
+        if (minDist > bestMinDist) {
+          bestMinDist = minDist;
+          bestX = cx;
+          bestY = cy;
+        }
+      }
+      return { x: bestX, y: bestY };
+    }
+
+    function spawnPlayerInstant() {
+      const safe = findSafeSpawnPoint();
+      playerCells = [{
+        id: "core_0",
+        isCore: true,
+        x: safe.x,
+        y: safe.y,
+        vx: 0,
+        vy: 0,
+        launchVx: 0,
+        launchVy: 0,
+        mass: 35,
+        mergeTimer: 0,
+        mergeDuration: 6.0,
+        spawnProtected: true
+      }];
+      session.joyDx = 0;
+      session.joyDy = 0;
+      session.cameraX = safe.x;
+      session.cameraY = safe.y;
+    }
+
+    function ensureSingleCoreCell() {
+      if (playerCells.length === 0) return;
+      let coreIdx = -1;
+      let largestIdx = 0;
+      for (let i = 0; i < playerCells.length; i++) {
+        if (playerCells[i].mass > playerCells[largestIdx].mass) {
+          largestIdx = i;
+        }
+        if (playerCells[i].isCore) {
+          if (coreIdx === -1) {
+            coreIdx = i;
+          } else {
+            playerCells[i].isCore = false;
+          }
+        }
+      }
+      if (coreIdx === -1) {
+        playerCells[largestIdx].isCore = true;
+      }
+    }
+
+    function splitPlayerCells() {
+      if (session.mode === "menu" || playerCells.length === 0) return;
+      if (playerCells.length >= 8) return;
+
+      for (let i = 0; i < playerCells.length; i++) {
+        playerCells[i].spawnProtected = false;
+      }
+
+      let dirX = session.joyDx;
+      let dirY = session.joyDy;
+      if (Math.hypot(dirX, dirY) < 0.05) {
+        dirX = session.lastMoveDirX;
+        dirY = session.lastMoveDirY;
+      }
+      const len = Math.hypot(dirX, dirY);
+      if (len > 0.001) {
+        dirX /= len;
+        dirY /= len;
+      } else {
+        dirX = 1;
+        dirY = 0;
+      }
+
+      const newPieces = [];
+      const currentCount = playerCells.length;
+
+      for (let i = 0; i < currentCount; i++) {
+        const cell = playerCells[i];
+        if (cell.mass >= 36 && currentCount + newPieces.length < 8) {
+          const splitMass = cell.mass * 0.5;
+          cell.mass = splitMass;
+
+          const mergeDur = Math.min(8.0, Math.max(5.0, 5.0 + (splitMass / 260) * 2.5));
+          cell.mergeTimer = mergeDur;
+          cell.mergeDuration = mergeDur;
+
+          const massScale = Math.pow(splitMass / 35, -0.22);
+          const launchImpulse = Math.max(460, Math.min(880, 780 * massScale));
+
+          const r = massToRadius(splitMass);
+          const spawnOffset = r * 1.15;
+
+          newPieces.push({
+            id: "frag_" + Math.random().toString(36).slice(2, 8),
+            isCore: false,
+            x: Math.max(r, Math.min(WORLD_SIZE - r, cell.x + dirX * spawnOffset)),
+            y: Math.max(r, Math.min(WORLD_SIZE - r, cell.y + dirY * spawnOffset)),
+            vx: cell.vx,
+            vy: cell.vy,
+            launchVx: dirX * launchImpulse,
+            launchVy: dirY * launchImpulse,
+            mass: splitMass,
+            mergeTimer: mergeDur,
+            mergeDuration: mergeDur,
+            spawnProtected: false
+          });
+        }
+      }
+
+      if (newPieces.length > 0) {
+        playerCells.push(...newPieces);
+        ensureSingleCoreCell();
+      }
+    }
+
+    function ejectPlayerMass() {
+      if (session.mode === "menu" || playerCells.length === 0) return;
+
+      let dirX = Math.hypot(session.joyDx, session.joyDy) > 0.05 ? session.joyDx : session.lastMoveDirX;
+      let dirY = Math.hypot(session.joyDx, session.joyDy) > 0.05 ? session.joyDy : session.lastMoveDirY;
+      const len = Math.hypot(dirX, dirY);
+      if (len > 0.001) {
+        dirX /= len;
+        dirY /= len;
+      } else {
+        dirX = 1;
+        dirY = 0;
+      }
+
+      const skin = SKIN_MAP[playerState.equippedSkin];
+      const ejectColor = skin?.color || skin?.palette?.[0] || "#7EC8A7";
+
+      for (const cell of playerCells) {
+        if (cell.mass >= 34) {
+          cell.spawnProtected = false;
+          cell.mass -= 10;
+          const r = massToRadius(cell.mass);
+          for (let i = 0; i < ejectedPool.length; i++) {
+            const ej = ejectedPool[i];
+            if (!ej.active) {
+              ej.active = true;
+              ej.x = cell.x + dirX * (r + 12);
+              ej.y = cell.y + dirY * (r + 12);
+              ej.vx = dirX * 560;
+              ej.vy = dirY * 560;
+              ej.mass = 10;
+              ej.r = 10;
+              ej.color = ejectColor;
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    function addKillNotification(killer, victim) {
+      killFeed.unshift({ text: `${killer} absorbed ${victim}`, ttl: 3.4 });
+      if (killFeed.length > 3) killFeed.length = 3;
+      renderKillFeed();
+    }
+
+    function renderKillFeed() {
+      const container = document.getElementById("killFeedContainer");
+      container.innerHTML = killFeed.map(k =>
+        `<div class="px-3 py-0.5 rounded-full bg-[#2D2A26]/78 text-[#FDFBF7] text-[10px] font-semibold backdrop-blur-sm">${escapeHtml(k.text)}</div>`
+      ).join("");
+    }
+
+    function addFloatingCoinFeedback(screenX, screenY) {
+      const el = document.createElement("div");
+      el.className = "fixed z-40 pointer-events-none font-display font-extrabold text-sm text-[#CFA238] coin-float-anim";
+      el.style.left = `${screenX}px`;
+      el.style.top = `${screenY}px`;
+      el.textContent = "+1 Coin";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 900);
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. DELTA-TIME SIMULATION STEP
+    // -------------------------------------------------------------------------
+    function updateSimulation(dt) {
+      if (killFeed.length > 0) {
+        for (let i = killFeed.length - 1; i >= 0; i--) {
+          killFeed[i].ttl -= dt;
+          if (killFeed[i].ttl <= 0) killFeed.splice(i, 1);
+        }
+        renderKillFeed();
+      }
+
+      // Alternating Black Hole vs White Hole Anomaly
+      anomalyState.timer -= dt;
+      if (anomalyState.timer <= 0) {
+        if (!anomalyState.active) {
+          anomalyState.active = true;
+          anomalyState.type = anomalyState.type === "white" ? "black" : "white";
+          anomalyState.x = 600 + Math.random() * (WORLD_SIZE - 1200);
+          anomalyState.y = 600 + Math.random() * (WORLD_SIZE - 1200);
+          anomalyState.timer = 22;
+
+          if (session.mode !== "menu") {
+            const banner = document.getElementById("anomalyBanner");
+            const dot = document.getElementById("anomalyDot");
+            const txt = document.getElementById("anomalyBannerText");
+            banner.classList.remove("hidden");
+            if (anomalyState.type === "black") {
+              dot.className = "w-2.5 h-2.5 rounded-full bg-[#2D2A26] animate-ping";
+              txt.textContent = "Black Hole Anomaly Active!";
+            } else {
+              dot.className = "w-2.5 h-2.5 rounded-full bg-[#E8C15A] animate-ping";
+              txt.textContent = "White Hole Eruption Active!";
+            }
+          }
+        } else {
+          anomalyState.active = false;
+          anomalyState.timer = 14;
+          document.getElementById("anomalyBanner").classList.add("hidden");
+        }
+      }
+
+      if (anomalyState.active && anomalyState.type === "white") {
+        const emitRate = highQuality ? 16 : 9;
+        anomalyState.emitAccum += dt * emitRate;
+        while (anomalyState.emitAccum >= 1) {
+          anomalyState.emitAccum -= 1;
+          const angle = Math.random() * Math.PI * 2;
+          const dist = anomalyState.radius + 16 + Math.random() * 200;
+          spawnFoodItem(
+            Math.max(40, Math.min(WORLD_SIZE - 40, anomalyState.x + Math.cos(angle) * dist)),
+            Math.max(40, Math.min(WORLD_SIZE - 40, anomalyState.y + Math.sin(angle) * dist)),
+            7
+          );
+        }
+      }
+
+      for (let i = 0; i < MAX_COINS; i++) {
+        const c = coinPool[i];
+        if (c.active) {
+          c.phase += dt * 3.5;
+          if (c.scaleAnim < 1) c.scaleAnim = Math.min(1, c.scaleAnim + dt * 3.2);
+        }
+      }
+
+      for (let i = 0; i < MAX_EJECTED; i++) {
+        const ej = ejectedPool[i];
+        if (!ej.active) continue;
+        ej.x += ej.vx * dt;
+        ej.y += ej.vy * dt;
+        const damp = Math.exp(-5.5 * dt);
+        ej.vx *= damp;
+        ej.vy *= damp;
+        ej.x = Math.max(ej.r, Math.min(WORLD_SIZE - ej.r, ej.x));
+        ej.y = Math.max(ej.r, Math.min(WORLD_SIZE - ej.r, ej.y));
+      }
+
+      if (session.mode === "ranked") {
+        session.rankedTimeLeft -= dt;
+        const mins = Math.max(0, Math.floor(session.rankedTimeLeft / 60));
+        const secs = Math.max(0, Math.floor(session.rankedTimeLeft % 60));
+        document.getElementById("hudRankedTimer").textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        if (session.rankedTimeLeft <= 0) {
+          finishRankedMatch(false);
+          return;
+        }
+      }
+
+      rebuildFoodSpatialGrid();
+
+      if (session.mode !== "menu" && playerCells.length > 0) {
+        if (session.ejectHold) {
+          session.ejectCooldown -= dt;
+          if (session.ejectCooldown <= 0) {
+            ejectPlayerMass();
+            session.ejectCooldown = 0.11;
+          }
+        }
+
+        let inputX = 0;
+        let inputY = 0;
+        if (session.joystickActive && (Math.abs(session.joyDx) > 0.04 || Math.abs(session.joyDy) > 0.04)) {
+          inputX = session.joyDx;
+          inputY = session.joyDy;
+        } else if (session.mouseActive) {
+          const dx = session.mouseX - viewWidth / 2;
+          const dy = session.mouseY - viewHeight / 2;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 14) {
+            const mag = Math.min(1, dist / 110);
+            inputX = (dx / dist) * mag;
+            inputY = (dy / dist) * mag;
+          }
+        }
+
+        const hasInput = Math.hypot(inputX, inputY) > 0.02;
+        if (hasInput) {
+          const normLen = Math.hypot(inputX, inputY);
+          session.lastMoveDirX = inputX / normLen;
+          session.lastMoveDirY = inputY / normLen;
+          for (let i = 0; i < playerCells.length; i++) {
+            playerCells[i].spawnProtected = false;
+          }
+        }
+
+        ensureSingleCoreCell();
+        const coreCell = playerCells.find(c => c.isCore) || playerCells[0];
+
+        const halfViewWorldW = (viewWidth * 0.5) / session.cameraZoom;
+        const halfViewWorldH = (viewHeight * 0.5) / session.cameraZoom;
+        const maxCameraTether = Math.min(halfViewWorldW, halfViewWorldH) * 0.82;
+
+        for (let i = 0; i < playerCells.length; i++) {
+          const cell = playerCells[i];
+          const r = massToRadius(cell.mass);
+
+          const speedFactor = Math.pow(cell.mass / 35, -0.22);
+          const maxSteerSpeed = Math.max(125, Math.min(370, 355 * speedFactor));
+
+          if (hasInput) {
+            const targetVx = inputX * maxSteerSpeed;
+            const targetVy = inputY * maxSteerSpeed;
+            const accel = 1 - Math.exp(-11 * dt);
+            cell.vx += (targetVx - cell.vx) * accel;
+            cell.vy += (targetVy - cell.vy) * accel;
+          } else {
+            const glideDamp = Math.exp(-7.5 * dt);
+            cell.vx *= glideDamp;
+            cell.vy *= glideDamp;
+            if (Math.hypot(cell.vx, cell.vy) < 1.5) {
+              cell.vx = 0;
+              cell.vy = 0;
+            }
+          }
+
+          if (Math.abs(cell.launchVx) > 0.5 || Math.abs(cell.launchVy) > 0.5) {
+            const launchDecay = Math.exp(-4.2 * dt);
+            cell.launchVx *= launchDecay;
+            cell.launchVy *= launchDecay;
+          } else {
+            cell.launchVx = 0;
+            cell.launchVy = 0;
+          }
+
+          if (!cell.isCore && coreCell) {
+            const toCoreX = coreCell.x - cell.x;
+            const toCoreY = coreCell.y - cell.y;
+            const distToCore = Math.hypot(toCoreX, toCoreY);
+
+            const allowedSpread = Math.max(160, Math.min(maxCameraTether, massToRadius(coreCell.mass) + r + 210));
+            if (distToCore > allowedSpread && distToCore > 0.01) {
+              const nx = toCoreX / distToCore;
+              const ny = toCoreY / distToCore;
+              const outwardLaunch = -(cell.launchVx * nx + cell.launchVy * ny);
+              if (outwardLaunch > 0) {
+                cell.launchVx += nx * outwardLaunch * 0.65;
+                cell.launchVy += ny * outwardLaunch * 0.65;
+              }
+              const excess = distToCore - allowedSpread;
+              cell.x += nx * excess * Math.min(1, dt * 8);
+              cell.y += ny * excess * Math.min(1, dt * 8);
+            }
+
+            if (distToCore > 4) {
+              const inwardPull = cell.mergeTimer <= 0 ? 175 : 48;
+              cell.x += (toCoreX / distToCore) * inwardPull * dt;
+              cell.y += (toCoreY / distToCore) * inwardPull * dt;
+            }
+          }
+
+          if (anomalyState.active && anomalyState.type === "black") {
+            const bdx = anomalyState.x - cell.x;
+            const bdy = anomalyState.y - cell.y;
+            const bdist = Math.hypot(bdx, bdy);
+            if (bdist < anomalyState.pullRadius && bdist > 1) {
+              const pull = (1 - bdist / anomalyState.pullRadius) * 215;
+              cell.x += (bdx / bdist) * pull * dt;
+              cell.y += (bdy / bdist) * pull * dt;
+              if (bdist < anomalyState.radius * 0.72 && !cell.spawnProtected && cell.mass >= 60) {
+                cell.mass = Math.max(30, cell.mass - 42 * dt);
+              }
+            }
+          }
+
+          cell.x += (cell.vx + cell.launchVx) * dt;
+          cell.y += (cell.vy + cell.launchVy) * dt;
+          cell.x = Math.max(r, Math.min(WORLD_SIZE - r, cell.x));
+          cell.y = Math.max(r, Math.min(WORLD_SIZE - r, cell.y));
+
+          if (cell.mergeTimer > 0) {
+            cell.mergeTimer = Math.max(0, cell.mergeTimer - dt);
+          }
+        }
+
+        for (let i = 0; i < playerCells.length; i++) {
+          for (let j = i + 1; j < playerCells.length; j++) {
+            const a = playerCells[i];
+            const b = playerCells[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const minSep = massToRadius(a.mass) + massToRadius(b.mass);
+
+            if (a.mergeTimer <= 0 && b.mergeTimer <= 0) {
+              if (dist < minSep * 0.72) {
+                if (b.isCore) {
+                  b.mass += a.mass;
+                  playerCells.splice(i, 1);
+                  i--;
+                  break;
+                } else {
+                  a.mass += b.mass;
+                  playerCells.splice(j, 1);
+                  j--;
+                }
+              }
+            } else if (dist < minSep && dist > 0.001) {
+              const overlap = (minSep - dist) * 0.36;
+              const nx = dx / dist;
+              const ny = dy / dist;
+              a.x -= nx * overlap;
+              a.y -= ny * overlap;
+              b.x += nx * overlap;
+              b.y += ny * overlap;
+            }
+          }
+        }
+        ensureSingleCoreCell();
+
+        let totalPlayerMass = 0;
+        for (let cIdx = 0; cIdx < playerCells.length; cIdx++) {
+          const cell = playerCells[cIdx];
+          const r = massToRadius(cell.mass);
+          totalPlayerMass += cell.mass;
+
+          const minGx = Math.max(0, Math.floor((cell.x - r - 12) / GRID_CELL_SIZE));
+          const maxGx = Math.min(GRID_COLS - 1, Math.floor((cell.x + r + 12) / GRID_CELL_SIZE));
+          const minGy = Math.max(0, Math.floor((cell.y - r - 12) / GRID_CELL_SIZE));
+          const maxGy = Math.min(GRID_COLS - 1, Math.floor((cell.y + r + 12) / GRID_CELL_SIZE));
+
+          for (let gy = minGy; gy <= maxGy; gy++) {
+            for (let gx = minGx; gx <= maxGx; gx++) {
+              const bucket = spatialFoodGrid[gy * GRID_COLS + gx];
+              for (let k = 0; k < bucket.length; k++) {
+                const f = bucket[k];
+                if (!f.active) continue;
+                if (Math.hypot(f.x - cell.x, f.y - cell.y) < r + f.r * 0.45) {
+                  f.active = false;
+                  cell.mass += 1.45;
+                  grantLevelXp(2);
+                  spawnFoodItem();
+                }
+              }
+            }
+          }
+
+          for (let i = 0; i < MAX_EJECTED; i++) {
+            const ej = ejectedPool[i];
+            if (!ej.active) continue;
+            if (Math.hypot(ej.x - cell.x, ej.y - cell.y) < r) {
+              ej.active = false;
+              cell.mass += ej.mass * 0.92;
+            }
+          }
+
+          for (let i = 0; i < MAX_COINS; i++) {
+            const coin = coinPool[i];
+            if (!coin.active) continue;
+            if (Math.hypot(coin.x - cell.x, coin.y - cell.y) < r + coin.r) {
+              coin.active = false;
+              playerState.coins = Math.max(0, Number(playerState.coins) + 1);
+              playerState.stats.coinsCollected = Math.max(0, Number(playerState.stats.coinsCollected) + 1);
+              document.getElementById("hudCoinValue").textContent = playerState.coins;
+              document.getElementById("headerCoinCount").textContent = playerState.coins;
+              const sx = (coin.x - session.cameraX) * session.cameraZoom + viewWidth / 2;
+              const sy = (coin.y - session.cameraY) * session.cameraZoom + viewHeight / 2;
+              addFloatingCoinFeedback(sx, sy);
+              spawnCoinItem();
+              logCoinTransaction("collect", 1, "Arena Coin Collected");
+              savePlayerProfileToFirebase();
+            }
+          }
+
+          if (cell.mass >= 200 && playerCells.length < 8) {
+            for (const sp of spikes) {
+              if (Math.hypot(sp.x - cell.x, sp.y - cell.y) < sp.r * 0.55) {
+                const pieces = Math.min(4, 8 - playerCells.length);
+                if (pieces > 0) {
+                  const pieceMass = cell.mass / (pieces + 1);
+                  cell.mass = pieceMass;
+                  cell.mergeTimer = 7.2;
+                  cell.mergeDuration = 7.2;
+                  for (let p = 0; p < pieces; p++) {
+                    const ang = (p / pieces) * Math.PI * 2;
+                    playerCells.push({
+                      id: "sp_frag_" + Math.random().toString(36).slice(2, 7),
+                      isCore: false,
+                      x: cell.x + Math.cos(ang) * (r * 0.8),
+                      y: cell.y + Math.sin(ang) * (r * 0.8),
+                      vx: 0,
+                      vy: 0,
+                      launchVx: Math.cos(ang) * 440,
+                      launchVy: Math.sin(ang) * 440,
+                      mass: pieceMass,
+                      mergeTimer: 7.2,
+                      mergeDuration: 7.2,
+                      spawnProtected: false
+                    });
+                  }
+                  break;
+                }
+              }
+            }
+          }
+        }
+
+        const roundedMass = Math.floor(totalPlayerMass);
+        document.getElementById("hudMassValue").textContent = roundedMass;
+        if (roundedMass > playerState.stats.peakMass) {
+          playerState.stats.peakMass = roundedMass;
+        }
+
+        broadcastPlayerPositionToRoom();
+      }
+
+      // Smart AI Bots Update
+      for (let bIdx = 0; bIdx < bots.length; bIdx++) {
+        const bot = bots[bIdx];
+        const r = massToRadius(bot.mass);
+        bot.aiTimer -= dt;
+
+        if (bot.aiTimer <= 0) {
+          bot.aiTimer = 0.35 + Math.random() * 0.35;
+          let bestScore = -999999;
+          let tx = bot.targetX;
+          let ty = bot.targetY;
+          let threatX = 0, threatY = 0, hasThreat = false;
+
+          for (const other of bots) {
+            if (other === bot) continue;
+            const d = Math.hypot(other.x - bot.x, other.y - bot.y);
+            if (d < 440 && other.mass > bot.mass * 1.24) {
+              threatX += (bot.x - other.x) / (d + 1);
+              threatY += (bot.y - other.y) / (d + 1);
+              hasThreat = true;
+            } else if (bot.personality === "aggressive" && d < 460 && bot.mass > other.mass * 1.3) {
+              const s = 500 - d;
+              if (s > bestScore) { bestScore = s; tx = other.x; ty = other.y; }
+            }
+          }
+
+          if (session.mode !== "menu") {
+            for (const pc of playerCells) {
+              if (pc.spawnProtected) continue;
+              const d = Math.hypot(pc.x - bot.x, pc.y - bot.y);
+              if (d < 450 && pc.mass > bot.mass * 1.24) {
+                threatX += (bot.x - pc.x) / (d + 1);
+                threatY += (bot.y - pc.y) / (d + 1);
+                hasThreat = true;
+              } else if (bot.personality !== "passive" && d < 460 && bot.mass > pc.mass * 1.3) {
+                const s = 540 - d;
+                if (s > bestScore) { bestScore = s; tx = pc.x; ty = pc.y; }
+              }
+            }
+          }
+
+          if (hasThreat) {
+            let hidUnderSpike = false;
+            if (bot.mass < 195) {
+              for (const sp of spikes) {
+                if (Math.hypot(sp.x - bot.x, sp.y - bot.y) < 330) {
+                  tx = sp.x;
+                  ty = sp.y;
+                  hidUnderSpike = true;
+                  break;
+                }
+              }
+            }
+            if (!hidUnderSpike) {
+              tx = Math.max(120, Math.min(WORLD_SIZE - 120, bot.x + threatX * 360));
+              ty = Math.max(120, Math.min(WORLD_SIZE - 120, bot.y + threatY * 360));
+            }
+          } else if (bestScore < 0) {
+            const gx = Math.max(0, Math.min(GRID_COLS - 1, Math.floor(bot.x / GRID_CELL_SIZE)));
+            const gy = Math.max(0, Math.min(GRID_COLS - 1, Math.floor(bot.y / GRID_CELL_SIZE)));
+            const bucket = spatialFoodGrid[gy * GRID_COLS + gx];
+            for (let k = 0; k < bucket.length; k++) {
+              const f = bucket[k];
+              if (!f.active) continue;
+              const d = Math.hypot(f.x - bot.x, f.y - bot.y);
+              if (400 - d > bestScore) {
+                bestScore = 400 - d;
+                tx = f.x;
+                ty = f.y;
+              }
+            }
+            if (bestScore < 0) {
+              tx = 220 + Math.random() * (WORLD_SIZE - 440);
+              ty = 220 + Math.random() * (WORLD_SIZE - 440);
+            }
+          }
+
+          bot.targetX = tx;
+          bot.targetY = ty;
+        }
+
+        const dx = bot.targetX - bot.x;
+        const dy = bot.targetY - bot.y;
+        const dist = Math.hypot(dx, dy);
+        const botSpeed = Math.max(120, 305 * Math.pow(bot.mass / 35, -0.22));
+        if (dist > 4) {
+          const steer = 1 - Math.exp(-6 * dt);
+          bot.vx += ((dx / dist) * botSpeed - bot.vx) * steer;
+          bot.vy += ((dy / dist) * botSpeed - bot.vy) * steer;
+        }
+
+        if (anomalyState.active && anomalyState.type === "black") {
+          const bdx = anomalyState.x - bot.x;
+          const bdy = anomalyState.y - bot.y;
+          const bdist = Math.hypot(bdx, bdy);
+          if (bdist < anomalyState.pullRadius && bdist > 1) {
+            const pull = (1 - bdist / anomalyState.pullRadius) * 195;
+            bot.x += (bdx / bdist) * pull * dt;
+            bot.y += (bdy / bdist) * pull * dt;
+            if (bdist < anomalyState.radius * 0.72) {
+              bot.mass = Math.max(24, bot.mass - 40 * dt);
+            }
+          }
+        }
+
+        bot.x = Math.max(r, Math.min(WORLD_SIZE - r, bot.x + bot.vx * dt));
+        bot.y = Math.max(r, Math.min(WORLD_SIZE - r, bot.y + bot.vy * dt));
+
+        const bgx = Math.max(0, Math.min(GRID_COLS - 1, Math.floor(bot.x / GRID_CELL_SIZE)));
+        const bgy = Math.max(0, Math.min(GRID_COLS - 1, Math.floor(bot.y / GRID_CELL_SIZE)));
+        const bBucket = spatialFoodGrid[bgy * GRID_COLS + bgx];
+        for (let k = 0; k < bBucket.length; k++) {
+          const f = bBucket[k];
+          if (!f.active) continue;
+          if (Math.hypot(f.x - bot.x, f.y - bot.y) < r) {
+            f.active = false;
+            bot.mass += 1.4;
+            spawnFoodItem();
+          }
+        }
+
+        for (let j = bIdx + 1; j < bots.length; j++) {
+          const other = bots[j];
+          const d = Math.hypot(other.x - bot.x, other.y - bot.y);
+          const r2 = massToRadius(other.mass);
+          if (bot.mass > other.mass * 1.22 && d < r - r2 * 0.35) {
+            bot.mass += other.mass * 0.85;
+            other.mass = 36 + Math.random() * 45;
+            other.x = 220 + Math.random() * (WORLD_SIZE - 440);
+            other.y = 220 + Math.random() * (WORLD_SIZE - 440);
+          } else if (other.mass > bot.mass * 1.22 && d < r2 - r * 0.35) {
+            other.mass += bot.mass * 0.85;
+            bot.mass = 36 + Math.random() * 45;
+            bot.x = 220 + Math.random() * (WORLD_SIZE - 440);
+            bot.y = 220 + Math.random() * (WORLD_SIZE - 440);
+          }
+        }
+
+        if (session.mode !== "menu") {
+          for (let pIdx = playerCells.length - 1; pIdx >= 0; pIdx--) {
+            const pc = playerCells[pIdx];
+            if (pc.spawnProtected) continue;
+            const pr = massToRadius(pc.mass);
+            const d = Math.hypot(bot.x - pc.x, bot.y - pc.y);
+
+            if (pc.mass > bot.mass * 1.2 && d < pr - r * 0.3) {
+              pc.mass += bot.mass * 0.88;
+              playerState.stats.kills += 1;
+              session.rankedEliminations += 1;
+              grantLevelXp(35);
+              addKillNotification(playerState.name, bot.name);
+              bot.mass = 36 + Math.random() * 45;
+              bot.x = 220 + Math.random() * (WORLD_SIZE - 440);
+              bot.y = 220 + Math.random() * (WORLD_SIZE - 440);
+              savePlayerProfileToFirebase();
+            } else if (bot.mass > pc.mass * 1.22 && d < r - pr * 0.3) {
+              bot.mass += pc.mass * 0.85;
+              const wasCore = pc.isCore;
+              playerCells.splice(pIdx, 1);
+
+              if (playerCells.length === 0) {
+                addKillNotification(bot.name, playerState.name);
+                spawnPlayerInstant();
+                break;
+              } else if (wasCore) {
+                ensureSingleCoreCell();
+              }
+            }
+          }
+        }
+      }
+
+      // Smart Camera Update
+      if (session.mode === "menu") {
+        const t = performance.now() / 1000;
+        session.cameraX = WORLD_SIZE / 2 + Math.cos(t * 0.13) * 720;
+        session.cameraY = WORLD_SIZE / 2 + Math.sin(t * 0.10) * 720;
+        session.cameraZoom += (0.86 - session.cameraZoom) * (1 - Math.exp(-3 * dt));
+      } else if (playerCells.length > 0) {
+        const core = playerCells.find(c => c.isCore) || playerCells[0];
+        let totalMass = 0;
+        let maxSpread = 0;
+        for (const c of playerCells) {
+          totalMass += c.mass;
+          const d = Math.hypot(c.x - core.x, c.y - core.y);
+          if (d > maxSpread) maxSpread = d;
+        }
+
+        const camLerp = 1 - Math.exp(-9.0 * dt);
+        session.cameraX += (core.x - session.cameraX) * camLerp;
+        session.cameraY += (core.y - session.cameraY) * camLerp;
+
+        const baseScale = Math.min(viewWidth, viewHeight) < 640 ? 0.80 : 1.0;
+        const massZoom = Math.pow(35 / Math.max(35, totalMass + maxSpread * 0.25), 0.24);
+        const targetZoom = baseScale * Math.max(0.35, Math.min(1.12, massZoom));
+        session.cameraZoom += (targetZoom - session.cameraZoom) * (1 - Math.exp(-5.0 * dt));
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. VIEWPORT-CULLED 60 FPS CANVAS RENDERER
+    // -------------------------------------------------------------------------
+    function renderArena(nowSec) {
+      ctx.fillStyle = "#FDFBF7";
+      ctx.fillRect(0, 0, viewWidth, viewHeight);
+
+      ctx.save();
+      ctx.translate(viewWidth / 2, viewHeight / 2);
+      ctx.scale(session.cameraZoom, session.cameraZoom);
+      ctx.translate(-session.cameraX, -session.cameraY);
+
+      const halfW = (viewWidth * 0.5) / session.cameraZoom + 150;
+      const halfH = (viewHeight * 0.5) / session.cameraZoom + 150;
+      const minX = session.cameraX - halfW;
+      const maxX = session.cameraX + halfW;
+      const minY = session.cameraY - halfH;
+      const maxY = session.cameraY + halfH;
+
+      const gridStep = 80;
+      const startGX = Math.max(0, Math.floor(minX / gridStep) * gridStep);
+      const endGX = Math.min(WORLD_SIZE, Math.ceil(maxX / gridStep) * gridStep);
+      const startGY = Math.max(0, Math.floor(minY / gridStep) * gridStep);
+      const endGY = Math.min(WORLD_SIZE, Math.ceil(maxY / gridStep) * gridStep);
+
+      ctx.strokeStyle = "rgba(230, 222, 200, 0.55)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let gx = startGX; gx <= endGX; gx += gridStep) {
+        ctx.moveTo(gx, startGY);
+        ctx.lineTo(gx, endGY);
+      }
+      for (let gy = startGY; gy <= endGY; gy += gridStep) {
+        ctx.moveTo(startGX, gy);
+        ctx.lineTo(endGX, gy);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(242, 166, 166, 0.55)";
+      ctx.lineWidth = 8;
+      ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+
+      // Active Anomaly
+      if (anomalyState.active &&
+          anomalyState.x > minX - 480 && anomalyState.x < maxX + 480 &&
+          anomalyState.y > minY - 480 && anomalyState.y < maxY + 480) {
+        const ax = anomalyState.x;
+        const ay = anomalyState.y;
+        const ar = anomalyState.radius;
+
+        if (anomalyState.type === "black") {
+          const pullGrad = ctx.createRadialGradient(ax, ay, ar * 0.35, ax, ay, anomalyState.pullRadius);
+          pullGrad.addColorStop(0, "rgba(45, 42, 38, 0.36)");
+          pullGrad.addColorStop(0.55, "rgba(184, 169, 230, 0.14)");
+          pullGrad.addColorStop(1, "rgba(45, 42, 38, 0)");
+          ctx.fillStyle = pullGrad;
+          ctx.beginPath();
+          ctx.arc(ax, ay, anomalyState.pullRadius, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "rgba(45, 42, 38, 0.55)";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([14, 10]);
+          ctx.lineDashOffset = nowSec * 45;
+          ctx.beginPath();
+          ctx.arc(ax, ay, ar + 16 + Math.sin(nowSec * 4) * 4, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = "#2D2A26";
+          ctx.beginPath();
+          ctx.arc(ax, ay, ar * 0.78, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          const whiteGrad = ctx.createRadialGradient(ax, ay, ar * 0.2, ax, ay, ar * 2.6);
+          whiteGrad.addColorStop(0, "rgba(253, 251, 247, 0.96)");
+          whiteGrad.addColorStop(0.45, "rgba(232, 193, 90, 0.34)");
+          whiteGrad.addColorStop(1, "rgba(232, 193, 90, 0)");
+          ctx.fillStyle = whiteGrad;
+          ctx.beginPath();
+          ctx.arc(ax, ay, ar * 2.6, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "rgba(232, 193, 90, 0.75)";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(ax, ay, ar + Math.sin(nowSec * 5) * 6, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = "#FDFBF7";
+          ctx.beginPath();
+          ctx.arc(ax, ay, ar * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Food Pellets
+      for (let i = 0; i < MAX_FOOD; i++) {
+        const f = foodPool[i];
+        if (!f.active || f.x < minX || f.x > maxX || f.y < minY || f.y > maxY) continue;
+        ctx.fillStyle = f.color;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Ejected Mass
+      for (let i = 0; i < MAX_EJECTED; i++) {
+        const ej = ejectedPool[i];
+        if (!ej.active || ej.x < minX || ej.x > maxX || ej.y < minY || ej.y > maxY) continue;
+        ctx.fillStyle = ej.color;
+        ctx.beginPath();
+        ctx.arc(ej.x, ej.y, ej.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Collectible Spinning Pastel Gold Coins
+      for (let i = 0; i < MAX_COINS; i++) {
+        const c = coinPool[i];
+        if (!c.active || c.x < minX || c.x > maxX || c.y < minY || c.y > maxY) continue;
+        const spinX = Math.max(0.28, Math.abs(Math.cos(c.phase)));
+        const rad = c.r * c.scaleAnim;
+
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        if (highQuality) {
+          ctx.fillStyle = "rgba(232, 193, 90, 0.28)";
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 1.48, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.scale(spinX, 1);
+        ctx.fillStyle = "#E8C15A";
+        ctx.strokeStyle = "#CFA238";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#FDFBF7";
+        ctx.beginPath();
+        ctx.arc(-rad * 0.25, -rad * 0.25, rad * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Live Remote Multiplayer Players in Same Room
+      if (session.mode !== "menu") {
+        for (const rem of Object.values(remotePlayersInRoom || {})) {
+          if (!rem || !Array.isArray(rem.cells)) continue;
+          for (const rc of rem.cells) {
+            const rr = massToRadius(rc.m || 35);
+            if (rc.x + rr < minX || rc.x - rr > maxX || rc.y + rr < minY || rc.y - rr > maxY) continue;
+            drawRankAura(ctx, rem.rankIndex || 0, rem.prestige || 0, rc.x, rc.y, rr, nowSec, highQuality);
+            drawSkinPattern(ctx, SKIN_MAP[rem.skinId], rc.x, rc.y, rr);
+            ctx.fillStyle = "#2D2A26";
+            ctx.font = `700 ${Math.max(11, Math.min(22, rr * 0.36))}px "Plus Jakarta Sans", sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(rem.name || "Player", rc.x, rc.y);
+          }
+        }
+      }
+
+      // AI Bots
+      for (const bot of bots) {
+        const r = massToRadius(bot.mass);
+        if (bot.x + r < minX || bot.x - r > maxX || bot.y + r < minY || bot.y - r > maxY) continue;
+        drawRankAura(ctx, bot.rankIndex, 0, bot.x, bot.y, r, nowSec, highQuality);
+        drawSkinPattern(ctx, SKIN_MAP[bot.skinId], bot.x, bot.y, r);
+
+        ctx.fillStyle = "#2D2A26";
+        ctx.font = `700 ${Math.max(11, Math.min(22, r * 0.36))}px "Plus Jakarta Sans", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(bot.name, bot.x, bot.y);
+      }
+
+      // Player Cells
+      if (session.mode !== "menu") {
+        const pStage = computePrestigeFromXp(playerState.prestigeXp).stage;
+        for (const cell of playerCells) {
+          const r = massToRadius(cell.mass);
+          if (cell.x + r < minX || cell.x - r > maxX || cell.y + r < minY || cell.y - r > maxY) continue;
+
+          drawRankAura(ctx, playerState.rankIndex, pStage, cell.x, cell.y, r, nowSec, highQuality);
+          drawSkinPattern(ctx, SKIN_MAP[playerState.equippedSkin], cell.x, cell.y, r);
+
+          if (cell.spawnProtected) {
+            ctx.strokeStyle = "rgba(126, 200, 167, 0.85)";
+            ctx.lineWidth = 3;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.arc(cell.x, cell.y, r + 9, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          if (playerCells.length > 1) {
+            const pct = cell.mergeDuration > 0 ? 1 - (cell.mergeTimer / cell.mergeDuration) : 1;
+            const aboutToMerge = cell.mergeTimer <= 1.5;
+            ctx.strokeStyle = aboutToMerge ? "#7EC8A7" : "rgba(242, 166, 166, 0.72)";
+            ctx.lineWidth = aboutToMerge ? 3 + Math.sin(nowSec * 14) * 1 : 2.2;
+            ctx.beginPath();
+            ctx.arc(cell.x, cell.y, r + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = "#2D2A26";
+          ctx.font = `800 ${Math.max(12, Math.min(24, r * 0.36))}px "Plus Jakarta Sans", sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(playerState.name, cell.x, cell.y);
+        }
+      }
+
+      // Unlabeled Spike Traps
+      for (const sp of spikes) {
+        if (sp.x + sp.r < minX || sp.x - sp.r > maxX || sp.y + sp.r < minY || sp.y - sp.r > maxY) continue;
+        const teeth = 18;
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i < teeth * 2; i++) {
+          const rad = i % 2 === 0 ? sp.r : sp.r * 0.82;
+          const ang = (i / (teeth * 2)) * Math.PI * 2 + nowSec * 0.25;
+          const px = sp.x + Math.cos(ang) * rad;
+          const py = sp.y + Math.sin(ang) * rad;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = "rgba(126, 200, 167, 0.42)";
+        ctx.strokeStyle = "#5BA886";
+        ctx.lineWidth = 2.5;
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(91, 168, 134, 0.36)";
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. TOP 10 MASS HUD, LEVEL XP & ULTRA-HARD RANKED RESOLUTION
+    // -------------------------------------------------------------------------
+    let hudLbTimer = 0;
+    function updateHudTop10() {
+      const entries = bots.map(b => ({ name: b.name, mass: Math.floor(b.mass), isSelf: false }));
+
+      for (const rem of Object.values(remotePlayersInRoom || {})) {
+        if (!rem || !Array.isArray(rem.cells)) continue;
+        const remMass = Math.floor(rem.cells.reduce((acc, c) => acc + (Number(c.m) || 35), 0));
+        entries.push({ name: rem.name || "Player", mass: remMass, isSelf: false });
+      }
+
+      if (session.mode !== "menu" && playerCells.length > 0) {
+        const myMass = Math.floor(playerCells.reduce((s, c) => s + c.mass, 0));
+        entries.push({ name: playerState.name, mass: myMass, isSelf: true });
+      }
+      entries.sort((a, b) => b.mass - a.mass);
+      const top10 = entries.slice(0, 10);
+
+      document.getElementById("hudLeaderboardList").innerHTML = top10.map((item, idx) => `
+        <li class="flex justify-between items-center ${item.isSelf ? "font-extrabold text-[#5BA886]" : ""}">
+          <span class="truncate max-w-[96px]">${idx + 1}. ${escapeHtml(item.name)}</span>
+          <span class="font-mono text-[10px]">${item.mass}</span>
+        </li>
+      `).join("");
+    }
+
+    function grantLevelXp(amount) {
+      if (playerState.level >= 1000) return;
+      playerState.levelXp += amount;
+      let req = getLevelXpRequired(playerState.level);
+      while (playerState.levelXp >= req && playerState.level < 1000) {
+        playerState.levelXp -= req;
+        playerState.level += 1;
+        req = getLevelXpRequired(playerState.level);
+        if (playerState.level % 10 === 0) {
+          showToast(`Level ${playerState.level} Milestone Unlocked! Claim in Rewards.`, "success");
+        }
+      }
+    }
+
+    function applyRankedXpDelta(delta) {
+      if (playerState.rankIndex >= RANK_TIERS.length - 1) {
+        playerState.rankIndex = RANK_TIERS.length - 1;
+        playerState.prestigeXp = Math.max(0, playerState.prestigeXp + delta);
+        playerState.prestige = computePrestigeFromXp(playerState.prestigeXp).stage;
+        return;
+      }
+
+      playerState.rankXp += delta;
+      while (playerState.rankIndex < RANK_TIERS.length - 1) {
+        const prevTier = RANK_TIERS[playerState.rankIndex];
+        const req = prevTier.xpReq;
+        if (req > 0 && playerState.rankXp >= req) {
+          playerState.rankXp -= req;
+          playerState.rankIndex += 1;
+          const newTier = RANK_TIERS[playerState.rankIndex];
+          recordPromotionInFirebase(prevTier.label, newTier.label);
+          showToast(`RANK PROMOTION: ${newTier.label}!`, "success");
+          if (playerState.rankIndex >= RANK_TIERS.length - 1) {
+            playerState.rankIndex = RANK_TIERS.length - 1;
+            playerState.prestigeXp = Math.max(0, playerState.prestigeXp + playerState.rankXp);
+            playerState.prestige = computePrestigeFromXp(playerState.prestigeXp).stage;
+            playerState.rankXp = 0;
+            break;
+          }
+        } else {
+          break;
+        }
+      }
+
+      while (playerState.rankXp < 0 && playerState.rankIndex > 0) {
+        const prevTier = RANK_TIERS[playerState.rankIndex];
+        playerState.rankIndex -= 1;
+        const lowerTier = RANK_TIERS[playerState.rankIndex];
+        playerState.rankXp += lowerTier.xpReq;
+        recordPromotionInFirebase(prevTier.label, lowerTier.label);
+      }
+      if (playerState.rankIndex === 0 && playerState.rankXp < 0) {
+        playerState.rankXp = 0;
+      }
+    }
+
+    function finishRankedMatch(earlyQuit) {
+      const entries = bots.map(b => ({ name: b.name, mass: b.mass, isSelf: false }));
+      const myMass = playerCells.reduce((s, c) => s + c.mass, 0);
+      entries.push({ name: playerState.name, mass: myMass, isSelf: true });
+      entries.sort((a, b) => b.mass - a.mass);
+      const placement = entries.findIndex(e => e.isSelf) + 1;
+
+      let placementXp = 0;
+      if (earlyQuit) {
+        placementXp = -35;
+      } else if (placement === 1) {
+        placementXp = 100;
+        playerState.stats.wins += 1;
+      } else if (placement === 2) {
+        placementXp = 75;
+      } else if (placement === 3) {
+        placementXp = 55;
+      } else if (placement <= 5) {
+        placementXp = 35;
+      } else if (placement <= 10) {
+        placementXp = 20;
+      } else {
+        placementXp = -15;
+      }
+
+      const elimXp = earlyQuit ? 0 : session.rankedEliminations * 3;
+      const survivalSecs = (Date.now() - session.rankedStartTime) / 1000;
+      const survivalBonus = earlyQuit ? 0 : Math.min(15, Math.max(5, Math.floor(survivalSecs / 10)));
+      const totalDelta = placementXp + elimXp + survivalBonus;
+
+      applyRankedXpDelta(totalDelta);
+      grantLevelXp(Math.max(25, 120 - placement * 5));
+      savePlayerProfileToFirebase();
+      exitToMainMenu();
+
+      openModal("rankedModal");
+      document.getElementById("rankedModalTitle").textContent = earlyQuit ? "Ranked Match Abandoned" : `Ranked Match Result • #${placement}`;
+      document.getElementById("rankedModalSubtitle").textContent = earlyQuit ? "Early exit penalty applied." : "Ultra-Hard Rank XP recorded.";
+      document.getElementById("rankedQueueProgressBox").classList.add("hidden");
+      const summary = document.getElementById("rankedSummaryBox");
+      summary.classList.remove("hidden");
+      summary.innerHTML = `
+        <div class="flex justify-between"><span>Final Placement (#${placement})</span><span class="font-bold">${placementXp >= 0 ? "+" : ""}${placementXp} XP</span></div>
+        <div class="flex justify-between"><span>Eliminations (${session.rankedEliminations} × 3 XP)</span><span class="font-bold">+${elimXp} XP</span></div>
+        <div class="flex justify-between"><span>Survival Bonus</span><span class="font-bold">+${survivalBonus} XP</span></div>
+        <div class="border-t border-[#E6DEC8] pt-2 flex justify-between text-sm font-extrabold text-[#5BA886]">
+          <span>Net Rank XP</span><span>${totalDelta >= 0 ? "+" : ""}${totalDelta} XP</span>
+        </div>
+      `;
+      const actBtn = document.getElementById("rankedModalActionBtn");
+      actBtn.textContent = "Continue";
+      actBtn.onclick = () => closeAllModals();
+      updateAllUI();
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. CONTROLS: FIXED VIRTUAL JOYSTICK, TOUCH BUTTONS & KEYBOARD/MOUSE
+    // -------------------------------------------------------------------------
+    const joystickZone = document.getElementById("joystickZone");
+    const joystickKnob = document.getElementById("joystickKnob");
+    let joyTouchId = null;
+
+    function updateJoystickFromClientXY(clientX, clientY) {
+      const rect = joystickZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxR = rect.width * 0.36;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      session.joyDx = dx / maxR;
+      session.joyDy = dy / maxR;
+      session.mouseActive = false;
+    }
+
+    function resetJoystick() {
+      joyTouchId = null;
+      session.joystickActive = false;
+      session.joyDx = 0;
+      session.joyDy = 0;
+      joystickKnob.style.transform = `translate(0px, 0px)`;
+    }
+
+    joystickZone.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      const t = e.changedTouches[0];
+      joyTouchId = t.identifier;
+      session.joystickActive = true;
+      updateJoystickFromClientXY(t.clientX, t.clientY);
+    }, { passive: false });
+
+    window.addEventListener("touchmove", (e) => {
+      if (joyTouchId === null) return;
+      for (const t of e.changedTouches) {
+        if (t.identifier === joyTouchId) {
+          updateJoystickFromClientXY(t.clientX, t.clientY);
+          break;
+        }
+      }
+    }, { passive: true });
+
+    window.addEventListener("touchend", (e) => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === joyTouchId) {
+          resetJoystick();
+          break;
+        }
+      }
+    });
+
+    canvas.addEventListener("mousemove", (e) => {
+      if (session.mode === "menu" || session.joystickActive) return;
+      session.mouseActive = true;
+      session.mouseX = e.clientX;
+      session.mouseY = e.clientY;
+    });
+
+    const splitBtn = document.getElementById("splitActionBtn");
+    const ejectBtn = document.getElementById("ejectActionBtn");
+
+    splitBtn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      splitPlayerCells();
+    });
+
+    ejectBtn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      session.ejectHold = true;
+      session.ejectCooldown = 0;
+      ejectBtn.classList.add("active");
+    });
+
+    window.addEventListener("pointerup", () => {
+      session.ejectHold = false;
+      ejectBtn.classList.remove("active");
+    });
+
+    const keysDown = new Set();
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement && ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      keysDown.add(e.code);
+      if (e.code === "Space") {
+        e.preventDefault();
+        splitPlayerCells();
+      }
+      if (e.code === "KeyW" && !keysDown.has("ArrowUp") && !keysDown.has("KeyS")) {
+        session.ejectHold = true;
+      }
+      updateKeyboardVector();
+    });
+
+    window.addEventListener("keyup", (e) => {
+      keysDown.delete(e.code);
+      if (e.code === "KeyW") session.ejectHold = false;
+      updateKeyboardVector();
+    });
+
+    function updateKeyboardVector() {
+      let kx = 0, ky = 0;
+      if (keysDown.has("ArrowLeft") || keysDown.has("KeyA")) kx -= 1;
+      if (keysDown.has("ArrowRight") || keysDown.has("KeyD")) kx += 1;
+      if (keysDown.has("ArrowUp")) ky -= 1;
+      if (keysDown.has("ArrowDown") || keysDown.has("KeyS")) ky += 1;
+      if (kx !== 0 || ky !== 0) {
+        const l = Math.hypot(kx, ky);
+        session.joystickActive = true;
+        session.joyDx = kx / l;
+        session.joyDy = ky / l;
+        session.mouseActive = false;
+      } else if (joyTouchId === null) {
+        session.joystickActive = false;
+        session.joyDx = 0;
+        session.joyDy = 0;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 13. UI RENDERERS: ROOMS, SKINS, FRIENDS, LEADERBOARD, REWARDS
+    // -------------------------------------------------------------------------
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      const bg = type === "success" ? "bg-[#5BA886] text-white" : type === "error" ? "bg-[#DE7E7E] text-white" : "bg-[#2D2A26] text-[#FDFBF7]";
+      el.className = `${bg} px-4 py-2 rounded-2xl text-xs font-bold shadow-lg transition-all duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    function copyTextFallback(text, label = "Copied") {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast(`${label}: ${text}`, "success"); } catch (e) {}
+      ta.remove();
+    }
+
+    function updateAllUI() {
+      const rankInfo = RANK_TIERS[playerState.rankIndex];
+      const pInfo = computePrestigeFromXp(playerState.prestigeXp);
+
+      document.getElementById("headerPlayerName").textContent = playerState.name;
+      document.getElementById("nicknameInput").value = playerState.name;
+      document.getElementById("headerRankLabel").textContent = rankInfo.label;
+      document.getElementById("headerLevelLabel").textContent = `Lv. ${playerState.level}`;
+      document.getElementById("headerCoinCount").textContent = playerState.coins.toLocaleString();
+      document.getElementById("shopCoinDisplay").textContent = playerState.coins.toLocaleString();
+
+      const pBadge = document.getElementById("headerPrestigeBadge");
+      if (pInfo.stage > 0) {
+        pBadge.textContent = `P${pInfo.stage}`;
+        pBadge.classList.remove("hidden");
+      } else {
+        pBadge.classList.add("hidden");
+      }
+
+      document.getElementById("menuRankText").textContent = rankInfo.label;
+      if (playerState.rankIndex === RANK_TIERS.length - 1) {
+        document.getElementById("menuRankXpText").textContent = `Prestige ${pInfo.stage}`;
+        document.getElementById("menuRankBar").style.width = `${Math.min(100, ((playerState.prestigeXp - pInfo.prevReq) / (pInfo.nextReq - pInfo.prevReq)) * 100)}%`;
+      } else {
+        document.getElementById("menuRankXpText").textContent = `${playerState.rankXp.toLocaleString()} / ${rankInfo.xpReq.toLocaleString()}`;
+        document.getElementById("menuRankBar").style.width = `${Math.min(100, (playerState.rankXp / rankInfo.xpReq) * 100)}%`;
+      }
+
+      const lvReq = getLevelXpRequired(playerState.level);
+      document.getElementById("menuLevelText").textContent = `Level ${playerState.level}`;
+      document.getElementById("menuLevelXpText").textContent = `${playerState.levelXp} / ${lvReq}`;
+      document.getElementById("menuLevelBar").style.width = `${Math.min(100, (playerState.levelXp / lvReq) * 100)}%`;
+
+      document.getElementById("profNameDisplay").textContent = playerState.name;
+      document.getElementById("profTitleBadge").textContent = playerState.title;
+      document.getElementById("profUidDisplay").textContent = playerState.uid;
+      document.getElementById("profRankBadge").textContent = rankInfo.label;
+      document.getElementById("profLevelBadge").textContent = `Level ${playerState.level}`;
+      document.getElementById("profPrestigeBadge").textContent = `Prestige ${pInfo.stage}`;
+
+      if (playerState.rankIndex < RANK_TIERS.length - 1) {
+        const nextTier = RANK_TIERS[playerState.rankIndex + 1];
+        document.getElementById("profRankSubLabel").textContent = `${rankInfo.label} → ${nextTier.label}`;
+        document.getElementById("profRankXpLabel").textContent = `${playerState.rankXp.toLocaleString()} / ${rankInfo.xpReq.toLocaleString()} XP`;
+        document.getElementById("profRankBar").style.width = `${Math.min(100, (playerState.rankXp / rankInfo.xpReq) * 100)}%`;
+        document.getElementById("profPrestigeBox").classList.add("hidden");
+      } else {
+        document.getElementById("profRankSubLabel").textContent = "Primordial Apex";
+        document.getElementById("profRankXpLabel").textContent = "MAX RANK";
+        document.getElementById("profRankBar").style.width = "100%";
+        document.getElementById("profPrestigeBox").classList.remove("hidden");
+        document.getElementById("profPrestigeStage").textContent = `Prestige ${pInfo.stage + 1}`;
+        document.getElementById("profPrestigeXpLabel").textContent = `${playerState.prestigeXp.toLocaleString()} / ${pInfo.nextReq.toLocaleString()} XP`;
+        document.getElementById("profPrestigeBar").style.width = `${Math.min(100, ((playerState.prestigeXp - pInfo.prevReq) / (pInfo.nextReq - pInfo.prevReq)) * 100)}%`;
+      }
+
+      document.getElementById("profLevelNum").textContent = playerState.level;
+      document.getElementById("profLevelXpLabel").textContent = `${playerState.levelXp.toLocaleString()} / ${lvReq.toLocaleString()} XP`;
+      document.getElementById("profLevelBar").style.width = `${Math.min(100, (playerState.levelXp / lvReq) * 100)}%`;
+
+      document.getElementById("statCoins").textContent = playerState.coins.toLocaleString();
+      document.getElementById("statMatches").textContent = Number(playerState.stats?.gamesPlayed) || 0;
+      document.getElementById("statWins").textContent = Number(playerState.stats?.wins) || 0;
+      document.getElementById("statKills").textContent = Number(playerState.stats?.kills) || 0;
+      document.getElementById("statPeakMass").textContent = Number(playerState.stats?.peakMass) || 35;
+
+      document.getElementById("rewardDot").classList.toggle("hidden", !checkHasUnclaimedRewards());
+    }
+
+    function renderRoomBrowser() {
+      const container = document.getElementById("roomListContainer");
+      const query = (document.getElementById("roomSearchInput").value || "").trim().toLowerCase();
+      let html = "";
+
+      for (const perm of PERMANENT_ROOMS) {
+        const rName = getDailyPermanentRoomName(perm.seedOffset);
+        if (query && !rName.toLowerCase().includes(query) && !perm.id.toLowerCase().includes(query)) continue;
+        const pop = getLivePermanentCount(perm);
+        html += `
+          <div class="bg-[#FDFBF7] rounded-2xl p-3 border border-[#E6DEC8] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded bg-[#7EC8A7]/20 text-[#2D2A26] text-[10px] font-extrabold">24H LIVE</span>
+                <span class="font-bold text-sm text-[#2D2A26] truncate">${escapeHtml(rName)}</span>
+              </div>
+              <div class="text-[11px] text-[#6E685F] mt-0.5 flex items-center gap-2">
+                <span class="font-mono">${perm.id}</span>
+                <span>•</span>
+                <span class="font-semibold text-[#5BA886]">${pop}/50 Cells</span>
+              </div>
+            </div>
+            <button data-join-perm="${perm.id}" class="btn-mint px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">Join</button>
+          </div>
+        `;
+      }
+
+      const customRooms = Object.values(liveRoomsData || {});
+      for (const room of customRooms) {
+        if (!room || !room.id || room.type === "permanent") continue;
+        if (query && !room.name.toLowerCase().includes(query) && !room.id.toLowerCase().includes(query)) continue;
+        const isPriv = room.type === "private";
+        const isRanked = room.type === "ranked";
+        html += `
+          <div class="bg-[#FDFBF7] rounded-2xl p-3 border border-[#E6DEC8] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                ${isPriv
+                  ? `<span class="px-1.5 py-0.5 rounded bg-[#F2A6A6]/25 text-[#2D2A26] text-[10px] font-extrabold">🔒 PRIVATE</span>`
+                  : isRanked
+                  ? `<span class="px-1.5 py-0.5 rounded bg-[#E8C15A]/30 text-[#2D2A26] text-[10px] font-extrabold">RANKED</span>`
+                  : `<span class="px-1.5 py-0.5 rounded bg-[#B8A9E6]/25 text-[#2D2A26] text-[10px] font-extrabold">PUBLIC</span>`
+                }
+                <span class="font-bold text-sm text-[#2D2A26] truncate">${escapeHtml(room.name)}</span>
+              </div>
+              <div class="text-[11px] text-[#6E685F] mt-0.5 flex items-center gap-2">
+                <span class="font-mono">${escapeHtml(room.id)}</span>
+                <button data-copy-id="${escapeHtml(room.id)}" class="text-[#5BA886] font-bold hover:underline">Copy ID</button>
+                ${isPriv && room.ownerUid === playerState.uid && room.password
+                  ? `<button data-copy-pass="${escapeHtml(room.password)}" class="text-[#DE7E7E] font-bold hover:underline">Copy Pass</button>`
+                  : ""
+                }
+              </div>
+            </div>
+            <button data-join-custom="${escapeHtml(room.id)}" class="pastel-pill px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-[#7EC8A7] hover:text-white transition shrink-0">Enter</button>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+
+      container.querySelectorAll("[data-join-perm]").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.getAttribute("data-join-perm");
+          const perm = PERMANENT_ROOMS.find(p => p.id === id);
+          const rName = getDailyPermanentRoomName(perm.seedOffset);
+          publishRoomToFirebase(id, rName, "permanent");
+          startGameplay("public", id, rName);
+        };
+      });
+
+      container.querySelectorAll("[data-copy-id]").forEach(btn => {
+        btn.onclick = () => copyTextFallback(btn.getAttribute("data-copy-id"), "Room ID");
+      });
+
+      container.querySelectorAll("[data-copy-pass]").forEach(btn => {
+        btn.onclick = () => copyTextFallback(btn.getAttribute("data-copy-pass"), "Password");
+      });
+
+      container.querySelectorAll("[data-join-custom]").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.getAttribute("data-join-custom");
+          const room = liveRoomsData[id];
+          if (!room) return;
+          if (room.type === "private" && room.password && room.ownerUid !== playerState.uid) {
+            pendingLockedRoom = room;
+            document.getElementById("lockedRoomTitle").textContent = `Room "${room.name}" requires a password.`;
+            document.getElementById("joinRoomPassInput").value = "";
+            openModal("passwordPromptModal");
+          } else {
+            startGameplay(room.type === "private" ? "private" : room.type === "ranked" ? "ranked" : "public", room.id, room.name);
+          }
+        };
+      });
+    }
+
+    let pendingLockedRoom = null;
+    document.getElementById("joinLockedRoomForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!pendingLockedRoom) return;
+      const entered = document.getElementById("joinRoomPassInput").value.trim();
+      if (entered === pendingLockedRoom.password) {
+        closeAllModals();
+        startGameplay("private", pendingLockedRoom.id, pendingLockedRoom.name);
+      } else {
+        showToast("Incorrect password!", "error");
+      }
+    });
+
+    // Skin Collection & Shop
+    let currentSkinTab = "collection";
+    function renderSkinsGrid() {
+      const container = document.getElementById("skinGridContainer");
+      const pStage = computePrestigeFromXp(playerState.prestigeXp).stage;
+      let list = [];
+      if (currentSkinTab === "collection") {
+        list = ALL_SKINS.filter(s => hasOwnedSkin(s.id));
+      } else if (currentSkinTab === "flags") {
+        list = WORLD_FLAGS;
+      } else if (currentSkinTab === "solid") {
+        list = SOLID_SKINS;
+      } else if (currentSkinTab === "premium") {
+        list = PREMIUM_SKINS;
+      } else if (currentSkinTab === "rank") {
+        list = RANK_SKINS;
+      }
+
+      container.innerHTML = list.map(skin => {
+        const owned = hasOwnedSkin(skin.id);
+        const equipped = playerState.equippedSkin === skin.id;
+        let actionHtml = "";
+
+        if (equipped) {
+          actionHtml = `<span class="w-full py-1.5 rounded-xl bg-[#7EC8A7]/20 text-[#2D2A26] text-[11px] font-extrabold text-center block">DIPAKAI</span>`;
+        } else if (owned) {
+          actionHtml = `<button data-equip-skin="${skin.id}" class="btn-mint w-full py-1.5 rounded-xl text-[11px] font-bold">PAKAI</button>`;
+        } else if (skin.type === "premium") {
+          actionHtml = `<button data-buy-skin="${skin.id}" class="btn-gold w-full py-1.5 rounded-xl text-[11px] font-bold">$ ${skin.price}</button>`;
+        } else if (skin.type === "rank") {
+          const unlocked = playerState.rankIndex >= skin.reqRankIdx && pStage >= skin.reqPrestige;
+          if (unlocked) {
+            actionHtml = `<button data-claim-rank-skin="${skin.id}" class="btn-blush w-full py-1.5 rounded-xl text-[11px] font-bold">CLAIM (${skin.reqLabel})</button>`;
+          } else {
+            actionHtml = `<span class="w-full py-1.5 rounded-xl bg-[#F4EFE6] text-[#6E685F] text-[10px] font-bold text-center block">Req: ${skin.reqLabel}</span>`;
+          }
+        }
+
+        return `
+          <div class="bg-[#FDFBF7] rounded-2xl p-3 border ${equipped ? "border-[#7EC8A7] ring-2 ring-[#7EC8A7]/30" : "border-[#E6DEC8]"} flex flex-col items-center justify-between gap-2">
+            <canvas data-skin-preview="${skin.id}" width="72" height="72" class="w-16 h-16 rounded-full"></canvas>
+            <div class="text-center w-full">
+              <div class="font-bold text-xs text-[#2D2A26] truncate">${escapeHtml(skin.name)}</div>
+              <div class="text-[10px] text-[#6E685F] capitalize">${skin.type}</div>
+            </div>
+            ${actionHtml}
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll("canvas[data-skin-preview]").forEach(c => {
+        const sId = c.getAttribute("data-skin-preview");
+        drawSkinPattern(c.getContext("2d"), SKIN_MAP[sId], 36, 36, 30);
+      });
+
+      container.querySelectorAll("[data-equip-skin]").forEach(btn => {
+        btn.onclick = () => {
+          playerState.equippedSkin = btn.getAttribute("data-equip-skin");
+          savePlayerProfileToFirebase();
+          renderSkinsGrid();
+          updateAllUI();
+          showToast("Skin equipped!", "success");
+        };
+      });
+
+      container.querySelectorAll("[data-buy-skin]").forEach(btn => {
+        btn.onclick = () => {
+          const sId = btn.getAttribute("data-buy-skin");
+          const skin = SKIN_MAP[sId];
+          if (!skin || hasOwnedSkin(sId)) return;
+          if (playerState.coins < skin.price) {
+            showToast("Insufficient Pastel Coins!", "error");
+            return;
+          }
+          playerState.coins = Math.max(0, playerState.coins - skin.price);
+          addOwnedSkin(sId);
+          playerState.equippedSkin = sId;
+          logCoinTransaction("purchase", -skin.price, `Bought ${skin.name}`);
+          savePlayerProfileToFirebase();
+          renderSkinsGrid();
+          updateAllUI();
+          showToast(`Purchased & equipped ${skin.name}!`, "success");
+        };
+      });
+
+      container.querySelectorAll("[data-claim-rank-skin]").forEach(btn => {
+        btn.onclick = () => {
+          const sId = btn.getAttribute("data-claim-rank-skin");
+          const skin = SKIN_MAP[sId];
+          if (!skin || hasOwnedSkin(sId)) return;
+          if (playerState.rankIndex < skin.reqRankIdx || pStage < skin.reqPrestige) return;
+          addOwnedSkin(sId);
+          playerState.equippedSkin = sId;
+          savePlayerProfileToFirebase();
+          renderSkinsGrid();
+          updateAllUI();
+          showToast(`Unlocked Rank Skin: ${skin.name}!`, "success");
+        };
+      });
+    }
+
+    // Friends Modal
+    function renderFriendsModal() {
+      const reqSection = document.getElementById("incomingRequestsSection");
+      const reqList = document.getElementById("incomingRequestsList");
+      const reqEntries = Object.entries(incomingRequests || {});
+
+      if (reqEntries.length > 0) {
+        reqSection.classList.remove("hidden");
+        reqList.innerHTML = reqEntries.map(([fromUid, data]) => `
+          <div class="bg-[#FDFBF7] rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs border border-[#F2A6A6]">
+            <div class="truncate">
+              <span class="font-bold">${escapeHtml(data.fromName || "Player")}</span>
+              <span class="block font-mono text-[10px] text-[#6E685F]">${escapeHtml(fromUid.slice(0, 14))}...</span>
+            </div>
+            <div class="flex gap-1 shrink-0">
+              <button data-accept-req="${escapeHtml(fromUid)}" class="px-2.5 py-1 rounded-lg bg-[#7EC8A7] text-white font-bold">Accept</button>
+              <button data-decline-req="${escapeHtml(fromUid)}" class="px-2.5 py-1 rounded-lg bg-[#F4EFE6] text-[#2D2A26] font-bold">Decline</button>
+            </div>
+          </div>
+        `).join("");
+
+        reqList.querySelectorAll("[data-accept-req]").forEach(btn => {
+          btn.onclick = async () => {
+            const fUid = btn.getAttribute("data-accept-req");
+            const reqData = incomingRequests[fUid] || {};
+            const nowTs = Date.now();
+            const friendName = sanitizeName(reqData.fromName, "Friend");
+
+            playerState.friends[fUid] = { since: nowTs, name: friendName };
+            if (firebaseReady && currentUser) {
+              await update(ref(db, `users/${currentUser.uid}/friends`), { [fUid]: { since: nowTs } });
+              await update(ref(db, `users/${fUid}/friends`), { [currentUser.uid]: { since: nowTs } });
+              await remove(ref(db, `users/${currentUser.uid}/friendRequests/incoming/${fUid}`));
+              await remove(ref(db, `users/${fUid}/friendRequests/outgoing/${currentUser.uid}`));
+            }
+            renderFriendsModal();
+            showToast("Friend request accepted!", "success");
+          };
+        });
+
+        reqList.querySelectorAll("[data-decline-req]").forEach(btn => {
+          btn.onclick = async () => {
+            const fUid = btn.getAttribute("data-decline-req");
+            if (firebaseReady && currentUser) {
+              await remove(ref(db, `users/${currentUser.uid}/friendRequests/incoming/${fUid}`));
+              await remove(ref(db, `users/${fUid}/friendRequests/outgoing/${currentUser.uid}`));
+            }
+            renderFriendsModal();
+            showToast("Friend request declined.", "info");
+          };
+        });
+      } else {
+        reqSection.classList.add("hidden");
+      }
+
+      const fContainer = document.getElementById("friendsListContainer");
+      const friendsEntries = Object.entries(playerState.friends || {});
+      if (friendsEntries.length === 0) {
+        fContainer.innerHTML = `<div class="text-center py-6 text-xs text-[#6E685F]">No friends added yet. Copy your UID or add a friend above!</div>`;
+        return;
+      }
+
+      fContainer.innerHTML = friendsEntries.map(([fUid, fData]) => {
+        const pres = friendsPresence[fUid];
+        const isOnline = Boolean(pres && pres.online === true);
+        const displayName = (fData && typeof fData === "object" && fData.name) ? fData.name : `Player ${fUid.slice(0, 6)}`;
+        const roomLabel = isOnline && pres.roomId && pres.roomId !== "lobby" ? ` • In ${pres.roomId}` : "";
+        return `
+          <div class="bg-[#FDFBF7] rounded-xl p-2.5 flex items-center justify-between text-xs border border-[#E6DEC8]">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full ${isOnline ? "bg-[#7EC8A7]" : "bg-[#6E685F]/40"}"></span>
+              <div>
+                <div class="font-bold text-[#2D2A26]">${escapeHtml(displayName)}</div>
+                <div class="font-mono text-[10px] text-[#6E685F]">${escapeHtml(fUid)}</div>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold ${isOnline ? "text-[#5BA886]" : "text-[#6E685F]"}">${isOnline ? "Online" + escapeHtml(roomLabel) : "Offline"}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("addFriendForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const targetUid = document.getElementById("friendUidInput").value.trim();
+      if (!targetUid || targetUid === playerState.uid) {
+        showToast("Enter a valid friend UID.", "error");
+        return;
+      }
+      if (!firebaseReady || !currentUser) {
+        showToast("Firebase connection required.", "error");
+        return;
+      }
+      try {
+        let targetName = `Player ${targetUid.slice(0, 6)}`;
+        try {
+          const targetSnap = await get(ref(db, `users/${targetUid}/profile/name`));
+          if (targetSnap.exists() && targetSnap.val()) {
+            targetName = sanitizeName(targetSnap.val(), targetName);
+          }
+        } catch (readErr) {}
+
+        const nowTs = Date.now();
+        const myName = sanitizeName(playerState.name, "PastelCell");
+
+        await set(ref(db, `users/${targetUid}/friendRequests/incoming/${currentUser.uid}`), {
+          fromName: myName,
+          timestamp: nowTs
+        });
+        await set(ref(db, `users/${currentUser.uid}/friendRequests/outgoing/${targetUid}`), {
+          toName: targetName,
+          timestamp: nowTs
+        });
+
+        document.getElementById("friendUidInput").value = "";
+        showToast("Friend request sent!", "success");
+      } catch (err) {
+        showToast("Unable to send friend request.", "error");
+      }
+    });
+
+    // Global Leaderboard
+    let lbMode = "rank";
+    function renderGlobalLeaderboard() {
+      const container = document.getElementById("globalLeaderboardList");
+      const sourceList = lbMode === "rank" ? topRankLeaderboard : topLevelLeaderboard;
+
+      const normalized = sourceList.map(item => ({
+        ...item,
+        level: item.isBot ? Math.max(1, Math.min(60, Number(item.level) || 1)) : Math.max(1, Math.min(1000, Number(item.level) || 1)),
+        rankScore: Number(item.rankScore) || 0,
+        isSelf: item.id === playerState.uid
+      }));
+
+      if (!normalized.some(r => r.isSelf)) {
+        const rankInfo = RANK_TIERS[Math.min(playerState.rankIndex, RANK_TIERS.length - 1)];
+        const pStage = computePrestigeFromXp(playerState.prestigeXp).stage;
+        normalized.push({
+          id: playerState.uid,
+          name: playerState.name,
+          rankLabel: rankInfo.label,
+          rankScore: computeRankScore(playerState.rankIndex, pStage, playerState.rankXp, playerState.prestigeXp),
+          level: playerState.level,
+          levelXp: playerState.levelXp,
+          isBot: false,
+          isSelf: true
+        });
+      }
+
+      if (lbMode === "rank") {
+        normalized.sort((a, b) => (b.rankScore || 0) - (a.rankScore || 0));
+      } else {
+        normalized.sort((a, b) => ((b.level || 1) - (a.level || 1)) || ((b.levelXp || 0) - (a.levelXp || 0)));
+      }
+
+      container.innerHTML = normalized.slice(0, 25).map((item, idx) => {
+        const rightText = lbMode === "rank"
+          ? (item.rankLabel || "Wood III")
+          : `Level ${Math.max(1, Math.min(1000, Number(item.level) || 1))}`;
+        return `
+          <div class="bg-[#FDFBF7] rounded-2xl p-2.5 px-3.5 border ${item.isSelf ? "border-[#7EC8A7] bg-[#7EC8A7]/15" : "border-[#E6DEC8]"} flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 font-display font-bold text-[#6E685F]">#${idx + 1}</span>
+              <span class="font-bold text-[#2D2A26] truncate">${escapeHtml(item.name || "Player")}</span>
+            </div>
+            <div class="font-bold text-[#5BA886] shrink-0">
+              ${escapeHtml(rightText)}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Milestone Rewards
+    function checkHasUnclaimedRewards() {
+      const maxMilestone = Math.floor(playerState.level / 10) * 10;
+      for (let lv = 10; lv <= Math.min(1000, maxMilestone); lv += 10) {
+        if (!playerState.claimedRewards[`lv_${lv}`]) return true;
+      }
+      return false;
+    }
+
+    function renderRewardsModal() {
+      const container = document.getElementById("rewardsListContainer");
+      const items = [];
+
+      const rankMilestones = [
+        { key: "rk_stone", reqIdx: 3, label: "Reach Stone III", rewardText: "+150 Coins & Stone Title", coins: 150, title: "Stone Breaker" },
+        { key: "rk_bronze", reqIdx: 6, label: "Reach Bronze IV", rewardText: "+300 Coins & Bronze Title", coins: 300, title: "Bronze Contender" },
+        { key: "rk_silver", reqIdx: 10, label: "Reach Silver IV", rewardText: "+500 Coins & Silver Title", coins: 500, title: "Silver Vanguard" },
+        { key: "rk_gold", reqIdx: 14, label: "Reach Gold IV", rewardText: "+850 Coins & Golden Title", coins: 850, title: "Solar Tactician" },
+        { key: "rk_platinum", reqIdx: 18, label: "Reach Platinum V", rewardText: "+1,200 Coins & Aether Title", coins: 1200, title: "Aether Weaver" },
+        { key: "rk_diamond", reqIdx: 23, label: "Reach Diamond V", rewardText: "+2,000 Coins & Diamond Title", coins: 2000, title: "Starlight Monarch" },
+        { key: "rk_primordial", reqIdx: 28, label: "Ascend to Primordial", rewardText: "+5,000 Coins & Primordial Title", coins: 5000, title: "Primordial Immortal" }
+      ];
+
+      for (const rm of rankMilestones) {
+        items.push({
+          ...rm,
+          claimed: !!playerState.claimedRewards[rm.key],
+          unlocked: playerState.rankIndex >= rm.reqIdx
+        });
+      }
+
+      const showUpTo = Math.min(1000, Math.max(100, (Math.floor(playerState.level / 10) + 5) * 10));
+      for (let lv = 10; lv <= showUpTo; lv += 10) {
+        const key = `lv_${lv}`;
+        const coinBonus = 50 + (lv / 10) * 15;
+        items.push({
+          key,
+          label: `Level ${lv} Milestone`,
+          rewardText: `+${coinBonus} Pastel Coins${lv % 50 === 0 ? ` & "Veteran ${lv}" Title` : ""}`,
+          coins: coinBonus,
+          title: lv % 50 === 0 ? `Veteran ${lv}` : null,
+          claimed: !!playerState.claimedRewards[key],
+          unlocked: playerState.level >= lv
+        });
+      }
+
+      container.innerHTML = items.map(it => {
+        let btnHtml = "";
+        if (it.claimed) {
+          btnHtml = `<span class="px-3 py-1.5 rounded-xl bg-[#F4EFE6] text-[#6E685F] text-xs font-bold">Claimed</span>`;
+        } else if (it.unlocked) {
+          btnHtml = `<button data-claim-rew="${it.key}" data-rew-coins="${it.coins}" data-rew-title="${it.title || ""}" class="btn-gold px-3.5 py-1.5 rounded-xl text-xs font-bold">Claim</button>`;
+        } else {
+          btnHtml = `<span class="px-3 py-1.5 rounded-xl bg-[#F4EFE6] text-[#6E685F] text-xs font-semibold">Locked</span>`;
+        }
+
+        return `
+          <div class="bg-[#FDFBF7] rounded-2xl p-3 border border-[#E6DEC8] flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-xs sm:text-sm text-[#2D2A26]">${escapeHtml(it.label)}</div>
+              <div class="text-[11px] text-[#5BA886] font-semibold">${escapeHtml(it.rewardText)}</div>
+            </div>
+            ${btnHtml}
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-claim-rew]").forEach(btn => {
+        btn.onclick = () => {
+          const key = btn.getAttribute("data-claim-rew");
+          if (playerState.claimedRewards[key]) return;
+          const coins = parseInt(btn.getAttribute("data-rew-coins"), 10) || 0;
+          const title = btn.getAttribute("data-rew-title");
+          playerState.claimedRewards[key] = true;
+          playerState.coins += coins;
+          if (title) playerState.title = title;
+          logCoinTransaction("reward", coins, `Claimed ${key}`);
+          savePlayerProfileToFirebase();
+          renderRewardsModal();
+          updateAllUI();
+          showToast(`Claimed +${coins} Pastel Coins!`, "success");
+        };
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 14. NAVIGATION, MODALS, ROOM CREATION & MATCHMAKING FLOW
+    // -------------------------------------------------------------------------
+    function openModal(modalId) {
+      const backdrop = document.getElementById("modalBackdrop");
+      backdrop.classList.remove("hidden");
+      backdrop.classList.add("flex");
+      backdrop.querySelectorAll(":scope > div").forEach(m => m.classList.add("hidden"));
+      document.getElementById(modalId).classList.remove("hidden");
+    }
+
+    function closeAllModals() {
+      const backdrop = document.getElementById("modalBackdrop");
+      backdrop.classList.add("hidden");
+      backdrop.classList.remove("flex");
+    }
+
+    document.querySelectorAll(".close-modal-btn").forEach(btn => {
+      btn.onclick = closeAllModals;
+    });
+
+    document.getElementById("openProfileBtn").onclick = () => {
+      updateAllUI();
+      openModal("profileModal");
+    };
+    document.getElementById("menuPreviewCanvas").onclick = () => {
+      renderSkinsGrid();
+      openModal("skinsModal");
+    };
+    document.getElementById("openSkinsBtn").onclick = () => {
+      renderSkinsGrid();
+      openModal("skinsModal");
+    };
+    document.getElementById("openFriendsBtn").onclick = () => {
+      renderFriendsModal();
+      openModal("friendsModal");
+    };
+    document.getElementById("openLeaderboardBtn").onclick = () => {
+      renderGlobalLeaderboard();
+      openModal("leaderboardModal");
+    };
+    document.getElementById("openRewardsBtn").onclick = () => {
+      renderRewardsModal();
+      openModal("rewardsModal");
+    };
+
+    document.getElementById("profCopyUidBtn").onclick = () => copyTextFallback(playerState.uid, "UID");
+    document.getElementById("copyUidQuickBtn").onclick = () => copyTextFallback(playerState.uid, "UID");
+
+    document.querySelectorAll(".skin-tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".skin-tab-btn").forEach(b => {
+          b.className = "skin-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#F4EFE6] text-[#2D2A26]";
+        });
+        btn.className = "skin-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#7EC8A7] text-white";
+        currentSkinTab = btn.getAttribute("data-skintab");
+        renderSkinsGrid();
+      };
+    });
+
+    document.getElementById("lbTabRank").onclick = () => {
+      lbMode = "rank";
+      document.getElementById("lbTabRank").className = "flex-1 py-2 rounded-xl text-xs font-bold bg-[#7EC8A7] text-white";
+      document.getElementById("lbTabLevel").className = "flex-1 py-2 rounded-xl text-xs font-bold bg-[#F4EFE6] text-[#2D2A26]";
+      renderGlobalLeaderboard();
+    };
+    document.getElementById("lbTabLevel").onclick = () => {
+      lbMode = "level";
+      document.getElementById("lbTabLevel").className = "flex-1 py-2 rounded-xl text-xs font-bold bg-[#7EC8A7] text-white";
+      document.getElementById("lbTabRank").className = "flex-1 py-2 rounded-xl text-xs font-bold bg-[#F4EFE6] text-[#2D2A26]";
+      renderGlobalLeaderboard();
+    };
+
+    document.getElementById("nicknameInput").addEventListener("change", (e) => {
+      const val = e.target.value.trim().slice(0, 16);
+      if (val) {
+        playerState.name = val;
+        savePlayerProfileToFirebase();
+        updateAllUI();
+      }
+    });
+
+    document.getElementById("roomSearchInput").addEventListener("input", renderRoomBrowser);
+
+    let createRoomIsPrivate = false;
+    function generateAutoPass() {
+      return Math.random().toString(36).slice(2, 8).toUpperCase();
+    }
+
+    document.getElementById("openCreateRoomBtn").onclick = () => {
+      createRoomIsPrivate = false;
+      document.getElementById("roomTypePublicBtn").className = "py-2.5 rounded-xl text-xs font-bold bg-[#7EC8A7] text-white";
+      document.getElementById("roomTypePrivateBtn").className = "py-2.5 rounded-xl text-xs font-bold bg-[#F4EFE6] text-[#2D2A26]";
+      document.getElementById("privatePasswordField").classList.add("hidden");
+      document.getElementById("newRoomPassInput").value = generateAutoPass();
+      openModal("createRoomModal");
+    };
+
+    document.getElementById("roomTypePublicBtn").onclick = () => {
+      createRoomIsPrivate = false;
+      document.getElementById("roomTypePublicBtn").className = "py-2.5 rounded-xl text-xs font-bold bg-[#7EC8A7] text-white";
+      document.getElementById("roomTypePrivateBtn").className = "py-2.5 rounded-xl text-xs font-bold bg-[#F4EFE6] text-[#2D2A26]";
+      document.getElementById("privatePasswordField").classList.add("hidden");
+    };
+
+    document.getElementById("roomTypePrivateBtn").onclick = () => {
+      createRoomIsPrivate = true;
+      document.getElementById("roomTypePrivateBtn").className = "py-2.5 rounded-xl text-xs font-bold bg-[#F2A6A6] text-white";
+      document.getElementById("roomTypePublicBtn").className = "py-2.5 rounded-xl text-xs font-bold bg-[#F4EFE6] text-[#2D2A26]";
+      document.getElementById("privatePasswordField").classList.remove("hidden");
+    };
+
+    document.getElementById("regenPassBtn").onclick = () => {
+      document.getElementById("newRoomPassInput").value = generateAutoPass();
+    };
+
+    document.getElementById("createRoomForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const rName = sanitizeName(document.getElementById("newRoomNameInput").value, "Pastel Arena");
+      const rId = "RM-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+      const rPass = createRoomIsPrivate ? (document.getElementById("newRoomPassInput").value.trim() || generateAutoPass()) : "";
+      const roomType = createRoomIsPrivate ? "private" : "public";
+
+      publishRoomToFirebase(rId, rName, roomType);
+      liveRoomsData[rId] = {
+        ...liveRoomsData[rId],
+        password: rPass,
+        ownerUid: playerState.uid
+      };
+
+      renderRoomBrowser();
+      closeAllModals();
+      showToast(createRoomIsPrivate ? `Private Room ${rId} created! Pass: ${rPass}` : `Public Room ${rId} created!`, "success");
+      startGameplay(roomType, rId, rName);
+    });
+
+    let rankedQueueInterval = null;
+    document.getElementById("rankedQueueBtn").onclick = () => {
+      const rkId = "RK-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+      publishRoomToFirebase(rkId, "Ranked Championship", "ranked");
+      openModal("rankedModal");
+      document.getElementById("rankedModalTitle").textContent = "Ranked Matchmaking";
+      document.getElementById("rankedModalSubtitle").textContent = "Waiting for 10 players to start Ranked Match...";
+      document.getElementById("rankedQueueProgressBox").classList.remove("hidden");
+      document.getElementById("rankedSummaryBox").classList.add("hidden");
+      document.getElementById("rankedQueueRoomId").textContent = rkId;
+
+      let count = 1;
+      document.getElementById("rankedPlayerCountText").textContent = `${count} / 10`;
+      document.getElementById("rankedQueueBar").style.width = "10%";
+
+      const cancelBtn = document.getElementById("rankedModalActionBtn");
+      cancelBtn.textContent = "Cancel Queue";
+      cancelBtn.onclick = () => {
+        clearInterval(rankedQueueInterval);
+        closeAllModals();
+      };
+
+      clearInterval(rankedQueueInterval);
+      rankedQueueInterval = setInterval(() => {
+        count += Math.floor(1 + Math.random() * 3);
+        if (count >= 10) {
+          count = 10;
+          document.getElementById("rankedPlayerCountText").textContent = "10 / 10";
+          document.getElementById("rankedQueueBar").style.width = "100%";
+          clearInterval(rankedQueueInterval);
+          setTimeout(() => {
+            closeAllModals();
+            startGameplay("ranked", rkId, "Ranked Championship");
+          }, 420);
+        } else {
+          document.getElementById("rankedPlayerCountText").textContent = `${count} / 10`;
+          document.getElementById("rankedQueueBar").style.width = `${count * 10}%`;
+        }
+      }, 380);
+    };
+
+    document.getElementById("quickPlayBtn").onclick = () => {
+      const perm = PERMANENT_ROOMS[0];
+      const rName = getDailyPermanentRoomName(perm.seedOffset);
+      publishRoomToFirebase(perm.id, rName, "permanent");
+      startGameplay("public", perm.id, rName);
+    };
+
+    function startGameplay(mode, roomId, roomName) {
+      const nick = document.getElementById("nicknameInput").value.trim();
+      if (nick) playerState.name = sanitizeName(nick, "PastelCell");
+
+      session.mode = mode;
+      session.roomId = roomId;
+      session.roomName = roomName;
+      session.rankedTimeLeft = 150;
+      session.rankedEliminations = 0;
+      session.rankedStartTime = Date.now();
+
+      playerState.stats.gamesPlayed = Math.max(0, Number(playerState.stats.gamesPlayed) || 0) + 1;
+      savePlayerProfileToFirebase();
+      updatePresenceRoom(roomId);
+      attachRoomRealtimeListeners(roomId);
+
+      initArenaEntities(mode === "ranked" ? 9 : 26);
+      spawnPlayerInstant();
+
+      document.getElementById("mainMenuOverlay").classList.add("hidden");
+      document.getElementById("gameplayHud").classList.remove("hidden");
+      document.getElementById("hudCoinValue").textContent = playerState.coins;
+      document.getElementById("hudRoomTag").textContent = mode === "ranked" ? "RANKED" : roomId;
+      document.getElementById("hudRankedTimerBox").classList.toggle("hidden", mode !== "ranked");
+      updateLivePlayerCounter();
+
+      appendChatLine("Arena", `Welcome to ${roomName} (${roomId})`);
+    }
+
+    function exitToMainMenu() {
+      const prevRoom = session.roomId;
+      session.mode = "menu";
+      resetJoystick();
+      detachRoomRealtimeListeners(prevRoom);
+      document.getElementById("gameplayHud").classList.add("hidden");
+      document.getElementById("mainMenuOverlay").classList.remove("hidden");
+      document.getElementById("anomalyBanner").classList.add("hidden");
+      initArenaEntities(24);
+      updateAllUI();
+      renderRoomBrowser();
+    }
+
+    document.getElementById("exitGameBtn").onclick = () => {
+      if (session.mode === "ranked") {
+        finishRankedMatch(true);
+      } else {
+        exitToMainMenu();
+      }
+    };
+
+    // Live Chat (Synced to Firebase roomChat/$roomId with local display)
+    let chatExpanded = false;
+    document.getElementById("toggleChatBtn").onclick = () => {
+      chatExpanded = !chatExpanded;
+      document.getElementById("liveChatBox").classList.toggle("hidden", !chatExpanded);
+    };
+
+    function appendChatLine(sender, text) {
+      const box = document.getElementById("chatMessages");
+      const line = document.createElement("div");
+      line.innerHTML = `<span class="font-bold text-[#5BA886]">${escapeHtml(sender)}:</span> <span>${escapeHtml(text)}</span>`;
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendRoomChatMessage(rawText) {
+      const msg = String(rawText || "").trim().slice(0, 48);
+      if (!msg) return;
+      appendChatLine(playerState.name, msg);
+
+      if (firebaseReady && currentUser && session.mode !== "menu") {
+        const safeRoomId = String(session.roomId).replace(/[^A-Za-z0-9_-]/g, "_");
+        push(ref(db, `roomChat/${safeRoomId}`), {
+          uid: currentUser.uid,
+          sender: sanitizeName(playerState.name, "PastelCell"),
+          text: msg,
+          ts: Date.now()
+        }).catch(() => {});
+      }
+    }
+
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("chatInput");
+      sendRoomChatMessage(inp.value);
+      inp.value = "";
+    });
+
+    document.querySelectorAll(".quick-chat-btn").forEach(btn => {
+      btn.onclick = () => sendRoomChatMessage(btn.textContent);
+    });
+
+    // -------------------------------------------------------------------------
+    // 15. MAIN 60 FPS REQUESTANIMATIONFRAME LOOP
+    // -------------------------------------------------------------------------
+    let lastFrameTime = performance.now();
+    let previewAnimAccum = 0;
+
+    function mainLoop(now) {
+      const rawDt = (now - lastFrameTime) / 1000;
+      lastFrameTime = now;
+      const dt = Math.min(rawDt, 0.05);
+
+      updateSimulation(dt);
+      renderArena(now / 1000);
+
+      hudLbTimer += dt;
+      if (hudLbTimer >= 0.45 && session.mode !== "menu") {
+        hudLbTimer = 0;
+        updateHudTop10();
+      }
+
+      previewAnimAccum += dt;
+      if (previewAnimAccum >= 0.05 && session.mode === "menu") {
+        previewAnimAccum = 0;
+        const pStage = computePrestigeFromXp(playerState.prestigeXp).stage;
+        renderAvatarPreview("headerAvatarCanvas", playerState.equippedSkin, playerState.rankIndex, pStage);
+        renderAvatarPreview("menuPreviewCanvas", playerState.equippedSkin, playerState.rankIndex, pStage);
+        if (!document.getElementById("profileModal").classList.contains("hidden")) {
+          renderAvatarPreview("profileAuraCanvas", playerState.equippedSkin, playerState.rankIndex, pStage);
+        }
+      }
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    window.onload = () => {
+      try {
+        const saved = localStorage.getItem("hihu_pro_v2_backup");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          playerState = { ...playerState, ...parsed };
+          if (Array.isArray(playerState.ownedSkins)) {
+            playerState.ownedSkins = Object.fromEntries(playerState.ownedSkins.map(id => [id, true]));
+          }
+          playerState.ownedSkins = {
+            ...Object.fromEntries(defaultOwnedSkins.map(id => [id, true])),
+            ...(playerState.ownedSkins || {})
+          };
+        }
+      } catch (e) {}
+
+      initArenaEntities(24);
+      updateAllUI();
+      renderRoomBrowser();
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>
